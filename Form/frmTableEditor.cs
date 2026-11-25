@@ -263,7 +263,7 @@ namespace MIS
 
             lblPage.Text = $"[ {iCurrentPage:N0} / {iTotalPage:N0} ]";
             lblHeader.Text = $"DEVELOPMENT-TABLE-EDITOR - [ {sCurrentTable} ]";
-            btnBack.Enabled = iCurrentPage > 1;
+            btnBack.Enabled = iCurrentPage > 1; 
             btnNext.Enabled = iCurrentPage < iTotalPage;
 
             Cursor.Current = Cursors.Default;

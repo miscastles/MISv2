@@ -27,7 +27,7 @@
     <UpdatePeriodically>false</UpdatePeriodically>
     <UpdateRequired>false</UpdateRequired>
     <MapFileExtensions>true</MapFileExtensions>
-    <ApplicationRevision>59</ApplicationRevision>
+    <ApplicationRevision>70</ApplicationRevision>
     <ApplicationVersion>3.0.0.%2a</ApplicationVersion>
     <UseApplicationTrust>false</UseApplicationTrust>
     <CreateDesktopShortcut>true</CreateDesktopShortcut>
@@ -43,6 +43,7 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -312,6 +313,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="APIObject\clsCollectionDataDetailOnline.cs" />
+    <Compile Include="API\clsResilientAPI.cs" />
     <Compile Include="AppActivity\BillingActivity.cs" />
     <Compile Include="AppConnection\ApiConn.cs" />
     <Compile Include="AppConnection\DbConn.cs" />
@@ -331,6 +333,7 @@
     <Compile Include="Controller\MSPDetailController.cs" />
     <Compile Include="Controller\MSPMasterController.cs" />
     <Compile Include="Controller\ParticularController.cs" />
+    <Compile Include="Controller\PrivacyController.cs" />
     <Compile Include="Controller\QRDeliveryController.cs" />
     <Compile Include="Controller\ReasonController.cs" />
     <Compile Include="Controller\ReportController.cs" />
@@ -478,6 +481,12 @@
     </Compile>
     <Compile Include="Form\frmGenericInput.Designer.cs">
       <DependentUpon>frmGenericInput.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Form\frmParticularPosition.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Form\frmParticularPosition.Designer.cs">
+      <DependentUpon>frmParticularPosition.cs</DependentUpon>
     </Compile>
     <Compile Include="Form\frmSSerialNo.cs">
       <SubType>Form</SubType>
@@ -1780,6 +1789,9 @@
     <EmbeddedResource Include="Form\frmMZoning.resx">
       <DependentUpon>frmMZoning.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Form\frmParticularPosition.resx">
+      <DependentUpon>frmParticularPosition.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Form\frmPendingFailedService.resx">
       <DependentUpon>frmPendingFailedService.cs</DependentUpon>
     </EmbeddedResource>
@@ -2002,7 +2014,7 @@
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <SubType>Designer</SubType>
-      <LastGenOutput>Resources1.Designer.cs</LastGenOutput>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
     <Compile Include="Properties\Resources.Designer.cs">
       <AutoGen>True</AutoGen>
@@ -2706,6 +2718,8 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="app_icon.ico" />
+    <None Include="Resources\ic_eye1.png" />
+    <None Include="Resources\ic_eye.png" />
     <None Include="images\ic_archieve.png" />
     <None Include="images\find_on_1.png" />
     <None Include="images\find_on.png" />
