@@ -216,6 +216,7 @@ namespace MIS
             this.txtRentalType = new System.Windows.Forms.TextBox();
             this.txtRentalTerms = new System.Windows.Forms.TextBox();
             this.txtFileName = new System.Windows.Forms.TextBox();
+            this.btnSearchZoning = new Bunifu.Framework.UI.BunifuImageButton();
             this.pnlHeader.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.btnMinimize)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.bunifuImageButton1)).BeginInit();
@@ -253,6 +254,7 @@ namespace MIS
             ((System.ComponentModel.ISupportInitialize)(this.btnUploadNBI)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.btnUploadAppForm)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.btnPrevNbi)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.btnSearchZoning)).BeginInit();
             this.SuspendLayout();
             // 
             // pnlHeader
@@ -711,6 +713,7 @@ namespace MIS
             this.bunifuCards2.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.bunifuCards2.BottomSahddow = false;
             this.bunifuCards2.color = System.Drawing.Color.Gray;
+            this.bunifuCards2.Controls.Add(this.btnSearchZoning);
             this.bunifuCards2.Controls.Add(this.btnAddZoning);
             this.bunifuCards2.Controls.Add(this.txtZone);
             this.bunifuCards2.Controls.Add(this.btnZoneSearch);
@@ -773,7 +776,7 @@ namespace MIS
             this.txtZone.Location = new System.Drawing.Point(126, 215);
             this.txtZone.Name = "txtZone";
             this.txtZone.ReadOnly = true;
-            this.txtZone.Size = new System.Drawing.Size(273, 20);
+            this.txtZone.Size = new System.Drawing.Size(249, 20);
             this.txtZone.TabIndex = 509;
             // 
             // btnZoneSearch
@@ -2463,6 +2466,20 @@ namespace MIS
             this.txtFileName.TabIndex = 438;
             this.txtFileName.Visible = false;
             // 
+            // btnSearchZoning
+            // 
+            this.btnSearchZoning.BackColor = System.Drawing.Color.Lavender;
+            this.btnSearchZoning.Image = global::MIS.Properties.Resources.ic_success;
+            this.btnSearchZoning.ImageActive = null;
+            this.btnSearchZoning.Location = new System.Drawing.Point(377, 214);
+            this.btnSearchZoning.Name = "btnSearchZoning";
+            this.btnSearchZoning.Size = new System.Drawing.Size(23, 21);
+            this.btnSearchZoning.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.btnSearchZoning.TabIndex = 511;
+            this.btnSearchZoning.TabStop = false;
+            this.btnSearchZoning.Zoom = 10;
+            this.btnSearchZoning.Click += new System.EventHandler(this.btnSearchZoning_Click);
+            // 
             // frmParticular
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -2553,6 +2570,7 @@ namespace MIS
             ((System.ComponentModel.ISupportInitialize)(this.btnUploadNBI)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.btnUploadAppForm)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.btnPrevNbi)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.btnSearchZoning)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -2743,5 +2761,6 @@ namespace MIS
         private BunifuImageButton btnAddZoning;
         private System.Windows.Forms.TextBox txtZSLA;
         private System.Windows.Forms.Label label45;
+        private BunifuImageButton btnSearchZoning;
     }
 }

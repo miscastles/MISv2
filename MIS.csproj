@@ -476,17 +476,17 @@
     <Compile Include="Form\frmExpenseFSR.Designer.cs">
       <DependentUpon>frmExpenseFSR.cs</DependentUpon>
     </Compile>
+    <Compile Include="Form\frmExportProgress.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Form\frmExportProgress.Designer.cs">
+      <DependentUpon>frmExportProgress.cs</DependentUpon>
+    </Compile>
     <Compile Include="Form\frmGenericInput.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Form\frmGenericInput.Designer.cs">
       <DependentUpon>frmGenericInput.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Form\frmParticularPosition.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Form\frmParticularPosition.Designer.cs">
-      <DependentUpon>frmParticularPosition.cs</DependentUpon>
     </Compile>
     <Compile Include="Form\frmSSerialNo.cs">
       <SubType>Form</SubType>
@@ -742,6 +742,7 @@
     </Compile>
     <Compile Include="Function\clsBankTemplate.cs" />
     <Compile Include="Function\clsComboBox.cs" />
+    <Compile Include="Function\clsExportProgress.cs" />
     <Compile Include="Function\clsNotification.cs" />
     <Compile Include="Function\clsReceiptImageProcessor.cs" />
     <Compile Include="Function\DataGridViewDatePickerColumn.cs" />
@@ -1788,9 +1789,6 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Form\frmMZoning.resx">
       <DependentUpon>frmMZoning.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Form\frmParticularPosition.resx">
-      <DependentUpon>frmParticularPosition.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Form\frmPendingFailedService.resx">
       <DependentUpon>frmPendingFailedService.cs</DependentUpon>

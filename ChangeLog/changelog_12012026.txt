@@ -1,0 +1,30 @@
+﻿CHANGELOG
+Date: December 01, 2026
+Developer: Stephen I. Dumili, Raiden K. Fernando
+
+====================================================================================
+CHANGES
+====================================================================================
+
+frmParticular.cs
+> Added btnZoning from frmServiceJO
+
+frmReportPreview.cs, frmExporProgress.cs, clsClientConnection.cs, clsExportProgress.cs, clsExcelOpenXmlExported.cs
+> Added new Export Progress Bar for Report
+
+====================================================================================
+FILES / MODULES AFFECTED
+====================================================================================
+
+frmReportPreview.cs 
+frmExporProgress.cs 
+clsClientConnection.cs
+clsExportProgress.cs
+clsExcelOpenXmlExported.cs
+frmParticular.cs
+
+====================================================================================
+STATUS
+====================================================================================
+
+Completed / For Testing

@@ -4351,6 +4351,16 @@ namespace MIS
 
         private void btnExport_Click(object sender, EventArgs e)
         {
+            if (exportInProgress) return;
+            exportInProgress = true;
+            try { RunExport(); }
+            finally { exportInProgress = false; }
+        }
+
+        private static bool exportInProgress;
+
+        private void RunExport()
+        {
             string pSQL = "";
             string pSearchBy = "Report Data Storage Header";
             string pSearchValue = "";
@@ -4381,18 +4391,62 @@ namespace MIS
                 dbFunction.SetMessageBox($"Exporting to file.\n\n{clsDefines.TAKE_FEW_MINUTE_MSG}", "Export", clsFunction.IconType.iInformation);
             }
 
-            Cursor.Current = Cursors.WaitCursor;
-
-            dbFile.WriteSysytemLog($"Export started...{clsReport.ClassReportDesc}"); // add log
-
+            btnExport.Enabled = false;
             try
             {
+                if (clsSearch.ClassReportID == 57 || clsSearch.ClassReportID == 58)
+                    ExecuteExport(null); // Existing EPPlus dialogs remain on UI thread.
+                else
+                {
+                    string exportPath;
+                    using (var save = new SaveFileDialog())
+                    {
+                        save.Title = "Save Excel Report";
+                        save.Filter = "Excel Workbook (*.xlsx)|*.xlsx";
+                        save.DefaultExt = "xlsx";
+                        save.AddExtension = true;
+                        save.OverwritePrompt = true;
+                        save.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                        save.FileName = GetExportFileName();
+                        if (save.ShowDialog(this) != DialogResult.OK) return;
+                        exportPath = Path.GetFullPath(save.FileName);
+                    }
+                    var progress = new clsExportProgress();
+                    using (var dialog = new frmExportProgress(progress, () => ExecuteExport(progress, exportPath)))
+                    {
+                        dialog.ShowDialog(this);
+                        if (dialog.Failure != null) throw dialog.Failure;
+                    }
+                    var exportedFile = new FileInfo(exportPath);
+                    if (!exportedFile.Exists || exportedFile.Length == 0)
+                        throw new IOException("Excel export did not produce a file: " + exportPath);
+                    MessageBox.Show(this, "Excel export completed successfully.\n\n" + exportPath,
+                        "Excel Export", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex);
+                dbFunction.SetMessageBox("Exceptional error " + ex.Message, "Preview Report", clsFunction.IconType.iError);
+            }
+            finally { initReport(false); }
+        }
 
-                string filePath = clsSearch.ClassBankCode + "_" + "ExportedData_" + clsSearch.ClassReportType + "_" + dbFunction.getCurrentDate() + "_" + dbFunction.padLeftChar(clsSearch.ClassReportID.ToString(), clsFunction.sZero, 4); // Default file name
-                filePath = $"{filePath}{clsDefines.FILE_EXT_XLXS}";
+        private string GetExportFileName()
+        {
+            return clsSearch.ClassBankCode + "_ExportedData_" + clsSearch.ClassReportType + "_" + dbFunction.getCurrentDate() + "_" + dbFunction.padLeftChar(clsSearch.ClassReportID.ToString(), clsFunction.sZero, 4) + clsDefines.FILE_EXT_XLXS;
+        }
 
-                clsSearch.ClassProcessStartTime = dbFunction.GetRequestTime(clsDefines.gNull);
-
+        private void ExecuteExport(clsExportProgress progress, string exportPath = null)
+        {
+            string pSQL = "";
+            string pSearchBy = "Report Data Storage Header";
+            string pSearchValue = "";
+            Dictionary<string, string> tabJsonTabMenu = new Dictionary<string, string>();
+            Dictionary<string, DataSet> dataSets = new Dictionary<string, DataSet>();
+            dbFile.WriteSysytemLog($"Export started...{clsReport.ClassReportDesc}");
+            string filePath = exportPath ?? GetExportFileName();
+            clsSearch.ClassProcessStartTime = dbFunction.GetRequestTime(clsDefines.gNull);
                 switch (clsSearch.ClassReportID)
                 {
                     case 53: // SERVICE INSTALLATION REPORT
@@ -4432,6 +4486,7 @@ namespace MIS
                         Debug.WriteLine("Daily Parsed...");
                         dbFunction.parseDelimitedString(pSearchValue, clsDefines.gPipe, 0);
 
+                        if (progress != null) progress.Stage("Retrieving daily records", "Daily");
                         dailyDataSet = dbConnect.getStoredProcedureDateSet("View", "Detail Service Attempt", pSearchValue, "spViewReport");
 
                         if (clsSearch.ClassIncludeSummaryTab > 0)
@@ -4439,6 +4494,7 @@ namespace MIS
                             string pMonthHeader = "'January','February','March','April','May','June','July','August','September','October','November','December', '0'";
                             string pRequestHeader = "'-7 and Below','-6','-5','-4','-3','-2','-1','0','1','2','3','4 and Above', '0'";
 
+                            if (progress != null) progress.Stage("Preparing summary and detail", "Summary / Detail");
                             // Delete Storage
                             dbFile.WriteSysytemLog($"Delete Report Data Storage..."); // add log
                             dbAPI.ExecuteAPI("DELETE", "Delete", "", "", "Report Data Storage", "", "DeleteCollectionDetail");
@@ -4524,6 +4580,7 @@ namespace MIS
                         // Holiday List Tab
                         // -------------------------------------------------------------------------
                         dbFile.WriteSysytemLog($"View Holiday List..."); // add log
+                        if (progress != null) progress.Stage("Retrieving holidays", "Holiday List");
                         DataSet holidayDataSet = new DataSet();
                         holidayDataSet = dbConnect.getStoredProcedureDateSet("View", "Holiday List", $"{clsFunction.sZero}{clsFunction.sPipe}{clsFunction.sZero}", "spViewHoliday");
                         dbFile.WriteSysytemLog($"View Holiday List...complete"); // add log
@@ -4550,19 +4607,8 @@ namespace MIS
 
                         dbFile.WriteSysytemLog($"ExportListViewToExcelWithTabSheet..."); // add log
                         
-                        try
-                        {
-                            dbExcelOpenXmlExporter.ExportListViewToExcelWithTabSheet(
-                                lvwList,
-                                filePath,
-                                dataSets,
-                                tabJsonTabMenu);                            
-                        }
-                        catch (Exception ex)
-                        {
-                            Debug.WriteLine(ex.ToString());
-                            MessageBox.Show(ex.ToString());
-                        }
+                        if (!dbExcelOpenXmlExporter.ExportCore(filePath, dataSets, tabJsonTabMenu, progress))
+                            throw new InvalidOperationException("No export data or worksheet configuration available.");
 
                         dbFile.WriteSysytemLog($"ExportListViewToExcelWithTabSheet...complete"); // add log
 
@@ -4649,32 +4695,13 @@ namespace MIS
                         dbFile.WriteSysytemLog($"ExportListViewToExcelWithTabSheet..."); // add log
                         //dbFile.ExportListViewToExcel(lvwList, filePath, clsGlobalVariables.globalDataSet);
 
-                        try
-                        {
-                            dbExcelOpenXmlExporter.ExportListViewToExcelWithTabSheet(lvwList, filePath, dataSets, tabJsonTabMenu);
-                        }
-                        catch (Exception ex)
-                        {
-                            Debug.WriteLine(ex.ToString());
-                            MessageBox.Show(ex.ToString());
-                        }
+                        if (!dbExcelOpenXmlExporter.ExportCore(filePath, dataSets, tabJsonTabMenu, progress))
+                            throw new InvalidOperationException("No export data or worksheet configuration available.");
                         
                         dbFile.WriteSysytemLog($"ExportListViewToExcelWithTabSheet...complete"); // add log
 
                         break;
                 }
-                
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine("Exceptional error " + ex.Message);
-                dbFunction.SetMessageBox("Exceptional error " + ex.Message, "Preview Report", clsFunction.IconType.iError);
-            }
-            
-            Cursor.Current = Cursors.Default;
-
-            initReport(false);
-
         }
 
         private void btnSearch_Click(object sender, EventArgs e)
@@ -4713,7 +4740,21 @@ namespace MIS
             try
             {
 
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = null;
+                string statement = clsSearch.ClassStatementType;
+                string searchBy = clsSearch.ClassSearchBy;
+                string searchValue = clsSearch.ClassSearchValue;
+                string procedure = clsSearch.ClassStoredProcedureName;
+                var progress = new clsExportProgress();
+                progress.Stage("Preparing report retrieval...", procedure);
+                using (var dialog = new frmExportProgress(progress, () =>
+                    dsReport = dbConnect.RetrievePreviewData(statement, searchBy, searchValue, procedure, progress), true))
+                {
+                    dialog.ShowDialog(this);
+                    if (dialog.Failure != null) throw dialog.Failure;
+                }
+                ucStatusDisplay.SetStatus("Preparing report dataset and view", Enums.StatusType.Processing);
+                dbConnect.ApplyPreviewData(dsReport, lvwList);
                 rptServiceInstallation rptViewer = new rptServiceInstallation();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
