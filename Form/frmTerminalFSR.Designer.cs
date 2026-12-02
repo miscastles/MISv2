@@ -830,6 +830,8 @@
             this.panel53 = new System.Windows.Forms.Panel();
             this.txtProblemNo = new System.Windows.Forms.TextBox();
             this.txtAssistNo = new System.Windows.Forms.TextBox();
+            this.txtZZipCode = new System.Windows.Forms.TextBox();
+            this.label192 = new System.Windows.Forms.Label();
             this.pnlHeader.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.btnMinimize)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.btnExit)).BeginInit();
@@ -9360,6 +9362,8 @@
             // 
             // panel54
             // 
+            this.panel54.Controls.Add(this.label192);
+            this.panel54.Controls.Add(this.txtZZipCode);
             this.panel54.Controls.Add(this.btnAddZoning);
             this.panel54.Controls.Add(this.btnSearchZoning);
             this.panel54.Controls.Add(this.txtZoneID);
@@ -9428,7 +9432,7 @@
             this.txtZCityMunicipal.Location = new System.Drawing.Point(60, 91);
             this.txtZCityMunicipal.Name = "txtZCityMunicipal";
             this.txtZCityMunicipal.ReadOnly = true;
-            this.txtZCityMunicipal.Size = new System.Drawing.Size(220, 20);
+            this.txtZCityMunicipal.Size = new System.Drawing.Size(121, 20);
             this.txtZCityMunicipal.TabIndex = 322;
             // 
             // label174
@@ -10705,6 +10709,30 @@
             this.txtAssistNo.Size = new System.Drawing.Size(35, 20);
             this.txtAssistNo.TabIndex = 411;
             // 
+            // txtZZipCode
+            // 
+            this.txtZZipCode.BackColor = System.Drawing.Color.WhiteSmoke;
+            this.txtZZipCode.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtZZipCode.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
+            this.txtZZipCode.Font = new System.Drawing.Font("Courier New", 8.25F);
+            this.txtZZipCode.Location = new System.Drawing.Point(232, 91);
+            this.txtZZipCode.Name = "txtZZipCode";
+            this.txtZZipCode.ReadOnly = true;
+            this.txtZZipCode.Size = new System.Drawing.Size(48, 20);
+            this.txtZZipCode.TabIndex = 381;
+            this.txtZZipCode.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.txtZZipCode.WordWrap = false;
+            // 
+            // label192
+            // 
+            this.label192.AutoSize = true;
+            this.label192.Font = new System.Drawing.Font("Courier New", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label192.Location = new System.Drawing.Point(181, 94);
+            this.label192.Name = "label192";
+            this.label192.Size = new System.Drawing.Size(49, 14);
+            this.label192.TabIndex = 382;
+            this.label192.Text = "ZIP CD";
+            // 
             // frmTerminalFSR
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -11870,5 +11898,7 @@
         private System.Windows.Forms.TabPage tabPage30;
         private System.Windows.Forms.TextBox txtIRStatusDescription;
         private System.Windows.Forms.Label label191;
+        private System.Windows.Forms.TextBox txtZZipCode;
+        private System.Windows.Forms.Label label192;
     }
 }

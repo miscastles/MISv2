@@ -121,6 +121,7 @@ namespace MIS
             {
                 case 0:
                     txtSLA.Text = "100";
+                    txtZipCode.Text = "0000";
                     cboCluster.Focus();
                     break;
                 case 1:
@@ -188,10 +189,11 @@ namespace MIS
                         sRowSQL + sRowSQL + "'" + StrClean(dbFunction.CheckAndSetStringValue(cboArea.Text)) + "'," +
                         sRowSQL + sRowSQL + "'" + StrClean(dbFunction.CheckAndSetStringValue(cboCityMunicipal.Text)) + "'," +
                         sRowSQL + sRowSQL + "'" + StrClean(dbFunction.CheckAndSetStringValue(cboZone.Text)) + "'," +
-                        sRowSQL + sRowSQL + "'" + StrClean(dbFunction.CheckAndSetStringValue(txtSLA.Text)) + "') ";
+                        sRowSQL + sRowSQL + "'" + StrClean(dbFunction.CheckAndSetStringValue(txtSLA.Text)) + "'," +
+                        sRowSQL + sRowSQL + "'" + StrClean(dbFunction.CheckAndSetStringValue(txtZipCode.Text)) + "') ";
                         sSQL = sSQL + sRowSQL;
 
-                        Debug.WriteLine("Update::" + "sSQL=" + sSQL);
+                        Debug.WriteLine("Insert::" + "sSQL=" + sSQL);
 
                         dbAPI.ExecuteAPI("POST", "Insert", "", "", "Zoning", sSQL, "InsertMaintenanceMaster");
 
@@ -208,7 +210,8 @@ namespace MIS
                             $"{StrClean(dbFunction.CheckAndSetStringValue(cboArea.Text))}{clsFunction.sPipe}" +
                             $"{StrClean(dbFunction.CheckAndSetStringValue(cboCityMunicipal.Text))}{clsFunction.sPipe}" +
                             $"{StrClean(dbFunction.CheckAndSetStringValue(cboZone.Text))}{clsFunction.sPipe}" +
-                            $"{StrClean(dbFunction.CheckAndSetStringValue(txtSLA.Text))}";
+                            $"{StrClean(dbFunction.CheckAndSetStringValue(txtSLA.Text))}{clsFunction.sPipe}" +
+                            $"{StrClean(dbFunction.CheckAndSetStringValue(txtZipCode.Text))}";
 
                         Debug.WriteLine("Insert::" + "clsSearch.ClassAdvanceSearchValue=" + clsSearch.ClassAdvanceSearchValue);
 
@@ -345,6 +348,7 @@ namespace MIS
                                     string pArea = dbAPI.GetValueFromJSONString(clsArray.detail_info[i], clsDefines.TAG_Area);
                                     string pCityMunicipal = dbAPI.GetValueFromJSONString(clsArray.detail_info[i], clsDefines.TAG_CityMunicipal);
                                     string pSLA = dbAPI.GetValueFromJSONString(clsArray.detail_info[i], clsDefines.TAG_SLA);
+                                    string pZipCode = dbAPI.GetValueFromJSONString(clsArray.detail_info[i], clsDefines.TAG_ZipCode);
 
                                 item.SubItems.Add(pZoneID);
                                     item.SubItems.Add(pCluster);
@@ -352,6 +356,7 @@ namespace MIS
                                     item.SubItems.Add(pRegion);
                                     item.SubItems.Add(pArea);
                                     item.SubItems.Add(pCityMunicipal);
+                                    item.SubItems.Add(pZipCode);
                                     item.SubItems.Add(pSLA);
 
                                 lvwZoning.Items.Add(item);
@@ -431,6 +436,8 @@ namespace MIS
                     if (!dbFunction.isValidDescriptionEntry(cboArea.Text, "Area" + clsDefines.MUST_NOT_BLANK_MESSAGE)) return false;
                     if (!dbFunction.isValidDescriptionEntry(cboCityMunicipal.Text, "City/Municipal" + clsDefines.MUST_NOT_BLANK_MESSAGE)) return false;
                     if (!dbFunction.isValidDescriptionEntry(txtSLA.Text, "SLA" + clsDefines.MUST_NOT_BLANK_MESSAGE)) return false;
+                    if (!dbFunction.isValidDescriptionEntry(txtZipCode.Text, "Zip Code" + clsDefines.MUST_NOT_BLANK_MESSAGE)) return false;
+                    if (!dbFunction.isValidDescriptionEntry(txtZipCode.Text, "Zip Code" + clsDefines.MUST_NOT_BLANK_MESSAGE)) return false;
                     break;
 
                 case 1:
@@ -469,6 +476,7 @@ namespace MIS
                 cboRegion.Text = dbFunction.GetSearchValue("Region");
                 cboArea.Text = dbFunction.GetSearchValue("Area");
                 cboCityMunicipal.Text = dbFunction.GetSearchValue("City/Municipal");
+                txtZipCode.Text = dbFunction.GetSearchValue("ZIP CODE");
                 txtSLA.Text = dbFunction.GetSearchValue("SLA");
 
                 fEdit = true;                

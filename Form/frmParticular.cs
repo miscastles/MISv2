@@ -1621,6 +1621,7 @@ namespace MIS
                     txtZRegion.Text = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_Region);
                     txtZArea.Text = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_Area);
                     txtZCityMunicipal.Text = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_CityMunicipal);
+                    txtZZipCode.Text = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_ZipCode);
                     txtZSLA.Text = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_SLA);
                 }
             }

@@ -767,6 +767,7 @@ namespace MIS
         public const string TAG_Area = "Area";
         public const string TAG_CityMunicipal = "CityMunicipal";
         public const string TAG_Cluster = "Cluster";
+        public const string TAG_ZipCode = "ZipCode";
 
         public const string TAG_ZAliasID = "AliasID";
         public const string TAG_ZAliasName = "AliasName";

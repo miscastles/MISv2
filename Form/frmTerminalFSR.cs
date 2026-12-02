@@ -6814,7 +6814,7 @@ namespace MIS
 
         private void getZoningInfo()
         {
-            txtZZone.Text = txtZZone.Text = txtZRegion.Text = txtZArea.Text = txtZCityMunicipal.Text = clsDefines.gNull;
+            txtZZone.Text = txtZZone.Text = txtZRegion.Text = txtZArea.Text = txtZCityMunicipal.Text = txtZZipCode.Text = clsDefines.gNull;
 
             if (dbFunction.isValidID(txtZoneID.Text))
             {
@@ -6825,6 +6825,7 @@ namespace MIS
                     txtZRegion.Text = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_Region);
                     txtZArea.Text = txtSLAArea.Text= dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_Area);
                     txtZCityMunicipal.Text = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_CityMunicipal);
+                    txtZZipCode.Text = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_ZipCode);
                 }
             }
         }
