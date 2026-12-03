@@ -50,9 +50,26 @@ namespace MIS
         public frmReportViewer()
         {
             InitializeComponent();
+            EnsureViewer();
 
             dbFunction = new clsFunction();
             dbFunction.setDoubleBuffer(lvwList, true);
+        }
+
+        private void EnsureViewer()
+        {
+            if (myViewer != null) return; // designer file still creates it
+
+            myViewer = new CrystalDecisions.Windows.Forms.CrystalReportViewer();
+            myViewer.ActiveViewIndex = -1;
+            myViewer.BorderStyle = BorderStyle.FixedSingle;
+            myViewer.Cursor = Cursors.Default;
+            myViewer.Location = new Point(8, 14);
+            myViewer.Name = "myViewer";
+            myViewer.Size = new Size(277, 138);
+            myViewer.TabIndex = 0;
+
+            panel1.Controls.Add(myViewer);
         }
 
         private void frmReportViewer_Load(object sender, EventArgs e)
@@ -94,11 +111,9 @@ namespace MIS
                     Application.Exit();
                 }
 
-                ucStatusDisplay.SetStatus("", Enums.StatusType.Init);
-                Task.Delay(500); // Asynchronously wait without blocking UI
-
+                this.Refresh();
                 ucStatusDisplay.SetStatus($"Preparing report {clsSearch.ClassReportDescription}", Enums.StatusType.Processing);
-                Task.Delay(500); // Asynchronously wait without blocking UI
+                ucStatusDisplay.SetStatus($"Report ready - {clsSearch.ClassReportDescription}", Enums.StatusType.Success);
 
                 if (!clsGlobalVariables.isReportWarmUp)
                     warmUpReport(); // warm-up report
@@ -420,8 +435,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptFindTA rptViewer = new rptFindTA();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -495,8 +509,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptFindTerminalWithTA rptViewer = new rptFindTerminalWithTA();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -569,8 +582,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptFindIR rptViewer = new rptFindIR();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -742,8 +754,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptFindSIM rptViewer = new rptFindSIM();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -828,8 +839,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptFindFSR rptViewer = new rptFindFSR();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -877,8 +887,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptEFSRv2 rptViewer = new rptEFSRv2();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -981,8 +990,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptERM rptViewer = new rptERM();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -1036,8 +1044,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptERMWithMDR rptViewer = new rptERMWithMDR();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -1181,8 +1188,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptFSRTemp rptViewer = new rptFSRTemp();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -1290,8 +1296,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptFSRTempDetail rptViewer = new rptFSRTempDetail();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -1357,8 +1362,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptFindCount rptViewer = new rptFindCount();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -1411,8 +1415,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptFindServicingTemp rptViewer = new rptFindServicingTemp();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -1520,8 +1523,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptServiceHistory rptViewer = new rptServiceHistory();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -1843,8 +1845,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptQRCode rptViewer = new rptQRCode();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -1884,8 +1885,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptTimeSheet rptViewer = new rptTimeSheet();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -1931,8 +1931,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptWorkArrangement rptViewer = new rptWorkArrangement();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -1976,8 +1975,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptHoliday rptViewer = new rptHoliday();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -2021,8 +2019,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                                                                DataSet dsReport = GetReportData();
                 rptLeaveApplication rptViewer = new rptLeaveApplication();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -2066,8 +2063,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptLeaveAssignment rptViewer = new rptLeaveAssignment();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -2208,8 +2204,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptFindFSRv2 rptViewer = new rptFindFSRv2();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -2258,8 +2253,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptInvTerminalDetail rptViewer = new rptInvTerminalDetail();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -2302,8 +2296,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptInvSIMDetail rptViewer = new rptInvSIMDetail();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -2359,8 +2352,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptIR rptViewer = new rptIR();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -2405,8 +2397,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptIRSummary rptViewer = new rptIRSummary();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -2604,8 +2595,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptInvTerminalSummary rptViewer = new rptInvTerminalSummary();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -2648,8 +2638,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptInvSIMSummary rptViewer = new rptInvSIMSummary();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -2692,8 +2681,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptReleaseTerminalSummary rptViewer = new rptReleaseTerminalSummary();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -2736,8 +2724,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptReleaseTerminalDetail rptViewer = new rptReleaseTerminalDetail();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -2780,8 +2767,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptFindFSROperation rptViewer = new rptFindFSROperation();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -2902,8 +2888,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptReleaseSIMSummary rptViewer = new rptReleaseSIMSummary();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -2946,8 +2931,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptReleaseSIMDetail rptViewer = new rptReleaseSIMDetail();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -3002,8 +2986,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptPOSRental rptViewer = new rptPOSRental();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -3049,8 +3032,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptImportTerminal rptViewer = new rptImportTerminal();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -3092,8 +3074,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptImportSIM rptViewer = new rptImportSIM();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -3156,8 +3137,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptInvTerminalTypeModelSummary rptViewer = new rptInvTerminalTypeModelSummary();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -3200,8 +3180,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptInvSIMTelcoSummary rptViewer = new rptInvSIMTelcoSummary();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -3245,8 +3224,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptParticularDetails rptViewer = new rptParticularDetails();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -3287,8 +3265,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptParticularRequirements rptViewer = new rptParticularRequirements();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -3329,8 +3306,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptBillingSecurityBankDetails rptViewer = new rptBillingSecurityBankDetails();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -3371,8 +3347,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptBillingServicingSummary rptViewer = new rptBillingServicingSummary();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -3413,8 +3388,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptBillingServicingInvoice rptViewer = new rptBillingServicingInvoice();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -3454,8 +3428,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptBillingLeasingSummary rptViewer = new rptBillingLeasingSummary();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -3494,7 +3467,7 @@ namespace MIS
 
             try
             {
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptBillingLeasingInvoice rptViewer = new rptBillingLeasingInvoice();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -3541,8 +3514,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptEFSRDiagnostic rptViewer = new rptEFSRDiagnostic();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -3595,8 +3567,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptServiceTypeSLA rptViewer = new rptServiceTypeSLA();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -3649,8 +3620,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptServiceTypeDetail rptViewer = new rptServiceTypeDetail();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -3755,8 +3725,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptServiceInstallationSummary rptViewer = new rptServiceInstallationSummary();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -3804,8 +3773,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptServiceInstallationDetail rptViewer = new rptServiceInstallationDetail();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -3853,8 +3821,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptServiceHistoryDetail rptViewer = new rptServiceHistoryDetail();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -3929,8 +3896,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptActiveTerminal rptViewer = new rptActiveTerminal();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -3979,8 +3945,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptActiveDetailTerminal rptViewer = new rptActiveDetailTerminal();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -4031,8 +3996,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptServiceHistoryDetail rptViewer = new rptServiceHistoryDetail();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -4232,8 +4196,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptServiceTypeMonthly rptViewer = new rptServiceTypeMonthly();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -4308,7 +4271,6 @@ namespace MIS
                 if (isReportView)
                 {
                     ucStatusDisplay.SetStatus($"Preparing report view {clsSearch.ClassReportDescription}", Enums.StatusType.Processing);
-                    Task.Delay(500); // Asynchronously wait without blocking UI
 
                     myViewer.Visible = true;
                     myViewer.Dock = DockStyle.Fill;
@@ -4316,7 +4278,6 @@ namespace MIS
                 else
                 {
                     ucStatusDisplay.SetStatus($"Exporting report list view {clsSearch.ClassReportDescription}", Enums.StatusType.Processing);
-                    Task.Delay(500); // Asynchronously wait without blocking UI
 
                     lvwList.Visible = true;
                     lvwList.Dock = DockStyle.Fill;
@@ -4348,6 +4309,7 @@ namespace MIS
         {
             initReport(true);
         }
+
 
         private void btnExport_Click(object sender, EventArgs e)
         {
@@ -4389,6 +4351,9 @@ namespace MIS
             else
             {
                 dbFunction.SetMessageBox($"Exporting to file.\n\n{clsDefines.TAKE_FEW_MINUTE_MSG}", "Export", clsFunction.IconType.iInformation);
+
+                ucStatusDisplay.SetStatus($"Exporting {clsReport.ClassReportDesc}...", Enums.StatusType.Export);
+                ucStatusDisplay.SetStatus("Export complete", Enums.StatusType.Success);
             }
 
             btnExport.Enabled = false;
@@ -4437,7 +4402,7 @@ namespace MIS
             return clsSearch.ClassBankCode + "_ExportedData_" + clsSearch.ClassReportType + "_" + dbFunction.getCurrentDate() + "_" + dbFunction.padLeftChar(clsSearch.ClassReportID.ToString(), clsFunction.sZero, 4) + clsDefines.FILE_EXT_XLXS;
         }
 
-        private void ExecuteExport(clsExportProgress progress, string exportPath = null)
+        async private void ExecuteExport(clsExportProgress progress, string exportPath = null)
         {
             string pSQL = "";
             string pSearchBy = "Report Data Storage Header";
@@ -4482,7 +4447,6 @@ namespace MIS
                                         $"{(int)Enums.ReportType.Daily}{clsFunction.sPipe}" +
                                         $"{clsSearch.ClassServiceTag}";
 
-                        // parse delimited
                         Debug.WriteLine("Daily Parsed...");
                         dbFunction.parseDelimitedString(pSearchValue, clsDefines.gPipe, 0);
 
@@ -4495,6 +4459,7 @@ namespace MIS
                             string pRequestHeader = "'-7 and Below','-6','-5','-4','-3','-2','-1','0','1','2','3','4 and Above', '0'";
 
                             if (progress != null) progress.Stage("Preparing summary and detail", "Summary / Detail");
+
                             // Delete Storage
                             dbFile.WriteSysytemLog($"Delete Report Data Storage..."); // add log
                             dbAPI.ExecuteAPI("DELETE", "Delete", "", "", "Report Data Storage", "", "DeleteCollectionDetail");
@@ -4526,7 +4491,6 @@ namespace MIS
                             pSearchValue = "";
                             pSearchValue = $"{clsSearch.ClassClientID}{clsDefines.gPipe}{clsSearch.ClassJobTypeList}{clsDefines.gPipe}{clsSearch.ClassDetailDateFrom}{clsDefines.gPipe}{clsSearch.ClassDetailDateTo}";
 
-                            // parse delimited
                             Debug.WriteLine("Summary/Detail Parsed...");
                             dbFunction.parseDelimitedString(pSearchValue, clsDefines.gPipe, 0);
 
@@ -4679,6 +4643,9 @@ namespace MIS
                             { "tab1", "Active POS" }
                         };
 
+                        ucStatusDisplay.SetStatus($"Exporting {clsReport.ClassReportDesc}...", Enums.StatusType.Export);
+                        ucStatusDisplay.SetStatus("Export complete", Enums.StatusType.Success);
+
                         // debuggging
                         Debug.WriteLine("Start checking dataset count....");
                         dbFunction.checkDataSet(clsGlobalVariables.globalDataSet, "Active POS");
@@ -4718,6 +4685,54 @@ namespace MIS
             btnSearch.Enabled = false;
 
             dbFunction.SetButtonIconImage(btnSearch);
+        }
+
+        private DataSet GetReportData()
+        {
+            DataSet dsReport = null;
+            string pStatementType = "";
+            string pSearchBy = "";
+            string pSearchValue = "";
+            string pStoredProcedureName = "";
+            string spString = "";
+
+            Debug.WriteLine("--GetReportDataWithProgress--");
+            Debug.WriteLine($" > clsSearch.ClassReportID=[{clsSearch.ClassReportID}]");
+            Debug.WriteLine($" > clsSearch.ClassReportDescription=[{clsSearch.ClassReportDescription}]");
+
+            pStatementType = clsSearch.ClassStatementType;
+            pSearchBy = clsSearch.ClassSearchBy;
+            pSearchValue = clsSearch.ClassSearchValue;
+            pStoredProcedureName = clsSearch.ClassStoredProcedureName;
+
+            // raden
+            spString = "CALL " + pStoredProcedureName + "(" + "\"" + pStatementType + "\"" + "," + "\"" + pSearchBy + "\"" + "," + "\"" + pSearchValue + "\"" + ")" + ";";
+            Debug.WriteLine(spString);
+
+            dbFile.WriteAPILog(0, "Stored Procedure(Report): " + spString);
+            dbFile.WriteSysytemLog($"GetReportDataWithProgress...");
+
+            clsExportProgress progress = new clsExportProgress();
+            progress.Stage("Preparing report retrieval...", pStoredProcedureName);
+
+            frmExportProgress frm = new frmExportProgress(progress, () =>
+            {
+                dsReport = dbConnect.RetrievePreviewData(pStatementType, pSearchBy, pSearchValue, pStoredProcedureName, progress);
+            }, true);
+
+            frm.ShowDialog(this);
+
+            Exception pFailure = frm.Failure;
+            frm.Dispose();
+
+            if (pFailure != null) throw pFailure;
+
+            ucStatusDisplay.SetStatus("Preparing report dataset and view", Enums.StatusType.Processing);
+            dbConnect.ApplyPreviewData(dsReport, lvwList);
+
+            dbFile.WriteSysytemLog($"GetReportDataWithProgress...complete"); // write log
+
+            return dsReport;
         }
 
         private void ServiceInstallationReport()
@@ -4802,8 +4817,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptServiceMaintenance rptViewer = new rptServiceMaintenance();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -4851,8 +4865,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptServicePullOut rptViewer = new rptServicePullOut();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -4900,8 +4913,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptServiceUnclosedTicket rptViewer = new rptServiceUnclosedTicket();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -4963,8 +4975,7 @@ namespace MIS
 
             try
             {
-
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
+                DataSet dsReport = GetReportData();
                 rptServiceUnclosedTicket rptViewer = new rptServiceUnclosedTicket();
 
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
@@ -5093,8 +5104,7 @@ namespace MIS
 
             try
             {
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
-
+                DataSet dsReport = GetReportData();
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
 
                 rptZoningList rptViewer = new rptZoningList();
@@ -5140,8 +5150,7 @@ namespace MIS
 
             try
             {
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
-
+                DataSet dsReport = GetReportData();
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
 
                 rptZoningAlias rptViewer = new rptZoningAlias();
@@ -5188,8 +5197,7 @@ namespace MIS
 
             try
             {
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
-
+                DataSet dsReport = GetReportData();
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
 
                 rptExpensesReport rptViewer = new rptExpensesReport();
@@ -5236,8 +5244,7 @@ namespace MIS
 
             try
             {
-                DataSet dsReport = dbConnect.GetReportWithStoredProcedure(clsSearch.ClassReportID, clsSearch.ClassStatementType, clsSearch.ClassSearchBy, clsSearch.ClassSearchValue, clsSearch.ClassStoredProcedureName, lvwList);
-
+                DataSet dsReport = GetReportData();
                 if (!isValidReportDataSet(dsReport, reportFullPath)) return;
 
                 rptExpensesReceipt rptViewer = new rptExpensesReceipt();

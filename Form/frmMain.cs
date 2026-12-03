@@ -173,6 +173,7 @@ namespace MIS
         private void tmrTime_Tick(object sender, EventArgs e)
         {
             GetCurrentDateTime();
+            ServerConnStatus();
         }
         private void InitCurrentTimer()
         {
@@ -200,6 +201,8 @@ namespace MIS
         private void frmMain_Load(object sender, EventArgs e)
         {
             Cursor.Current = Cursors.WaitCursor;
+
+            clsConnectionMonitor.Start();
 
             dbFunction = new clsFunction();
             dbAPI = new clsAPI();
@@ -870,6 +873,7 @@ namespace MIS
         private void frmMain_FormClosed(object sender, FormClosedEventArgs e)
         {
             Debug.WriteLine("Form Closed");
+            clsConnectionMonitor.Stop();
         }
 
         private void btnPulse_Click(object sender, EventArgs e)
@@ -1642,10 +1646,9 @@ namespace MIS
             fWebServerConn = false;
             fFtpServerConn = false;
 
-            // Check WebServer
-            if (clsSystemSetting.ClassSystemAutoPulse > 0)
+            if (clsConnectionMonitor.IsStarted)                     
             {
-                if (!dbInternet.CheckServerSocket())
+                if (!clsConnectionMonitor.IsWebServerOnline)        
                 {
                     lblWEBServer.Text = "OFFLINE";
                     lblWEBServer.ForeColor = Color.Red;
@@ -1666,10 +1669,9 @@ namespace MIS
             }
 
 
-            // Check FtpServer
-            if (clsSystemSetting.ClassSystemAutoPulse > 0)
+            if (clsConnectionMonitor.IsStarted)                     
             {
-                if (!dbInternet.CheckFTPServerSocket())
+                if (!clsConnectionMonitor.IsFTPServerOnline)        
                 {
                     lblFTPServer.Text = "OFFLINE";
                     lblFTPServer.ForeColor = Color.Red;
@@ -1687,26 +1689,16 @@ namespace MIS
                 lblFTPServer.Text = "DISABLED";
                 lblFTPServer.ForeColor = Color.Gray;
                 fFtpServerConn = false;
-            }
-
-            // Check Internet
-            if (clsSystemSetting.ClassSystemCheckNetLink > 0)
+            } 
+            if (!clsConnectionMonitor.IsOnline)               
             {
-                if (!dbInternet.CheckInternetConnection(clsSystemSetting.ClassSystemNetLink))
-                {
-                    lblInternetServer.Text = "OFFLINE";
-                    lblInternetServer.ForeColor = Color.Red;
-                }
-                else
-                {
-                    lblInternetServer.Text = "ONLINE";
-                    lblInternetServer.ForeColor = Color.Lime;
-                }
+                lblInternetServer.Text = "OFFLINE";
+                lblInternetServer.ForeColor = Color.Red;
             }
             else
             {
-                lblInternetServer.Text = "DISABLED";
-                lblInternetServer.ForeColor = Color.Gray;
+                lblInternetServer.Text = "ONLINE";
+                lblInternetServer.ForeColor = Color.Lime;
             }
         }
 

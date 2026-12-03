@@ -1395,7 +1395,7 @@ namespace MIS
             this.pnlSubMenuEnrollment.Controls.Add(this.btnClient);
             this.pnlSubMenuEnrollment.Controls.Add(this.btnReason);
             this.pnlSubMenuEnrollment.Controls.Add(this.btnExpenses);
-            this.pnlSubMenuEnrollment.Location = new System.Drawing.Point(1037, 256);
+            this.pnlSubMenuEnrollment.Location = new System.Drawing.Point(162, 2);
             this.pnlSubMenuEnrollment.Name = "pnlSubMenuEnrollment";
             this.pnlSubMenuEnrollment.Size = new System.Drawing.Size(233, 497);
             this.pnlSubMenuEnrollment.TabIndex = 261;
@@ -1430,7 +1430,7 @@ namespace MIS
             this.btnZoning.OnHovercolor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.btnZoning.OnHoverTextColor = System.Drawing.Color.Yellow;
             this.btnZoning.selected = false;
-            this.btnZoning.Size = new System.Drawing.Size(225, 28);
+            this.btnZoning.Size = new System.Drawing.Size(232, 28);
             this.btnZoning.TabIndex = 57;
             this.btnZoning.Text = "          Zoning";
             this.btnZoning.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -1467,7 +1467,7 @@ namespace MIS
             this.btnLocation.OnHovercolor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.btnLocation.OnHoverTextColor = System.Drawing.Color.Yellow;
             this.btnLocation.selected = false;
-            this.btnLocation.Size = new System.Drawing.Size(225, 28);
+            this.btnLocation.Size = new System.Drawing.Size(232, 28);
             this.btnLocation.TabIndex = 56;
             this.btnLocation.Text = "          Location";
             this.btnLocation.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -1504,7 +1504,7 @@ namespace MIS
             this.btnTerminalBrand.OnHovercolor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.btnTerminalBrand.OnHoverTextColor = System.Drawing.Color.Yellow;
             this.btnTerminalBrand.selected = false;
-            this.btnTerminalBrand.Size = new System.Drawing.Size(225, 28);
+            this.btnTerminalBrand.Size = new System.Drawing.Size(231, 28);
             this.btnTerminalBrand.TabIndex = 55;
             this.btnTerminalBrand.Text = "          Brand";
             this.btnTerminalBrand.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -1541,7 +1541,7 @@ namespace MIS
             this.btnType.OnHovercolor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.btnType.OnHoverTextColor = System.Drawing.Color.Yellow;
             this.btnType.selected = false;
-            this.btnType.Size = new System.Drawing.Size(225, 28);
+            this.btnType.Size = new System.Drawing.Size(232, 28);
             this.btnType.TabIndex = 54;
             this.btnType.Text = "          Custom Type";
             this.btnType.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -1623,7 +1623,7 @@ namespace MIS
             this.btnTerminalModel.OnHovercolor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.btnTerminalModel.OnHoverTextColor = System.Drawing.Color.Yellow;
             this.btnTerminalModel.selected = false;
-            this.btnTerminalModel.Size = new System.Drawing.Size(225, 28);
+            this.btnTerminalModel.Size = new System.Drawing.Size(231, 28);
             this.btnTerminalModel.TabIndex = 18;
             this.btnTerminalModel.Text = "          Model";
             this.btnTerminalModel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -1705,7 +1705,7 @@ namespace MIS
             this.btnTerminalType.OnHovercolor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.btnTerminalType.OnHoverTextColor = System.Drawing.Color.Yellow;
             this.btnTerminalType.selected = false;
-            this.btnTerminalType.Size = new System.Drawing.Size(225, 28);
+            this.btnTerminalType.Size = new System.Drawing.Size(231, 28);
             this.btnTerminalType.TabIndex = 15;
             this.btnTerminalType.Text = "          Type";
             this.btnTerminalType.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -1816,7 +1816,7 @@ namespace MIS
             this.btnResolution.OnHovercolor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.btnResolution.OnHoverTextColor = System.Drawing.Color.Yellow;
             this.btnResolution.selected = false;
-            this.btnResolution.Size = new System.Drawing.Size(225, 28);
+            this.btnResolution.Size = new System.Drawing.Size(232, 28);
             this.btnResolution.TabIndex = 38;
             this.btnResolution.Text = "          Resolution";
             this.btnResolution.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -1890,7 +1890,7 @@ namespace MIS
             this.btnReason.OnHovercolor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.btnReason.OnHoverTextColor = System.Drawing.Color.Yellow;
             this.btnReason.selected = false;
-            this.btnReason.Size = new System.Drawing.Size(225, 28);
+            this.btnReason.Size = new System.Drawing.Size(232, 28);
             this.btnReason.TabIndex = 11;
             this.btnReason.Text = "          Reason";
             this.btnReason.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -1927,7 +1927,7 @@ namespace MIS
             this.btnExpenses.OnHovercolor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.btnExpenses.OnHoverTextColor = System.Drawing.Color.Yellow;
             this.btnExpenses.selected = false;
-            this.btnExpenses.Size = new System.Drawing.Size(225, 28);
+            this.btnExpenses.Size = new System.Drawing.Size(232, 28);
             this.btnExpenses.TabIndex = 37;
             this.btnExpenses.Text = "          Expenses";
             this.btnExpenses.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -1957,7 +1957,7 @@ namespace MIS
             this.btnWorkType.IconVisible = true;
             this.btnWorkType.IconZoom = 40D;
             this.btnWorkType.IsTab = true;
-            this.btnWorkType.Location = new System.Drawing.Point(22, 180);
+            this.btnWorkType.Location = new System.Drawing.Point(16, 177);
             this.btnWorkType.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnWorkType.Name = "btnWorkType";
             this.btnWorkType.Normalcolor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
@@ -2031,7 +2031,7 @@ namespace MIS
             this.btnLeaveType.IconVisible = true;
             this.btnLeaveType.IconZoom = 40D;
             this.btnLeaveType.IsTab = true;
-            this.btnLeaveType.Location = new System.Drawing.Point(23, 157);
+            this.btnLeaveType.Location = new System.Drawing.Point(17, 154);
             this.btnLeaveType.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnLeaveType.Name = "btnLeaveType";
             this.btnLeaveType.Normalcolor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
@@ -2747,7 +2747,7 @@ namespace MIS
             this.bunifuCards5.Name = "bunifuCards5";
             this.bunifuCards5.RightSahddow = false;
             this.bunifuCards5.ShadowDepth = 0;
-            this.bunifuCards5.Size = new System.Drawing.Size(429, 312);
+            this.bunifuCards5.Size = new System.Drawing.Size(429, 319);
             this.bunifuCards5.TabIndex = 262;
             // 
             // bunifuCards9
@@ -4359,7 +4359,7 @@ namespace MIS
             this.btnAdminWorkArrangement.IconVisible = true;
             this.btnAdminWorkArrangement.IconZoom = 40D;
             this.btnAdminWorkArrangement.IsTab = true;
-            this.btnAdminWorkArrangement.Location = new System.Drawing.Point(5, 214);
+            this.btnAdminWorkArrangement.Location = new System.Drawing.Point(-1, 211);
             this.btnAdminWorkArrangement.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnAdminWorkArrangement.Name = "btnAdminWorkArrangement";
             this.btnAdminWorkArrangement.Normalcolor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
@@ -4397,7 +4397,7 @@ namespace MIS
             this.bunifuFlatButton1.IconVisible = true;
             this.bunifuFlatButton1.IconZoom = 40D;
             this.bunifuFlatButton1.IsTab = true;
-            this.bunifuFlatButton1.Location = new System.Drawing.Point(19, 101);
+            this.bunifuFlatButton1.Location = new System.Drawing.Point(13, 98);
             this.bunifuFlatButton1.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.bunifuFlatButton1.Name = "bunifuFlatButton1";
             this.bunifuFlatButton1.Normalcolor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
@@ -4433,7 +4433,7 @@ namespace MIS
             this.btnAdminTimeSheet.IconVisible = true;
             this.btnAdminTimeSheet.IconZoom = 40D;
             this.btnAdminTimeSheet.IsTab = true;
-            this.btnAdminTimeSheet.Location = new System.Drawing.Point(25, 132);
+            this.btnAdminTimeSheet.Location = new System.Drawing.Point(19, 129);
             this.btnAdminTimeSheet.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnAdminTimeSheet.Name = "btnAdminTimeSheet";
             this.btnAdminTimeSheet.Normalcolor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
@@ -4470,7 +4470,7 @@ namespace MIS
             this.btnAdminLeaveApplication.IconVisible = true;
             this.btnAdminLeaveApplication.IconZoom = 40D;
             this.btnAdminLeaveApplication.IsTab = true;
-            this.btnAdminLeaveApplication.Location = new System.Drawing.Point(9, 59);
+            this.btnAdminLeaveApplication.Location = new System.Drawing.Point(3, 56);
             this.btnAdminLeaveApplication.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnAdminLeaveApplication.Name = "btnAdminLeaveApplication";
             this.btnAdminLeaveApplication.Normalcolor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
@@ -4507,7 +4507,7 @@ namespace MIS
             this.btnAdminLeaveAssignment.IconVisible = true;
             this.btnAdminLeaveAssignment.IconZoom = 40D;
             this.btnAdminLeaveAssignment.IsTab = true;
-            this.btnAdminLeaveAssignment.Location = new System.Drawing.Point(9, 32);
+            this.btnAdminLeaveAssignment.Location = new System.Drawing.Point(3, 29);
             this.btnAdminLeaveAssignment.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnAdminLeaveAssignment.Name = "btnAdminLeaveAssignment";
             this.btnAdminLeaveAssignment.Normalcolor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
@@ -4545,7 +4545,7 @@ namespace MIS
             this.bunifuFlatButton13.IconVisible = true;
             this.bunifuFlatButton13.IconZoom = 40D;
             this.bunifuFlatButton13.IsTab = true;
-            this.bunifuFlatButton13.Location = new System.Drawing.Point(5, 4);
+            this.bunifuFlatButton13.Location = new System.Drawing.Point(-1, 1);
             this.bunifuFlatButton13.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.bunifuFlatButton13.Name = "bunifuFlatButton13";
             this.bunifuFlatButton13.Normalcolor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
@@ -7356,7 +7356,7 @@ namespace MIS
             this.pnlSubMenuSearch.Controls.Add(this.btnDashboardPOSInventoryDiagnostic);
             this.pnlSubMenuSearch.Location = new System.Drawing.Point(597, 382);
             this.pnlSubMenuSearch.Name = "pnlSubMenuSearch";
-            this.pnlSubMenuSearch.Size = new System.Drawing.Size(290, 254);
+            this.pnlSubMenuSearch.Size = new System.Drawing.Size(290, 259);
             this.pnlSubMenuSearch.TabIndex = 452;
             this.pnlSubMenuSearch.Visible = false;
             // 
@@ -7382,14 +7382,14 @@ namespace MIS
             this.btnSerialNoSearch.IconVisible = true;
             this.btnSerialNoSearch.IconZoom = 40D;
             this.btnSerialNoSearch.IsTab = true;
-            this.btnSerialNoSearch.Location = new System.Drawing.Point(16, 34);
+            this.btnSerialNoSearch.Location = new System.Drawing.Point(3, 34);
             this.btnSerialNoSearch.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnSerialNoSearch.Name = "btnSerialNoSearch";
             this.btnSerialNoSearch.Normalcolor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.btnSerialNoSearch.OnHovercolor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.btnSerialNoSearch.OnHoverTextColor = System.Drawing.Color.Yellow;
             this.btnSerialNoSearch.selected = false;
-            this.btnSerialNoSearch.Size = new System.Drawing.Size(225, 28);
+            this.btnSerialNoSearch.Size = new System.Drawing.Size(286, 28);
             this.btnSerialNoSearch.TabIndex = 56;
             this.btnSerialNoSearch.Text = "          SerialNO Search";
             this.btnSerialNoSearch.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -7472,7 +7472,7 @@ namespace MIS
             this.btnDashboardComponentsInventoryDiagnostic.OnHovercolor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.btnDashboardComponentsInventoryDiagnostic.OnHoverTextColor = System.Drawing.Color.Yellow;
             this.btnDashboardComponentsInventoryDiagnostic.selected = false;
-            this.btnDashboardComponentsInventoryDiagnostic.Size = new System.Drawing.Size(277, 28);
+            this.btnDashboardComponentsInventoryDiagnostic.Size = new System.Drawing.Size(286, 28);
             this.btnDashboardComponentsInventoryDiagnostic.TabIndex = 39;
             this.btnDashboardComponentsInventoryDiagnostic.Text = "          Components Inventory Diagnostic";
             this.btnDashboardComponentsInventoryDiagnostic.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -7509,7 +7509,7 @@ namespace MIS
             this.btnDashboardSIMInventoryDiagnostic.OnHovercolor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.btnDashboardSIMInventoryDiagnostic.OnHoverTextColor = System.Drawing.Color.Yellow;
             this.btnDashboardSIMInventoryDiagnostic.selected = false;
-            this.btnDashboardSIMInventoryDiagnostic.Size = new System.Drawing.Size(225, 28);
+            this.btnDashboardSIMInventoryDiagnostic.Size = new System.Drawing.Size(286, 28);
             this.btnDashboardSIMInventoryDiagnostic.TabIndex = 38;
             this.btnDashboardSIMInventoryDiagnostic.Text = "          SIM Inventory Diagnostic";
             this.btnDashboardSIMInventoryDiagnostic.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -7583,7 +7583,7 @@ namespace MIS
             this.btnDashboardServiceDiagnostic.OnHovercolor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.btnDashboardServiceDiagnostic.OnHoverTextColor = System.Drawing.Color.Yellow;
             this.btnDashboardServiceDiagnostic.selected = false;
-            this.btnDashboardServiceDiagnostic.Size = new System.Drawing.Size(225, 28);
+            this.btnDashboardServiceDiagnostic.Size = new System.Drawing.Size(286, 28);
             this.btnDashboardServiceDiagnostic.TabIndex = 9;
             this.btnDashboardServiceDiagnostic.Text = "          Service Diagnostic";
             this.btnDashboardServiceDiagnostic.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -7620,7 +7620,7 @@ namespace MIS
             this.btnDashboardPOSInventoryDiagnostic.OnHovercolor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.btnDashboardPOSInventoryDiagnostic.OnHoverTextColor = System.Drawing.Color.Yellow;
             this.btnDashboardPOSInventoryDiagnostic.selected = false;
-            this.btnDashboardPOSInventoryDiagnostic.Size = new System.Drawing.Size(266, 28);
+            this.btnDashboardPOSInventoryDiagnostic.Size = new System.Drawing.Size(286, 28);
             this.btnDashboardPOSInventoryDiagnostic.TabIndex = 10;
             this.btnDashboardPOSInventoryDiagnostic.Text = "          Terminal Inventory Diagnostic";
             this.btnDashboardPOSInventoryDiagnostic.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -7655,6 +7655,7 @@ namespace MIS
             // 
             this.panel23.BackColor = System.Drawing.Color.Transparent;
             this.panel23.Controls.Add(this.label42);
+            this.panel23.Controls.Add(this.pnlSubMenuEnrollment);
             this.panel23.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.panel23.Location = new System.Drawing.Point(0, 159);
             this.panel23.Name = "panel23";
@@ -7781,7 +7782,6 @@ namespace MIS
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(46)))), ((int)(((byte)(59)))));
             this.ClientSize = new System.Drawing.Size(1427, 848);
             this.Controls.Add(this.pnlSubMenuSearch);
-            this.Controls.Add(this.pnlSubMenuEnrollment);
             this.Controls.Add(this.pnlDummy);
             this.Controls.Add(this.pnlSubMenuInventoryEntry);
             this.Controls.Add(this.pnlSubMenuTools);
