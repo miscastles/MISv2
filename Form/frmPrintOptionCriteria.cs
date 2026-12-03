@@ -1115,9 +1115,19 @@ namespace MIS
                         clsSearch.ClassDateTo;
                     break;
 
-                case 47: // ACTIVE TERMINAL REPORT
+                case 47: // ACTIVE POS SUMMARY REPORT
+                case 49: // ACTIVE POS DETAIL REPORT
+                    // Service Type (Request ID prefix) is passed as the 8th value
+                    clsSearch.ClassAdvanceSearchValue = clsSearch.ClassClientID + clsFunction.sPipe + 
+                        clsSearch.ClassLocationID + clsFunction.sPipe + 
+                        clsSearch.ClassTerminalStatus + clsFunction.sPipe + 
+                        clsSearch.ClassTerminalTypeID + clsFunction.sPipe + 
+                        clsSearch.ClassTerminalModelID + clsFunction.sPipe +
+                        clsSearch.ClassDateFrom + clsFunction.sPipe +
+                        clsSearch.ClassDateTo + clsFunction.sPipe +
+                        clsSearch.ClassServiceTag;
+                    break;
                 case 48: // ACTIVE SIM REPORT
-                case 49: // ACTIVE SIM REPORT
                     clsSearch.ClassAdvanceSearchValue = clsSearch.ClassClientID + clsFunction.sPipe + 
                         clsSearch.ClassLocationID + clsFunction.sPipe + 
                         clsSearch.ClassTerminalStatus + clsFunction.sPipe + 
