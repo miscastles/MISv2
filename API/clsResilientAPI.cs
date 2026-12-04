@@ -1,21 +1,18 @@
-﻿using MIS;
-using System;
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Threading;
+using System;
+using System.Drawing;
 using System.Windows.Forms;
-using static MIS.Function.AppUtilities;
 
 namespace MIS
 {
     public class clsResilientAPI
     {
         private clsAPI dbAPI = new clsAPI();
+        private clsFunction dbFunction = new clsFunction();
 
-        // Seconds
-        private int iSecondRetry = 1;
-
-        // Limit
-        private int iLimitServerFail = 3;
+        private int iDelay = 1000; // ms
+        bool fNotified = false;
 
         public bool ExecuteRetryAPI(string APIMethod, string StatementType, string SearchBy, string SearchValue, string MaintenanceType, string SQL, string Action)
         {
@@ -24,7 +21,6 @@ namespace MIS
             bool fNoResponse = false;
 
             int iAttempt = 0;
-            int iCountServerFail = 0;
 
             Debug.WriteLine("--ExecuteRetryAPI--");
             Debug.WriteLine("Method=" + APIMethod + ", Action=" + Action + ", SearchBy=" + SearchBy + ", MaintenanceType=" + MaintenanceType);
@@ -35,7 +31,6 @@ namespace MIS
                 {
                     iAttempt++;
 
-                    // Clear the last result so an old one is never mistaken for this attempt
                     clsGlobalVariables.strException = "";
                     clsGlobalVariables.sAPIResponseCode = "";
                     clsGlobalVariables.isAPIResponseOK = false;
@@ -54,35 +49,24 @@ namespace MIS
                                     ", isSuccess=" + fSuccess.ToString() +
                                     ", isNoResponse=" + fNoResponse.ToString());
 
-                    if (fSuccess)
+                    if (fSuccess || !fNoResponse)
                     {
                         break;
                     }
 
-                    if (!fNoResponse)
+                    Debug.WriteLine("ExecuteRetryAPI, no response, retrying in " + iDelay.ToString() + " second(s)");
+
+                    Thread.Sleep(iDelay);
+
+                    if (!fNotified)
                     {
-                        break;
+                        fNotified = true;
+
+                        dbFunction.SetMessageBox("MIS cannot reach the server right now." + "\n\n" +
+                                                 "Click OK and MIS will keep trying until the connection is back." + "\n" +
+                                                 "Please do not close MIS while it is retrying.",
+                                                 "Connection lost", clsFunction.IconType.iExclamation);
                     }
-
-                    if (isServerReachable())
-                    {
-                        iCountServerFail++;
-
-                        Debug.WriteLine("ExecuteRetryAPI, server is reachable but gave no answer, " + iCountServerFail.ToString() + " of " + iLimitServerFail.ToString());
-
-                        if (iCountServerFail >= iLimitServerFail)
-                        {
-                            break;
-                        }
-                    }
-                    else
-                    {
-                        iCountServerFail = 0;
-                    }
-
-                    Debug.WriteLine("ExecuteRetryAPI, retrying in " + iSecondRetry.ToString() + " second(s)");
-
-                    Thread.Sleep(iSecondRetry * 1000);
                 }
             }
             finally
@@ -98,31 +82,5 @@ namespace MIS
 
         private static bool isSuccess() => clsGlobalVariables.isAPIResponseOK && clsGlobalVariables.sAPIResponseCode == clsGlobalVariables.SUCCESS_RESPONSE;
         private static bool isNoResponse() => clsGlobalVariables.sAPIResponseCode == clsGlobalVariables.API_RESPONSE_ERROR && (clsGlobalVariables.strJSONResponse ?? "").Length == 0;
-
-        private bool isServerReachable()
-        {
-            bool fReachable = false;
-
-            try
-            {
-                clsInternet dbInternet = new clsInternet();
-
-                if (dbInternet.CheckServerSocket())
-                {
-                    fReachable = true;
-                }
-                else
-                {
-                    fReachable = false;
-                }
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine("clsResilientAPI.isServerReachable, error=" + ex.Message);
-                fReachable = false;
-            }
-
-            return fReachable;
-        }
     }
 }

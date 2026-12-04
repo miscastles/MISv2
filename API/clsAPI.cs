@@ -29,6 +29,7 @@ namespace MIS
         private clsAPI dbAPI;
         private clsFile dbDump;
         private clsFunction dbFunction;
+        private clsResilientAPI dbResilientAPI;
 
         private int iAPIResponseCounter;
 
@@ -772,6 +773,7 @@ namespace MIS
             dbINIAPI.InitSystemSetting();
 
             dbAPI = new clsAPI();
+            dbResilientAPI = new clsResilientAPI();
 
             dbDump = new clsFile();
 
@@ -6054,10 +6056,9 @@ namespace MIS
 
             Debug.WriteLine("--GetSystemInfo--");
 
-            ExecuteAPI("GET", "View", "Publish", clsSystemSetting.ClassApplicationName, "System", "", "ViewSystem");
+            dbResilientAPI.ExecuteRetryAPI("GET", "View", "Publish", clsSystemSetting.ClassApplicationName, "System", "", "ViewSystem");
 
             if (!clsGlobalVariables.isAPIResponseOK) return;
-
             if (isNoRecordFound()) return;
 
             while (clsArray.SysID.Length > i)
@@ -6072,9 +6073,7 @@ namespace MIS
             Debug.WriteLine("ClassSystemID=" + clsSystemSetting.ClassSystemID);
             Debug.WriteLine("ClassSystemPublishDate=" + clsSystemSetting.ClassSystemPublishDate);
             Debug.WriteLine("ClassSystemPublishVersion=" + clsSystemSetting.ClassSystemPublishVersion);
-
         }
-
 
         public bool isNoRecordFound()
         {
@@ -6251,7 +6250,7 @@ namespace MIS
         {
             bool isExist = true;
 
-            ExecuteAPI("GET", StatementType, SearchBy, SearchValue, "CheckRecordExist", "", "CheckRecordExist");
+            dbResilientAPI.ExecuteRetryAPI("GET", StatementType, SearchBy, SearchValue, "CheckRecordExist", "", "CheckRecordExist");
 
             if (clsGlobalVariables.sAPIResponseCode.CompareTo(clsGlobalVariables.NO_RECORD_FOUND) == 0)
             {

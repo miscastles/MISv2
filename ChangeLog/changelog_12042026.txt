@@ -1,0 +1,29 @@
+﻿﻿CHANGELOG
+Date: December 02, 2026
+Developer: Raiden K. Fernando
+
+========================================================
+CHANGES
+========================================================
+
+clsAPI.cs
+> Added Retry compatibility to CheckRecordExists to increase reliability when doing record checks
+> Added Retry compatibility to GetSystemInfo so when occasionally checking it doesnt break as easily when user has no internet
+
+clsResilientAPI.cs
+> Added popup to inform user that the call has was not completed successfully and MIS would retry automatically until it does
+
+frmImportIR.cs
+> Fixed issue where BtnCancel was clicked while importir causing the imported ir to be corrupted 
+
+========================================================
+FILES / MODULES AFFECTED
+========================================================
+
+clsResilientAPI.cs, frmImportIR.cs, clsAPI.cs
+
+========================================================
+STATUS
+========================================================
+
+Completed / For Testing

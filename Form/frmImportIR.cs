@@ -1969,7 +1969,9 @@ namespace MIS
                         //Debug.WriteLine("ii=" + ii.ToString() + "-" + "sRowCSV=" + sRowCSV);
 
                         if (sRowCSV.Length > 0)
+                        {
                             dbFile.WriteCSV(sFileName, sRowCSV);
+                        }
                     }
 
                     ucStatusDisplay.SetStatus($"Processing city [{ii}/{iRowCount}] [{sMerchCity}]", Enums.StatusType.Processing);
@@ -2102,8 +2104,7 @@ namespace MIS
                     Debug.WriteLine($"Region: [{sMerchRegion}]");
                     Debug.WriteLine($"Province: [{sMerchProvince}]");
 
-                    if ((sMerchRegion.Length > 0 && sMerchRegion.CompareTo(clsFunction.sDash) != 0) &&
-                       (sMerchProvince.Length > 0 && sMerchProvince.CompareTo(clsFunction.sDash) != 0))
+                    if ((sMerchRegion.Length > 0 && sMerchRegion.CompareTo(clsFunction.sDash) != 0) && (sMerchProvince.Length > 0 && sMerchProvince.CompareTo(clsFunction.sDash) != 0))
                     {
                         dbFunction.GetIDFromFile("Region", sMerchRegion);
                         int RegionType = clsSearch.ClassOutFileID;
@@ -2115,9 +2116,13 @@ namespace MIS
                         sRowSQL + sRowSQL + "'" + sMerchProvince + "')";
 
                         if (sSQL.Length > 0)
+                        {
                             sSQL = sSQL + "," + sRowSQL;
+                        }
                         else
+                        {
                             sSQL = sSQL + sRowSQL;
+                        }
 
                         sRowCSV = "";
                         sRowCSV = sSQL.Replace("(", "");
@@ -2128,7 +2133,9 @@ namespace MIS
                         Debug.WriteLine("ii=" + ii.ToString() + "-" + "sRowCSV=" + sRowCSV);
 
                         if (sRowCSV.Length > 0)
+                        {
                             dbFile.WriteCSV(sFileName, sRowCSV);
+                        }
                     }
 
                     ucStatusDisplay.SetStatus($"Processing region/province [{ii}/{iRowCount}] [{sMerchRegion}][{sMerchProvince}]", Enums.StatusType.Processing);
@@ -3670,7 +3677,7 @@ namespace MIS
                     int pLineNo = row.Index;
 
                     lblSelectedRow.Text = $"Selected line# {pLineNo + 1}/{grdList.Rows.Count}";
-                    Application.DoEvents();
+                    lblSelectedRow.Refresh();
 
                     string rawdata_info = dbFunction.genJSONFormat(grdList, pLineNo, "", clsDefines.NESTED_OBJECT_VALUES);
                     string profile_info = getProfile_InfoFromJson(rawdata_info, "", clsDefines.NESTED_OBJECT_VALUES);
@@ -4164,7 +4171,6 @@ namespace MIS
         private void btnCopyClipboard_Click(object sender, EventArgs e)
         {
             dbFunction.CopyGridToClipboard(grdList);
-
             dbFunction.SetMessageBox($"Data list copied to clipboard!", lblHeader.Text, clsFunction.IconType.iInformation);
         }
 
@@ -4180,35 +4186,49 @@ namespace MIS
             {
                 Cursor.Current = Cursors.WaitCursor;
 
-                await Task.Run(() =>
+                bool tabWasEnabled = tabTerminal.Enabled;
+                bool headerWasEnabled = pnlHeader.Enabled;
+
+                tabTerminal.Enabled = false;
+                pnlHeader.Enabled = false;
+
+                try
                 {
-                    foreach (DataGridViewRow row in grdList.Rows)
+                    await Task.Run(() =>
                     {
-                        if (!row.IsNewRow)
+                        foreach (DataGridViewRow row in grdList.Rows)
                         {
-                            int pLineNo = row.Index;
-
-                            this.Invoke(new Action(() =>
+                            if (!row.IsNewRow)
                             {
-                                lblSelectedRow.Text = $"Selected line# {pLineNo + 1}/{grdList.Rows.Count}";
-                            }));
+                                int pLineNo = row.Index;
 
-                            string rawdata_info = dbFunction.genJSONFormat(grdList, pLineNo, "", clsDefines.NESTED_OBJECT_VALUES);
-                            string profile_info = getProfile_InfoFromJson(rawdata_info, "", clsDefines.NESTED_OBJECT_VALUES);
+                                this.Invoke(new Action(() =>
+                                {
+                                    lblSelectedRow.Text = $"Selected line# {pLineNo + 1}/{grdList.Rows.Count}";
+                                }));
 
-                            this.Invoke(new Action(() =>
-                            {
-                                dbFunction.populateListViewFromJsonString(dgvRaw, rawdata_info, "", clsDefines.NESTED_OBJECT_VALUES);
-                                dbFunction.populateListViewFromJsonString(dgvProfile, profile_info, "", "");
+                                string rawdata_info = dbFunction.genJSONFormat(grdList, pLineNo, "", clsDefines.NESTED_OBJECT_VALUES);
+                                string profile_info = getProfile_InfoFromJson(rawdata_info, "", clsDefines.NESTED_OBJECT_VALUES);
 
-                                clsSearch.ClassRawDataInfo = rawdata_info;
-                                clsSearch.ClassProfileDataInfo = profile_info;
-                            }));
+                                this.Invoke(new Action(() =>
+                                {
+                                    dbFunction.populateListViewFromJsonString(dgvRaw, rawdata_info, "", clsDefines.NESTED_OBJECT_VALUES);
+                                    dbFunction.populateListViewFromJsonString(dgvProfile, profile_info, "", "");
 
-                            updateRawData(false);
+                                    clsSearch.ClassRawDataInfo = rawdata_info;
+                                    clsSearch.ClassProfileDataInfo = profile_info;
+                                }));
+
+                                updateRawData(false);
+                            }
                         }
-                    }
-                });
+                    });
+                }
+                finally
+                {
+                    tabTerminal.Enabled = tabWasEnabled;
+                    pnlHeader.Enabled = headerWasEnabled;
+                }
 
                 Cursor.Current = Cursors.Default;
 
@@ -5086,7 +5106,16 @@ namespace MIS
 
         private void importIRNotification_MouseDoubleClick(object sender, MouseEventArgs e)
         {
-            dbNotification.Show("Import IR complete", $"{grdList.RowCount} row(s) processed.", this);
+            if (WindowState == FormWindowState.Minimized)
+            {
+                WindowState = FormWindowState.Normal;
+            }
+
+            this.Show();
+            this.BringToFront();
+            this.Activate();
+
+            // RAIDEN: clicking balloon puts the frm in front
         }
 
         private void btnOpenFolder_Click(object sender, EventArgs e)
