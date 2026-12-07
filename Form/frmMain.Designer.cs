@@ -1395,7 +1395,7 @@ namespace MIS
             this.pnlSubMenuEnrollment.Controls.Add(this.btnClient);
             this.pnlSubMenuEnrollment.Controls.Add(this.btnReason);
             this.pnlSubMenuEnrollment.Controls.Add(this.btnExpenses);
-            this.pnlSubMenuEnrollment.Location = new System.Drawing.Point(162, 2);
+            this.pnlSubMenuEnrollment.Location = new System.Drawing.Point(1037, 256);
             this.pnlSubMenuEnrollment.Name = "pnlSubMenuEnrollment";
             this.pnlSubMenuEnrollment.Size = new System.Drawing.Size(233, 497);
             this.pnlSubMenuEnrollment.TabIndex = 261;
@@ -7654,7 +7654,6 @@ namespace MIS
             // panel23
             // 
             this.panel23.BackColor = System.Drawing.Color.Transparent;
-            this.panel23.Controls.Add(this.label42);
             this.panel23.Controls.Add(this.pnlSubMenuEnrollment);
             this.panel23.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.panel23.Location = new System.Drawing.Point(0, 159);
@@ -7782,6 +7781,7 @@ namespace MIS
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(46)))), ((int)(((byte)(59)))));
             this.ClientSize = new System.Drawing.Size(1427, 848);
             this.Controls.Add(this.pnlSubMenuSearch);
+            this.Controls.Add(this.pnlSubMenuEnrollment);
             this.Controls.Add(this.pnlDummy);
             this.Controls.Add(this.pnlSubMenuInventoryEntry);
             this.Controls.Add(this.pnlSubMenuTools);

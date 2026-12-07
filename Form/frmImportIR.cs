@@ -29,7 +29,6 @@ namespace MIS
 
         public static int iTab;
         private clsAPI dbAPI;
-        private clsResilientAPI dbResilientAPI;
         private clsINI dbSetting;
         private clsFile dbFile;
         private clsFunction dbFunction;
@@ -76,7 +75,6 @@ namespace MIS
             dbFunction = new clsFunction();
             dbExcel = new clsExcel();
             dbNotification = new clsNotification();
-            dbResilientAPI = new clsResilientAPI();
 
             dbFunction.setDoubleBuffer(lvwDetail, true);
             dbFunction.setDoubleBuffer(lvwMerchant, true);
@@ -137,7 +135,7 @@ namespace MIS
 
                     dbExcel.getExcelMetadata(txtPathFileName.Text);
                     if (!dbExcel.RecordFound) return;
-                        
+
                     sSheet = dbFunction.getSheetName(txtPathFileName.Text);
 
                     if (!dbFunction.isValidSheetName(sSheet))
@@ -175,9 +173,7 @@ namespace MIS
 
                     // Drop table create from sheetname
                     if (txtSheetName.Text.Length > 0)
-                    {
                         dbAPI.ExecuteAPI("DELETE", "Delete", "", txtSheetName.Text.Replace("`", ""), "Drop Temp Table", "", "DeleteCollectionDetail");
-                    }
 
                     //GetHeaderList();
 
@@ -835,11 +831,9 @@ namespace MIS
                 // ----------------------------------
                 clsSearch._isWriteResponse = true;
                 ucStatusDisplay.SetStatus($"Updating file...", Enums.StatusType.Processing);
-                dbResilientAPI.ExecuteRetryAPI("GET", "View", "Region", "", "Region", "", "ViewRegion");
-
+                dbAPI.ExecuteAPI("GET", "View", "Region", "", "Region", "", "ViewRegion");
                 string pSearchValue = clsFunction.sZero + clsFunction.sPipe + clsFunction.sZero + clsFunction.sPipe + clsFunction.sZero + clsFunction.sPipe + clsFunction.sZero + clsFunction.sPipe + clsFunction.sZero;
-                dbResilientAPI.ExecuteRetryAPI("GET", "View", "Province", pSearchValue, "Province", "", "ViewRegionDetail");
-                
+                dbAPI.ExecuteAPI("GET", "View", "Province", pSearchValue, "Province", "", "ViewRegionDetail");
                 ucStatusDisplay.SetStatus($"Updating file...completed", Enums.StatusType.Processing);
                 clsSearch._isWriteResponse = false;
                 // ----------------------------------
@@ -1172,7 +1166,8 @@ namespace MIS
                     ftpClient.disconnect(); // ftp disconnect
 
                     Debug.WriteLine("=>>API Call ImportIRMaster=" + sImportFileName);
-                    dbResilientAPI.ExecuteRetryAPI("POST", "Import", "CSV", sImportFileName, "Import IRMaster", "", "ImportIRMaster"); // Process CSV File
+                    dbAPI.ExecuteAPI("POST", "Import", "CSV", sImportFileName, "Import IRMaster", "", "ImportIRMaster"); // Process CSV File
+
                 }
 
                 dbFunction.GetResponseTime("Import IRMaster");
@@ -1262,7 +1257,7 @@ namespace MIS
 
                     // address built exactly as the merchant step saved it
                     string sMerchantAddress = StrClean(GetColumnValue(i, iADDRESS, grdList));
-                    if (sMerchantAddress.Length == 0) 
+                    if (sMerchantAddress.Length == 0)
                     {
                         sMerchantAddress = clsFunction.sDash;
                     }
@@ -1499,7 +1494,8 @@ namespace MIS
                         ftpClient.disconnect(); // ftp disconnect
 
                         Debug.WriteLine("=>>API Call ImportIRDetail=" + sImportFileName);
-                        dbResilientAPI.ExecuteRetryAPI("POST", "Import", "CSV", sImportFileName, "Import IRDetail", "", "ImportIRDetail");
+                        dbAPI.ExecuteAPI("POST", "Import", "CSV", sImportFileName, "Import IRDetail", "", "ImportIRDetail"); // Process CSV File
+
                     }
                 }
 
@@ -1551,6 +1547,7 @@ namespace MIS
             dbAPI.ExecuteAPI("POST", "Insert", "", "", "IR Import Detail", sSQL, "InsertCollectionDetail");
 
             txtIRIDNo.Text = clsLastID.ClassLastInsertedID.ToString();
+
         }
 
         private void InitImportDate()
@@ -1668,7 +1665,7 @@ namespace MIS
                     string sMerchantKey = $"{sMerchName.Trim()}{clsDefines.gPipe}{sAddress.Trim()}{clsDefines.gPipe}{sProvince.Trim()}{clsDefines.gPipe}{sCity.Trim()}";
 
                     bool fExist = addedMerchantKeys.Contains(sMerchantKey) || dbAPI.isRecordExist("Search", "Merchant-Address", sMerchName + clsDefines.gPipe + sAddress + clsDefines.gPipe + sProvince + clsDefines.gPipe + sCity);
-                    
+
                     if (sMerchName.Length > 0 && sMerchName.CompareTo(clsFunction.sDash) != 0 && !fExist)
                     {
                         addedMerchantKeys.Add(sMerchantKey);
@@ -1834,7 +1831,8 @@ namespace MIS
                     ftpClient.disconnect(); // ftp disconnect
 
                     Debug.WriteLine("=>>API Call ImportIRDetail=" + sImportFileName);
-                    dbResilientAPI.ExecuteRetryAPI("POST", "Import", "CSV", sImportFileName, "Import Merchant Detail", "", "ImportMerchantDetail"); // Process CSV File
+                    dbAPI.ExecuteAPI("POST", "Import", "CSV", sImportFileName, "Import Merchant Detail", "", "ImportMerchantDetail"); // Process CSV File
+
                 }
 
                 dbFunction.GetResponseTime("Import Merchant Detail");
@@ -1915,7 +1913,7 @@ namespace MIS
                 ftpClient.disconnect(); // ftp disconnect
 
                 // Process CSV File
-                dbResilientAPI.ExecuteRetryAPI("POST", "Import", "CSV", sFileName, "Region Detail", "", "ImportRegionDetail");
+                dbAPI.ExecuteAPI("POST", "Import", "CSV", sFileName, "Region Detail", "", "ImportRegionDetail");
 
                 Cursor.Current = Cursors.Default; // Back to normal 
 
@@ -1987,7 +1985,7 @@ namespace MIS
                 ftpClient.disconnect(); // ftp disconnect
 
                 // Process CSV File
-                dbResilientAPI.ExecuteRetryAPI("POST", "Import", "CSV", sFileName, "Import City Detail", "", "ImportCityDetail");
+                dbAPI.ExecuteAPI("POST", "Import", "CSV", sFileName, "Import City Detail", "", "ImportCityDetail");
 
                 Cursor.Current = Cursors.Default; // Back to normal 
 
@@ -2059,7 +2057,7 @@ namespace MIS
                 ftpClient.disconnect(); // ftp disconnect
 
                 // Process CSV File
-                dbResilientAPI.ExecuteRetryAPI("POST", "Import", "CSV", sFileName, "Province Import Detail", "", "ImportProvinceDetail");
+                dbAPI.ExecuteAPI("POST", "Import", "CSV", sFileName, "Province Import Detail", "", "ImportProvinceDetail");
 
                 Cursor.Current = Cursors.Default; // Back to normal 
 
@@ -2145,7 +2143,7 @@ namespace MIS
                 ftpClient.disconnect(); // ftp disconnect
 
                 // Process CSV File
-                dbResilientAPI.ExecuteRetryAPI("POST", "Import", "CSV", sFileName, "Region Province Detail", "", "ImportRegionProvinceDetail");
+                dbAPI.ExecuteAPI("POST", "Import", "CSV", sFileName, "Region Province Detail", "", "ImportRegionProvinceDetail");
 
                 Cursor.Current = Cursors.Default; // Back to normal 
 
@@ -2937,7 +2935,7 @@ namespace MIS
                     item.SubItems.Add(clsArray.JobTypeDescription[i].ToString());
                     item.SubItems.Add(clsArray.JobTypeStatusDescription[i].ToString());
 
-                    items.Add(item); 
+                    items.Add(item);
 
                     i++;
                 }
@@ -3674,7 +3672,7 @@ namespace MIS
 
                     string rawdata_info = dbFunction.genJSONFormat(grdList, pLineNo, "", clsDefines.NESTED_OBJECT_VALUES);
                     string profile_info = getProfile_InfoFromJson(rawdata_info, "", clsDefines.NESTED_OBJECT_VALUES);
-                    
+
                     dbFunction.populateListViewFromJsonString(dgvRaw, rawdata_info, "", clsDefines.NESTED_OBJECT_VALUES);
                     dbFunction.populateListViewFromJsonString(dgvProfile, profile_info, "", "");
 
@@ -3793,11 +3791,11 @@ namespace MIS
 
                         if (chkOverwrite.Checked)
                         {
-                            dbResilientAPI.ExecuteRetryAPI("PUT", "Update", "IR Update Raw/Profile Data Overwrite", $"{clsSearch.ClassTID}{clsDefines.gPipe}{clsSearch.ClassMID}{clsDefines.gPipe}{clsSearch.ClassIRNo}{clsDefines.gPipe}{clsSearch.ClassRawDataInfo}{clsDefines.gPipe}{clsSearch.ClassProfileDataInfo}", "", "", "UpdateCollectionDetail");
+                            dbAPI.ExecuteAPI("PUT", "Update", "IR Update Raw/Profile Data Overwrite", $"{clsSearch.ClassTID}{clsDefines.gPipe}{clsSearch.ClassMID}{clsDefines.gPipe}{clsSearch.ClassIRNo}{clsDefines.gPipe}{clsSearch.ClassRawDataInfo}{clsDefines.gPipe}{clsSearch.ClassProfileDataInfo}", "", "", "UpdateCollectionDetail");
                         }
                         else
                         {
-                            dbResilientAPI.ExecuteRetryAPI("PUT", "Update", "IR Update Raw/Profile Data", $"{clsSearch.ClassTID}{clsDefines.gPipe}{clsSearch.ClassMID}{clsDefines.gPipe}{clsSearch.ClassIRNo}{clsDefines.gPipe}{clsSearch.ClassRawDataInfo}{clsDefines.gPipe}{clsSearch.ClassProfileDataInfo}", "", "", "UpdateCollectionDetail");
+                            dbAPI.ExecuteAPI("PUT", "Update", "IR Update Raw/Profile Data", $"{clsSearch.ClassTID}{clsDefines.gPipe}{clsSearch.ClassMID}{clsDefines.gPipe}{clsSearch.ClassIRNo}{clsDefines.gPipe}{clsSearch.ClassRawDataInfo}{clsDefines.gPipe}{clsSearch.ClassProfileDataInfo}", "", "", "UpdateCollectionDetail");
                         }
 
                         // update profile_config_info (tblparticular)
@@ -3806,7 +3804,8 @@ namespace MIS
                             clsSearch.ClassMerchantID = int.Parse(dbFunction.CheckAndSetNumericValue(dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_MerchantID)));
 
                             ucStatusDisplay.SetStatus($"Updating Particular profile_info Request ID: [{clsSearch.ClassIRNo}]", Enums.StatusType.Processing);
-                            dbResilientAPI.ExecuteRetryAPI("PUT", "Update", "Update Profile Config Info", $"{clsSearch.ClassMerchantID}{clsDefines.gPipe}{txtProfileConfigInfo.Text}", "", "", "UpdateCollectionDetail");
+
+                            dbAPI.ExecuteAPI("PUT", "Update", "Update Profile Config Info", $"{clsSearch.ClassMerchantID}{clsDefines.gPipe}{txtProfileConfigInfo.Text}", "", "", "UpdateCollectionDetail");
                         }
 
                         //Nikko
@@ -4180,35 +4179,52 @@ namespace MIS
             {
                 Cursor.Current = Cursors.WaitCursor;
 
-                await Task.Run(() =>
-                {
-                    foreach (DataGridViewRow row in grdList.Rows)
+                bool tabWasEnabled = tabTerminal.Enabled;
+                bool headerWasEnabled = pnlHeader.Enabled;
+
+                tabTerminal.Enabled = false;
+                pnlHeader.Enabled = false;
+                try
+                { 
+                    await Task.Run(() =>
                     {
-                        if (!row.IsNewRow)
+                        foreach (DataGridViewRow row in grdList.Rows)
                         {
-                            int pLineNo = row.Index;
-
-                            this.Invoke(new Action(() =>
+                            if (!row.IsNewRow)
                             {
-                                lblSelectedRow.Text = $"Selected line# {pLineNo + 1}/{grdList.Rows.Count}";
-                            }));
+                                int pLineNo = row.Index;
 
-                            string rawdata_info = dbFunction.genJSONFormat(grdList, pLineNo, "", clsDefines.NESTED_OBJECT_VALUES);
-                            string profile_info = getProfile_InfoFromJson(rawdata_info, "", clsDefines.NESTED_OBJECT_VALUES);
+                                this.Invoke(new Action(() =>
+                                {
+                                    lblSelectedRow.Text = $"Selected line# {pLineNo + 1}/{grdList.Rows.Count}";
+                                    lblSelectedRow.Refresh();
+                                }));
 
-                            this.Invoke(new Action(() =>
-                            {
-                                dbFunction.populateListViewFromJsonString(dgvRaw, rawdata_info, "", clsDefines.NESTED_OBJECT_VALUES);
-                                dbFunction.populateListViewFromJsonString(dgvProfile, profile_info, "", "");
+                                string rawdata_info = dbFunction.genJSONFormat(grdList, pLineNo, "", clsDefines.NESTED_OBJECT_VALUES);
+                                string profile_info = getProfile_InfoFromJson(rawdata_info, "", clsDefines.NESTED_OBJECT_VALUES);
 
-                                clsSearch.ClassRawDataInfo = rawdata_info;
-                                clsSearch.ClassProfileDataInfo = profile_info;
-                            }));
+                                this.Invoke(new Action(() =>
+                                {
+                                    dbFunction.populateListViewFromJsonString(dgvRaw, rawdata_info, "", clsDefines.NESTED_OBJECT_VALUES);
+                                    dbFunction.populateListViewFromJsonString(dgvProfile, profile_info, "", "");
 
-                            updateRawData(false);
+                                    clsSearch.ClassRawDataInfo = rawdata_info;
+                                    clsSearch.ClassProfileDataInfo = profile_info;
+                                }));
+
+                                updateRawData(false);
+                            }
                         }
-                    }
-                });
+                    });
+                }
+                finally
+                {
+                    tabTerminal.Enabled = tabWasEnabled;
+                    pnlHeader.Enabled = headerWasEnabled;
+                }
+
+                Cursor.Current = Cursors.Default;
+
 
                 Cursor.Current = Cursors.Default;
 
@@ -4790,7 +4806,8 @@ namespace MIS
 
                     dbFunction.parseDelimitedString(pSearchValue, clsDefines.gPipe, 0);
 
-                    dbResilientAPI.ExecuteRetryAPI("PUT", "Update", "Merchant-ZoneID", pSearchValue, "", "", "UpdateCollectionDetail");
+                    dbAPI.ExecuteAPI("PUT", "Update", "Merchant-ZoneID", pSearchValue, "", "", "UpdateCollectionDetail");
+
                 }
             }
         }
@@ -5087,6 +5104,7 @@ namespace MIS
         private void importIRNotification_MouseDoubleClick(object sender, MouseEventArgs e)
         {
             dbNotification.Show("Import IR complete", $"{grdList.RowCount} row(s) processed.", this);
+
         }
 
         private void btnOpenFolder_Click(object sender, EventArgs e)
