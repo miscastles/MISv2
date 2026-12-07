@@ -111,7 +111,15 @@ namespace MIS
                 btnLoadFile.Enabled = false;
                 sExcelFileName = Path.GetFileName(txtPathFileName.Text);
 
-                if (clsSystemSetting.ClassSystemImportCheck > 0)
+                bool fRetry = dbFile.FileExist(dbFile.sCSVPath + SetPendingImportIR_File(sExcelFileName));
+
+                if (!isValidPendingImportIR(sExcelFileName))
+                {
+                    btnCancel_Click(this, e);
+                    return;
+                }
+
+                if (clsSystemSetting.ClassSystemImportCheck > 0 && !fRetry)
                 {
 
                     if (dbAPI.isImportFileName("Search", "IR Import", sExcelFileName))
@@ -721,6 +729,113 @@ namespace MIS
 
         }
 
+        private string SetPendingImportIR_File(string pFileName)
+        {
+            return "PendingImportIR_" + clsGlobalVariables.strAPIBank + "_" + pFileName + ".csv";
+        }
+
+        private bool isImportIRStepOK(string pStep)
+        {
+            if (clsGlobalVariables.isAPIResponseOK && (clsGlobalVariables.sAPIResponseCode == clsGlobalVariables.SUCCESS_RESPONSE || dbAPI.isNoRecordFound()))
+            {
+                return true;
+            }
+
+            Cursor.Current = Cursors.Default;
+            ucStatusDisplay.SetStatus("", Enums.StatusType.Init);
+            dbFunction.SetMessageBox("The import did not finish." + "\n\n" + "Stopped while: " + pStep + "\n\n" + "Please check your connection and import the same file again." + "\n" + "MIS will first remove the records this import already saved.", "IR import failed", clsFunction.IconType.iError);
+
+            return false;
+        }
+
+        // RAIDEN: AN EARLIER IMPORT OF THIS FILE DID NOT FINISH, REMOVE THE INSTALLATION REQUESTS IT SAVED, ONE BY ONE
+        private bool isValidPendingImportIR(string pFileName)
+        {
+            string sFile = dbFile.sCSVPath + SetPendingImportIR_File(pFileName);
+            string[] sLine;
+            string[] sKey;
+            string pJSON = "";
+            string sIRIDNo = "";
+            string sStopAt = "";
+            bool fOK = true;
+            int iRemoved = 0;
+            int i = 0;
+
+            if (!dbFile.FileExist(sFile))
+            {
+                return true;
+            }
+
+            sLine = File.ReadAllLines(sFile);
+
+            // popup 1: ask first
+            if (!dbFunction.fConfirmPopup("An earlier import of this file did not finish.\n\n" +
+                                          "File".PadRight(11) + ": " + pFileName + "\n" +
+                                          "Requests".PadRight(11) + ": " + sLine.Length + "\n\n" +
+                                          "Proceeding will:\n" +
+                                          "- Delete the installation requests that import saved, one by one\n" +
+                                          "- Let you import this file again\n\n" +
+                                          "WARNING: Each delete will be audited."))
+            {
+                return false;
+            }
+
+            Cursor.Current = Cursors.WaitCursor;
+
+            // one by one, stop at the first one that fails
+            for (i = 0; i < sLine.Length && fOK; i++)
+            {
+                sKey = sLine[i].Split('|');
+
+                if (sKey.Length >= 3)
+                {
+                    sStopAt = sKey[2];
+                    ucStatusDisplay.SetStatus("Removing unfinished import [" + (i + 1) + "/" + sLine.Length + "] [" + sKey[2] + "]", Enums.StatusType.Processing);
+
+                    // ask the server for the IRIDNo of this request
+                    pJSON = dbAPI.getInfoDetailJSON("Search", "Merchant Basic Info", sLine[i]);
+                    fOK = clsGlobalVariables.isAPIResponseOK;
+
+                    if (fOK && !dbAPI.isNoRecordFound())
+                    {
+                        sIRIDNo = dbAPI.GetValueFromJSONString(pJSON, clsDefines.TAG_IRIDNo);
+
+                        dbAPI.ExecuteAPI("DELETE", "Delete", "Delete IR", sKey[0] + clsDefines.gPipe + sKey[1] + clsDefines.gPipe + sIRIDNo + clsDefines.gPipe + sKey[2], "Delete IR", "", "DeleteCollectionDetail");
+
+                        // look again, the server answers success even when it did not delete
+                        fOK = clsGlobalVariables.isAPIResponseOK && !dbAPI.isRecordExist("Search", "IRNo Check", sKey[2]);
+
+                        if (fOK)
+                        {
+                            iRemoved++;
+                        }
+                    }
+                }
+            }
+
+            Cursor.Current = Cursors.Default;
+            ucStatusDisplay.SetStatus("", Enums.StatusType.Init);
+
+            // popup 2: it stopped
+            if (!fOK)
+            {
+                dbFunction.SetMessageBox("MIS could not remove all the records of the unfinished import." + "\n\n" +
+                                         "Deleted this time: " + iRemoved + "\n" +
+                                         "Stopped at Request ID: " + sStopAt + "\n\n" +
+                                         "Please check your connection and try again.", "IR import", clsFunction.IconType.iError);
+                return false;
+            }
+
+            dbFile.DeleteCSV(SetPendingImportIR_File(pFileName));
+
+            // popup 3: done
+            dbFunction.SetMessageBox("The unfinished import was removed." + "\n\n" +
+                                     "Installation requests deleted: " + iRemoved + "\n\n" +
+                                     "You can now import the file.", "IR import", clsFunction.IconType.iInformation);
+
+            return true;
+        }
+
         private void btnSave_Click(object sender, EventArgs e)
         {
             if (!dbAPI.isValidSystemVersion()) return;
@@ -733,6 +848,8 @@ namespace MIS
 
             // check client
             if (!dbFunction.isValidDescriptionEntry(cboSearchClient.Text, "Client" + clsDefines.MUST_NOT_BLANK_MESSAGE)) return;
+
+            if (!isValidPendingImportIR(txtFileName.Text)) return;
 
             // check ready
             //if (!dbFunction.isValidID(txtReady.Text))
@@ -797,7 +914,16 @@ namespace MIS
 
             // check request id
             ucStatusDisplay.SetStatus($"Checking request id...", Enums.StatusType.Processing);
-            if (!dbFunction.isValidDataGridValue(clsFunction.ImportType.iIRImportDetail, dbAPI, grdList, txtFileName.Text, 3, false)) return;
+            if (!dbFunction.isValidDataGridValue(clsFunction.ImportType.iIRImportDetail, dbAPI, grdList, txtFileName.Text, 3, false))
+            {
+                if (dbFunction.vConnectionFailed)
+                {
+                    ucStatusDisplay.SetStatus("", Enums.StatusType.Init);
+                    dbFunction.SetMessageBox("The connection to the server was lost while checking the request IDs." + "\n\n" + "Nothing was saved. Please check your connection and try again.", "IR import", clsFunction.IconType.iError);
+                }
+
+                return;
+            }
 
             ucStatusDisplay.SetStatus($"Checking import dates...", Enums.StatusType.Processing);
             if (!dbFunction.isValidDataGridValue(clsFunction.ImportType.iIRImportDetail, dbAPI, grdDummy, txtFileName.Text, 9, false)) return;
@@ -842,24 +968,32 @@ namespace MIS
 
                 ucStatusDisplay.SetStatus($"Processing merchant...", Enums.StatusType.Processing);
                 InsertMerchantParticular();
+                if (!isImportIRStepOK("saving the merchants")) return;
 
                 ucStatusDisplay.SetStatus($"Processing ir master...", Enums.StatusType.Processing);
                 SaveImportIRMaster();
+                if (!isImportIRStepOK("saving the import record")) return;
 
                 ucStatusDisplay.SetStatus($"Processing ir detail...", Enums.StatusType.Processing);
                 SaveInstallationRequestDetail();
+                if (!isImportIRStepOK("saving the request details")) return;
 
                 FillClientTextBox();
 
                 ucStatusDisplay.SetStatus($"Processing installation request...", Enums.StatusType.Processing);
                 SaveIRDetail();
+                if (!isImportIRStepOK("saving the installation requests")) return;
 
                 ucStatusDisplay.SetStatus($"Processing json data...", Enums.StatusType.Processing);
                 processDataGridView(grdList);
+                if (!isImportIRStepOK("saving the raw data")) return;
 
                 // update merchant ZoneID
                 ucStatusDisplay.SetStatus($"Updating merchant Zone...", Enums.StatusType.Processing);
                 updateMerchantZone();
+                if (!isImportIRStepOK("updating the merchant zone")) return;
+
+                dbFile.DeleteCSV(SetPendingImportIR_File(txtFileName.Text));
 
                 // ------------------------------------------------------------------------------------------
                 // Upload physical attach file
@@ -954,9 +1088,13 @@ namespace MIS
 
             //Debug.WriteLine("POST: IR Import Master [" + sSQL + "]" + "\n");
 
+            clsLastID.ClassLastInsertedID = 0;
             dbAPI.ExecuteAPI("POST", "Insert", "", "", "IR Import Master", sSQL, "InsertCollectionMaster");
 
             clsSearch.ClassLastInsertedID = clsLastID.ClassLastInsertedID;
+
+            dbFile.DeleteCSV(SetPendingImportIR_File(txtFileName.Text));
+            dbFile.WriteCSV(SetPendingImportIR_File(txtFileName.Text), clsLastID.ClassLastInsertedID + clsDefines.gPipe + txtFileName.Text + clsDefines.gPipe);
         }
 
         private void SaveInstallationRequestDetail()
@@ -1292,6 +1430,8 @@ namespace MIS
 
                     isExist = dbAPI.isRecordExist("Search", "TID/MID", txtClientID.Text + clsDefines.gPipe + sPRIME_TID_01 + clsDefines.gPipe + sPRIME_MID_01 + clsDefines.gPipe + sIRNo);
 
+                    if (!clsGlobalVariables.isAPIResponseOK) return;
+
                     string sExist = (isExist ? "Found" : "Not Found");
 
                     //Debug.WriteLine("ClientID="+ txtClientID.Text);
@@ -1358,6 +1498,8 @@ namespace MIS
                         if (sSQL.Length > 0)
                         {
                             TempArrayDataCol.Add(sSQL);
+
+                            dbFile.WriteCSV(SetPendingImportIR_File(txtFileName.Text), data.TID + clsDefines.gPipe + data.MID + clsDefines.gPipe + data.IRNo);
                         }
                     }
                     else
@@ -1665,6 +1807,8 @@ namespace MIS
                     string sMerchantKey = $"{sMerchName.Trim()}{clsDefines.gPipe}{sAddress.Trim()}{clsDefines.gPipe}{sProvince.Trim()}{clsDefines.gPipe}{sCity.Trim()}";
 
                     bool fExist = addedMerchantKeys.Contains(sMerchantKey) || dbAPI.isRecordExist("Search", "Merchant-Address", sMerchName + clsDefines.gPipe + sAddress + clsDefines.gPipe + sProvince + clsDefines.gPipe + sCity);
+
+                    if (!clsGlobalVariables.isAPIResponseOK) return;
 
                     if (sMerchName.Length > 0 && sMerchName.CompareTo(clsFunction.sDash) != 0 && !fExist)
                     {
@@ -3680,6 +3824,8 @@ namespace MIS
                     clsSearch.ClassProfileDataInfo = profile_info;
 
                     updateRawData(false);
+
+                    if (!clsGlobalVariables.isAPIResponseOK) return;
                 }
 
                 Cursor.Current = Cursors.Default;
@@ -4808,6 +4954,7 @@ namespace MIS
 
                     dbAPI.ExecuteAPI("PUT", "Update", "Merchant-ZoneID", pSearchValue, "", "", "UpdateCollectionDetail");
 
+                    if (!clsGlobalVariables.isAPIResponseOK) return;
                 }
             }
         }

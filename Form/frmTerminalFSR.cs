@@ -2726,6 +2726,9 @@ namespace MIS
             }
             else
             {
+                // RAIDEN
+                clsSearch.ClassFEID = clsFunction.iZero;
+
                 frmSearchField.iSearchType = frmSearchField.SearchType.iFSR;
                 frmSearchField.sHeader = "SEARCH SERVICE";
                 frmSearchField.isCheckBoxes = false;

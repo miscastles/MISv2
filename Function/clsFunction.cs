@@ -156,6 +156,9 @@ namespace MIS
         public static int isNotActive = 0;
         public static int isActive = 1;
 
+        // fetching connection
+        public bool vConnectionFailed = false;
+
         private clsFile dbFile = new clsFile();
 
         private Dictionary<int, TabPage> hiddenTabs = new Dictionary<int, TabPage>();
@@ -4568,6 +4571,8 @@ namespace MIS
             string sHint = "";
             bool isOutput = false;
 
+            vConnectionFailed = false;
+
             Debug.WriteLine("--isValidDataGridValue--");
             Debug.WriteLine("pFileName=" + pFileName);
             Debug.WriteLine("checkIndex=" + checkIndex);
@@ -4895,11 +4900,22 @@ namespace MIS
                         string sRequestDate = dataGridView.Rows[i].Cells[iRequestDate].Value.ToString();
                         string sMerchantName = dataGridView.Rows[i].Cells[iDBAName].Value.ToString();
 
-                        if (!dbAPI.isRecordExist("Search", "IRNo Check", sIRNo))
+                        clsGlobalVariables.sAPIResponseCode = "";
+                        clsGlobalVariables.isAPIResponseOK = false;
+
+                        bool fOldSuppress = clsAPI.SuppressErrorPrompts;
+                        clsAPI.SuppressErrorPrompts = true;
+                        bool fExist = dbAPI.isRecordExist("Search", "IRNo Check", sIRNo);
+                        clsAPI.SuppressErrorPrompts = fOldSuppress;
+
+                        // RAIDEN: NO ANSWER FROM THE SERVER, STOP THE CHECK, DO NOT TREAT AS "ALREADY EXIST"
+                        if (!clsGlobalVariables.isAPIResponseOK)
                         {
-                            // do nothing...
+                            vConnectionFailed = true;
+                            break;
                         }
-                        else
+
+                        if (fExist)
                         {
                             isValid = false;
                             sTemp += "> Line# : " + iLineNo + Environment.NewLine +
@@ -5233,6 +5249,11 @@ namespace MIS
                 frmPromptMessage frm = new frmPromptMessage();
                 frm.ShowDialog();
 
+            }
+            if (vConnectionFailed)
+            {
+                Cursor.Current = Cursors.Default;
+                return false;
             }
 
             if (isBypass)
