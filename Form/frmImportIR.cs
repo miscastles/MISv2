@@ -10,10 +10,12 @@ using System.Data;
 using System.Data.OleDb;
 using System.Diagnostics;
 using System.Drawing;
+using System.Drawing.Text;
 using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using static MIS.Function.AppUtilities;
@@ -269,8 +271,8 @@ namespace MIS
 
             return fContinue;
         }
-
-        /*
+            
+        /*      
         private void ImportToDummyDataGrid()
         {
             string pathName = txtPathFileName.Text;
@@ -768,7 +770,6 @@ namespace MIS
 
             sLine = File.ReadAllLines(sFile);
 
-            // popup 1: ask first
             if (!dbFunction.fConfirmPopup("An earlier import of this file did not finish.\n\n" +
                                           "File".PadRight(11) + ": " + pFileName + "\n" +
                                           "Requests".PadRight(11) + ": " + sLine.Length + "\n\n" +
@@ -782,7 +783,6 @@ namespace MIS
 
             Cursor.Current = Cursors.WaitCursor;
 
-            // one by one, stop at the first one that fails
             for (i = 0; i < sLine.Length && fOK; i++)
             {
                 sKey = sLine[i].Split('|');
@@ -791,8 +791,6 @@ namespace MIS
                 {
                     sStopAt = sKey[2];
                     ucStatusDisplay.SetStatus("Removing unfinished import [" + (i + 1) + "/" + sLine.Length + "] [" + sKey[2] + "]", Enums.StatusType.Processing);
-
-                    // ask the server for the IRIDNo of this request
                     pJSON = dbAPI.getInfoDetailJSON("Search", "Merchant Basic Info", sLine[i]);
                     fOK = clsGlobalVariables.isAPIResponseOK;
 
@@ -802,7 +800,6 @@ namespace MIS
 
                         dbAPI.ExecuteAPI("DELETE", "Delete", "Delete IR", sKey[0] + clsDefines.gPipe + sKey[1] + clsDefines.gPipe + sIRIDNo + clsDefines.gPipe + sKey[2], "Delete IR", "", "DeleteCollectionDetail");
 
-                        // look again, the server answers success even when it did not delete
                         fOK = clsGlobalVariables.isAPIResponseOK && !dbAPI.isRecordExist("Search", "IRNo Check", sKey[2]);
 
                         if (fOK)
@@ -2819,31 +2816,57 @@ namespace MIS
 
             if (!fEdit)
             {
-                if (dbAPI.isRecordCount("Search", "IR Detail Check", txtMerchantID.Text + clsFunction.sPipe + txtClientID.Text + clsFunction.sPipe + txtIRTID.Text + clsFunction.sPipe + txtIRMID.Text))
-                {
-                    MessageBox.Show("Check the following field(s) listed below:" +
-                                    "\n\n" +
-                                    "*CLIENT NAME: " + txtClientName.Text +
-                                     "\n" +
-                                    "*MERCHANT NAME: " + txtMerchantName.Text +
-                                     "\n" +
-                                    "    >TID: " + txtIRTID.Text +
-                                    "\n" +
-                                    "    >MID: " + txtIRMID.Text +
-                                    "\n\n" +
-                                    "Already exist in installation request.", clsDefines.FIELD_CHECK_MSG, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                string pCheckValue = $"{txtIRNo.Text}{clsDefines.gPipe}" +
+                                     $"{txtMRequestFor.Text}{clsDefines.gPipe}" +     
+                                     $"{txtMerchantAddress.Text}{clsDefines.gPipe}" +
+                                     $"{txtMerchantRegion.Text}{clsDefines.gPipe}" +   
+                                     $"{txtMerchantProvince.Text}{clsDefines.gPipe}" + 
+                                     $"{txtIRTID.Text}";
 
+                string pJSON = dbAPI.getInfoDetailJSON("Search", "IR Import Row Check", pCheckValue);
+
+                if (string.IsNullOrWhiteSpace(pJSON))
+                {
+                    dbFunction.SetMessageBox("Unable to validate this request. Please try again.", clsDefines.FIELD_CHECK_MSG, clsFunction.IconType.iError);
                     return;
                 }
 
-                if (dbAPI.isRecordExist("Search", "IRNo Check", txtIRNo.Text))
+                int iResult = dbAPI.GetIntValueFromJSONString(pJSON, clsDefines.TAG_Result);
+                switch (iResult)
                 {
-                    dbFunction.SetMessageBox("Request ID " + txtIRNo.Text + " already exist. Please create again.\n", "Already Exist", clsFunction.IconType.iExclamation);
-                    return;
+                    case clsDefines.IR_CHECK_OK:
+                        break;
+
+                    case clsDefines.IR_CHECK_IRNO_DUPLICATE:
+                        dbFunction.SetMessageBox(
+                            $"Request ID [{txtIRNo.Text}] already exists.\n\nPlease create again.",
+                            "Already Exist", clsFunction.IconType.iExclamation);
+                        return;
+
+                    case clsDefines.IR_CHECK_REQUEST_TYPE:
+                        dbFunction.SetMessageBox(
+                            $"Request Type [{txtMRequestFor.Text}] must be enrolled.",
+                            clsDefines.FIELD_CHECK_MSG, clsFunction.IconType.iError);
+                        return;
+
+                    case clsDefines.IR_CHECK_TID:
+                        dbFunction.SetMessageBox(
+                            $"Merchant: [{txtMerchantName.Text}]\n" +
+                            $"TID: [{txtIRTID.Text}]\n" +
+                            $"MID: [{txtIRMID.Text}]\n\n" +
+                            "There is already an active IR for this TID.",
+                            clsDefines.FIELD_CHECK_MSG, clsFunction.IconType.iError);
+                        return;
+
+                    default:
+                        dbFunction.SetMessageBox(
+                            $"Request ID: [{txtIRNo.Text}]\n\n" +
+                            $"Validation failed.\n\n{clsDefines.CONTACT_ADMIN_MESSAGE}",
+                            clsDefines.FIELD_CHECK_MSG, clsFunction.IconType.iError);
+                        return;
                 }
 
                 SaveMIRDetail();
-
             }
             else
             {
@@ -3158,8 +3181,6 @@ namespace MIS
                 txtMSetup.Focus();
             }
         }
-
-
 
         private void txtIRTID_TextChanged(object sender, EventArgs e)
         {
@@ -5087,111 +5108,124 @@ namespace MIS
             }
         }
 
-        private void btnUpdateMerchantInfo_Click(object sender, EventArgs e)
-        {
-            if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isUpdate, clsUser.ClassUserID, 23)) return;
-
-            txtIRTID.Text = dbFunction.padLeftChar(txtIRTID.Text.Trim(), clsFunction.sZero, clsFunction.TID_LENGTH);
-            txtIRMID.Text = dbFunction.padLeftChar(txtIRMID.Text.Trim(), clsFunction.sZero, clsFunction.MID_LENGTH);
-
-            if (!dbFunction.isValidEntry(clsFunction.CheckType.iTID, txtIRTID.Text)) return;
-            if (!dbFunction.isValidEntry(clsFunction.CheckType.iMID, txtIRMID.Text)) return;
-
-            string oldTID = dbAPI.GetValueFromJSONString(modelSearch.PreviousData, "TID");
-            string oldMID = dbAPI.GetValueFromJSONString(modelSearch.PreviousData, "MID");
-
-            try
+            private void btnUpdateMerchantInfo_Click(object sender, EventArgs e)
             {
-                Cursor.Current = Cursors.WaitCursor;
+                if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isUpdate, clsUser.ClassUserID, 23)) return;
 
-                if (!dbAPI.isPromptAdminLogIn()) return;
-                if (!dbFunction.fPromptConfirmation(
-                "IR Merchant Information:\n\n" +
-                "* TID\n" +
-                $"   Old : [{oldTID}]\n" +
-                $"   New : [{txtIRTID.Text}]\n" +
-                "* MID\n" +
-                $"   Old : [{oldMID}]\n" +
-                $"   New : [{txtIRMID.Text}]\n" +
-                "\nAre you sure to continue update?"
-                )) return;
+                string oldTID = dbAPI.GetValueFromJSONString(modelSearch.PreviousData, "TID");
+                string oldMID = dbAPI.GetValueFromJSONString(modelSearch.PreviousData, "MID");
 
-                string pSearchValue = $"{txtIRNo.Text}{clsDefines.gPipe}" +
-                                      $"{txtIRIDNo.Text}{clsDefines.gPipe}" +
-                                      $"{txtIRTID.Text}{clsDefines.gPipe}" +
-                                      $"{txtIRMID.Text}";
+                if (!ValidateData()) return;
 
-                dbAPI.ExecuteAPI("PUT", "Update", "Update IR TID/MID", pSearchValue, "", "", "UpdateCollectionDetail");
-                if (!clsGlobalVariables.isAPIResponseOK) return;
+                try
+                {
+                    Cursor.Current = Cursors.WaitCursor;
 
-                dbFunction.SetMessageBox("IR TID/MID updated.", lblHeader.Text, clsFunction.IconType.iInformation);
+                    if (!dbAPI.isPromptAdminLogIn()) return;
+                    if (!dbFunction.fPromptConfirmation(
+                    "IR Merchant Information:\n\n" +
+                    "* TID\n" +
+                    $"   Old : [{oldTID}]\n" +
+                    $"   New : [{txtIRTID.Text}]\n" +
+                    "* MID\n" +
+                    $"   Old : [{oldMID}]\n" +
+                    $"   New : [{txtIRMID.Text}]\n" +
+                    "\nAre you sure to continue update?"
+                    )) return;
 
-                btnClear_Click(this, e);
+                    string pSearchValue = $"{txtIRNo.Text}{clsDefines.gPipe}" +
+                                          $"{txtIRIDNo.Text}{clsDefines.gPipe}" +
+                                          $"{txtIRTID.Text}{clsDefines.gPipe}" +
+                                          $"{txtIRMID.Text}";
+
+                    dbAPI.ExecuteAPI("PUT", "Update", "Update IR TID/MID", pSearchValue, "", "", "UpdateCollectionDetail");
+                    if (!clsGlobalVariables.isAPIResponseOK) return;
+
+                    dbFunction.SetMessageBox("IR TID/MID updated.", lblHeader.Text, clsFunction.IconType.iInformation);
+
+                    btnClear_Click(this, e);
+                }
+                finally
+                {
+                    Cursor.Current = Cursors.Default;
+                }
+
+                bool ValidateData()
+                {
+                    txtIRTID.Text = dbFunction.padLeftChar(txtIRTID.Text.Trim(), clsFunction.sZero, clsFunction.TID_LENGTH);
+                    txtIRMID.Text = dbFunction.padLeftChar(txtIRMID.Text.Trim(), clsFunction.sZero, clsFunction.MID_LENGTH);
+
+                    if (!dbFunction.isValidEntry(clsFunction.CheckType.iTID, txtIRTID.Text)) return false;
+                    if (!dbFunction.isValidEntry(clsFunction.CheckType.iMID, txtIRMID.Text)) return false;
+
+                    if (txtIRTID.Text == oldTID && txtIRMID.Text == oldMID)
+                    {
+                        dbFunction.SetMessageBox("No changes in TID/MID.", lblHeader.Text, clsFunction.IconType.iInformation);
+                        return false;
+                    }
+
+                    if (txtIRTID.Text == oldTID) return true;
+
+                    string pCheckValue = $"{clsFunction.sDash}{clsDefines.gPipe}" +
+                                         $"{clsFunction.sDash}{clsDefines.gPipe}" +
+                                         $"{txtMerchantAddress.Text}{clsDefines.gPipe}" +
+                                         $"{txtMerchantRegion.Text}{clsDefines.gPipe}" +
+                                         $"{txtMerchantProvince.Text}{clsDefines.gPipe}" +
+                                         $"{txtIRTID.Text}";
+
+                    string pJSON = dbAPI.getInfoDetailJSON("Search", "IR Import Row Check", pCheckValue);
+                    if (string.IsNullOrWhiteSpace(pJSON))
+                    {
+                        dbFunction.SetMessageBox("Unable to validate the new TID. Please try again.", clsDefines.FIELD_CHECK_MSG, clsFunction.IconType.iError);
+                        return false;
+                    }
+
+                    int iResult = dbAPI.GetIntValueFromJSONString(pJSON, clsDefines.TAG_Result);
+
+                    if (iResult == clsDefines.IR_CHECK_TID)
+                    {
+                        dbFunction.SetMessageBox(
+                            $"Merchant: [{txtMerchantName.Text}]\n" +
+                            $"TID: [{txtIRTID.Text}]\n\n" +
+                            "There is already an active IR for this TID.",
+                            clsDefines.FIELD_CHECK_MSG, clsFunction.IconType.iError);
+                        return false;
+                    }
+
+                    if (iResult != clsDefines.IR_CHECK_OK)
+                    {
+                        dbFunction.SetMessageBox(
+                            $"Unable to verify TID [{txtIRTID.Text}] (check result {iResult}).\n\n" +
+                            "Please verify the merchant address/zoning first.",
+                            clsDefines.FIELD_CHECK_MSG, clsFunction.IconType.iError);
+                        return false;
+                    }
+
+                    return true;
+                }
             }
-            finally
-            {
-                Cursor.Current = Cursors.Default;
-            }
-        }
 
         private void btnDelete_Click(object sender, EventArgs e)
         {
-            bool isDelete = false;
+            bool hasServiceHistory = false;
 
-            if (!dbFunction.isValidID(txtIRIDNo.Text))
-            {
-                dbFunction.SetMessageBox("No service selected.", lblHeader.Text, clsFunction.IconType.iError);
-                return;
-            }
-
-            try
-            {
-                Cursor.Current = Cursors.WaitCursor;
-
-                if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isUpdate, clsUser.ClassUserID, 23)) return;
-                if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isDelete, clsUser.ClassUserID, 23)) return;
-
-                if (!dbAPI.isPromptAdminLogIn()) return;
-            }
-            finally
-            {
-                Cursor.Current = Cursors.Default;
-            }
-
-            txtIRTID.Text = dbFunction.padLeftChar(txtIRTID.Text.Trim(), clsFunction.sZero, clsFunction.TID_LENGTH);
-            txtIRMID.Text = dbFunction.padLeftChar(txtIRMID.Text.Trim(), clsFunction.sZero, clsFunction.MID_LENGTH);
-
-            List<string> pServiceIRIDNos = dbFunction.GetListViewContents(lvwList, 2);
-
-            if (pServiceIRIDNos.Contains(txtIRIDNo.Text.Trim()))
-            {
-                isDelete = false;
-            }
-            else
-            {
-                isDelete = true;
-            }
-
-            Debug.WriteLine($"btnDelete_Click, IRIDNo=[{txtIRIDNo.Text.Trim()}], isDelete=[{isDelete}]");
+            if (!ValidateData()) return;
 
             string sMessage =
-                  $"Are you sure you want to {(isDelete ? "delete" : "deactivate")} this installation request?\n\n" +
-                  "Merchant".PadRight(11) + ": " + txtMerchantName.Text + "\n\n" +
-                  "Request ID".PadRight(11) + ": " + txtIRNo.Text + "\n" +
-                  "IRIDNo".PadRight(11) + ": " + txtIRIDNo.Text.Trim() + "\n" +
-                  "TID".PadRight(11) + ": " + txtIRTID.Text + "\n" +
-                  "MID".PadRight(11) + ": " + txtIRMID.Text + "\n\n" +
-                  "Proceeding will:\n" +
-                  (isDelete ? "- Permanently delete this IR (no JO/FSR found)\n"
-                            : "- Deactivate this IR (it has JO/FSR)\n") +
-                  "\n" +
-                  (isDelete ? "WARNING: Data will be permanently deleted and this action will be audited."
-                            : "WARNING: This action will be audited.");
+                    $"Are you sure you want to {(hasServiceHistory ? "[ DEACTIVATE ]" : "[ DELETE ]")} this installation request?\n\n" +
+                    "Merchant".PadRight(11) + ": " + txtMerchantName.Text + "\n\n" +
+                    "Request ID".PadRight(11) + ": " + txtIRNo.Text + "\n" +
+                    "IRIDNo".PadRight(11) + ": " + txtIRIDNo.Text.Trim() + "\n" +
+                    "TID".PadRight(11) + ": " + txtIRTID.Text + "\n" +
+                    "MID".PadRight(11) + ": " + txtIRMID.Text + "\n\n" +
+                    "Proceeding will:\n" +
+                    (hasServiceHistory ? "- Deactivate this IR (it has JO/FSR)\n"
+                                       : "- Permanently delete this IR (no JO/FSR found)\n") +
+                    "\n" +
+                    (hasServiceHistory ? "WARNING: This action will be audited."
+                                       : "WARNING: Data will be permanently deleted and this action will be audited.");
 
-            if (!dbFunction.fConfirmPopup(sMessage))
-            {
-                return;
-            }
+            if (!dbFunction.fConfirmPopup(sMessage)) return;
 
             try
             {
@@ -5202,9 +5236,10 @@ namespace MIS
                                       $"{txtIRIDNo.Text}{clsDefines.gPipe}" +
                                       $"{txtIRNo.Text}";
 
-                if (isDelete)
+                // if no history just delete
+                if (!hasServiceHistory)
                 {
-                    dbAPI.ExecuteAPI("DELETE", "Delete", "Delete IR", pSearchValue, "Delete IR", "", "DeleteCollectionDetail");
+                    dbAPI.ExecuteAPI("DELETE", "Delete", "Manual-IR Delete-IR", pSearchValue, "Delete IR", "", "DeleteCollectionDetail");
                     if (!clsGlobalVariables.isAPIResponseOK) return;
 
                     string pJSON = dbAPI.getInfoDetailJSON("Search", "Merchant IR Info", txtIRIDNo.Text);
@@ -5223,7 +5258,7 @@ namespace MIS
                 }
                 else
                 {
-                    dbAPI.ExecuteAPI("PUT", "Update", "Inactive IR", pSearchValue, "", "", "UpdateCollectionDetail");
+                    dbAPI.ExecuteAPI("PUT", "Update", "Manual-IR Inactive-IR", pSearchValue, "", "", "UpdateCollectionDetail");
                     if (!clsGlobalVariables.isAPIResponseOK) return;
 
                     string pJSON = dbAPI.getInfoDetailJSON("Search", "Merchant IR Info", txtIRIDNo.Text);
@@ -5246,12 +5281,46 @@ namespace MIS
             {
                 Cursor.Current = Cursors.Default;
             }
+
+            // ---------------------------------------------------------------
+            // local: all checks before the delete/deactivate
+            // ---------------------------------------------------------------
+            bool ValidateData()
+            {
+                try
+                {
+                    Cursor.Current = Cursors.WaitCursor;
+
+                    if (!dbFunction.isValidID(txtIRIDNo.Text))
+                    {
+                        dbFunction.SetMessageBox("No service selected.", lblHeader.Text, clsFunction.IconType.iError);
+                        return false;
+                    }
+
+                    if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isUpdate, clsUser.ClassUserID, 23)) return false;
+                    if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isDelete, clsUser.ClassUserID, 23)) return false;
+
+                    txtIRTID.Text = dbFunction.padLeftChar(txtIRTID.Text.Trim(), clsFunction.sZero, clsFunction.TID_LENGTH);
+                    txtIRMID.Text = dbFunction.padLeftChar(txtIRMID.Text.Trim(), clsFunction.sZero, clsFunction.MID_LENGTH);
+
+                    if (!dbAPI.isPromptAdminLogIn()) return false;
+
+                    // IRIDNo in the service history list = has JO/FSR → deactivate only
+                    hasServiceHistory = dbFunction.GetListViewContents(lvwList, 2).Contains(txtIRIDNo.Text.Trim());
+
+                    return true;
+                }
+                finally
+                {
+                    Cursor.Current = Cursors.Default;
+                    Debug.WriteLine($"btnDelete_Click, IRIDNo=[{txtIRIDNo.Text.Trim()}], hasServiceHistory=[{hasServiceHistory}]");
+                }
+            }
         }
 
         private void importIRNotification_MouseDoubleClick(object sender, MouseEventArgs e)
         {
             dbNotification.Show("Import IR complete", $"{grdList.RowCount} row(s) processed.", this);
-
         }
 
         private void btnOpenFolder_Click(object sender, EventArgs e)

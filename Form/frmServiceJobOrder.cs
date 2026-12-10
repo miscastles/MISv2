@@ -733,22 +733,29 @@ namespace MIS
             }
         }
         */
-        
+
         private void PKTextBoxReadOnly(bool fReadOnly)
-        {          
+        {
+            // ReadOnly
             txtCustomerName.ReadOnly = fReadOnly;
             txtCustomerPosition.ReadOnly = fReadOnly;
             txtCustomerContactNo.ReadOnly = fReadOnly;
             txtCustomerEmail.ReadOnly = fReadOnly;
-
             txtFUAppVersion.ReadOnly = fReadOnly;
             txtFUAppCRC.ReadOnly = fReadOnly;
-
             txtRemarks.ReadOnly = !fReadOnly;
-            //txtEntryRequestID.ReadOnly = txtEntryReferenceNo.ReadOnly = fReadOnly;
-            
+
+            // Enable
+            txtCustomerName.Enabled = !fReadOnly;
+            txtCustomerPosition.Enabled = !fReadOnly;
+            txtCustomerContactNo.Enabled = !fReadOnly;
+            txtCustomerEmail.Enabled = !fReadOnly;
+            txtFUAppVersion.Enabled = !fReadOnly;
+            txtFUAppCRC.Enabled = !fReadOnly;
+            txtRemarks.Enabled = !fReadOnly;
+
             if (!fReadOnly)
-            {              
+            {
                 txtCustomerName.BackColor = clsFunction.EntryBackColor;
                 txtCustomerPosition.BackColor = clsFunction.EntryBackColor;
                 txtCustomerContactNo.BackColor = clsFunction.EntryBackColor;
@@ -757,10 +764,11 @@ namespace MIS
                 txtFUAppVersion.BackColor = clsFunction.EntryBackColor;
                 txtFUAppCRC.BackColor = clsFunction.EntryBackColor;
 
-                txtRemarks.BackColor = clsFunction.EntryBackColor;              
-                //txtEntryRequestID.BackColor = txtEntryReferenceNo.BackColor = clsFunction.EntryBackColor;             
+                txtRemarks.BackColor = clsFunction.EntryBackColor;
+
             }
         }
+
         private void InitButton()
         {
             if (fEdit)
