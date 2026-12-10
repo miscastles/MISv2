@@ -20,7 +20,7 @@ namespace MIS
         private readonly clsFunction dbFunction;
         private readonly clsAPI dbAPI;
         private readonly ServicingDetailController servicingController;
-        private readonly QRDeliveryBackendService qrBackend;
+        private readonly modelQRDeliveryService qrBackend;
         private readonly IQRDeliveryLookupStore qrLookup;
         private readonly PrintDocument printDocument;
         private readonly QRDeliveryValidator qrValidator;
@@ -44,7 +44,7 @@ namespace MIS
             servicingController = new ServicingDetailController();
             // Lookup and save use the same authoritative MIS API.
             QRDeliveryController apiStore = new QRDeliveryController();
-            qrBackend = new QRDeliveryBackendService(apiStore);
+            qrBackend = new modelQRDeliveryService(apiStore);
             qrLookup = apiStore;
             printDocument = new PrintDocument();
             qrValidator = new QRDeliveryValidator();
@@ -60,12 +60,12 @@ namespace MIS
             grpResult.Paint -= sectionGroup_Paint;
 
             btnMinimize.Click += btnMinimize_Click;
-            btnExit.Click += btnClose_Click;            
+            btnExit.Click += btnClose_Click;
             btnSave.Visible = false;
             btnClear.Click += btnClear_Click;
-            btnPrintQR.Click += btnPrint_Click;            
+            btnPrintQR.Click += btnPrint_Click;
             printDocument.PrintPage += printDocument_PrintPage;
-            rtbQRContent.KeyDown += rtbQRContent_KeyDown;            
+            rtbQRContent.KeyDown += rtbQRContent_KeyDown;
             txtServiceNo.ReadOnly = true;
             btnSearchService.Enabled = true;
             btnSearchService.Click += btnSearchService_Click;
@@ -128,10 +128,10 @@ namespace MIS
                         "NO INSTALLATION OR REPLACEMENT J.O. FOR TID: {0} / MID: {1}       PROCESSED BY: {2}",
                         scanned.TID, scanned.MID,
                         string.IsNullOrWhiteSpace(clsUser.ClassUserName) ? "CURRENT USER" : clsUser.ClassUserName);
-                        MessageBox.Show("No Installation or Replacement J.O. was found for the scanned TID and MID. " +
-                        "Printing remains disabled until a valid service record is selected.", "QR Delivery",
-                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        TrySaveValidationAttempt();
+                    MessageBox.Show("No Installation or Replacement J.O. was found for the scanned TID and MID. " +
+                    "Printing remains disabled until a valid service record is selected.", "QR Delivery",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    TrySaveValidationAttempt();
                     return;
                 }
 
@@ -272,13 +272,13 @@ namespace MIS
             bool terminalInventoryValid = lookup.Expected.TerminalID > 0 && IsFieldMatch(validation, "Terminal Serial No.");
             bool hasSim = lookup.Expected.SimID > 0;
             bool simInventoryValid = !hasSim || IsFieldMatch(validation, "SIM Serial No.");
-            inventoryStatus = terminalInventoryValid && simInventoryValid && validation.IsMatch? "VALID" : "INVALID";
-            terminalPrepStatus = terminalInventoryValid && QRDeliveryStatusRules.TerminalPrepStatus(lookup.Expected) == "VALID"? "VALID" : "INVALID";
+            inventoryStatus = terminalInventoryValid && simInventoryValid && validation.IsMatch ? "VALID" : "INVALID";
+            terminalPrepStatus = terminalInventoryValid && QRDeliveryStatusRules.TerminalPrepStatus(lookup.Expected) == "VALID" ? "VALID" : "INVALID";
             dispatcherStatus = QRDeliveryStatusRules.DispatcherStatus(lookup.JobTypeStatusDescription);
 
             AddMisStatusRow("Inventory Terminal ID", lookup.Expected.TerminalID.ToString(), terminalInventoryValid ? "VALID" : "INVALID");
             if (hasSim)
-            AddMisStatusRow("Inventory SIM ID",lookup.Expected.SimID.ToString(),simInventoryValid ? "VALID" : "INVALID");
+                AddMisStatusRow("Inventory SIM ID", lookup.Expected.SimID.ToString(), simInventoryValid ? "VALID" : "INVALID");
             AddMisStatusRow("Terminal Prep ID", lookup.Expected.TerminalID.ToString(), terminalPrepStatus);
             AddMisStatusRow("Dispatcher Status", lookup.JobTypeStatusDescription, dispatcherStatus);
             return inventoryStatus == "VALID" && terminalPrepStatus == "VALID" && dispatcherStatus == "VALID";
@@ -328,7 +328,7 @@ namespace MIS
         private void SaveValidationAttempt()
         {
             DateTime savedAt = DateTime.Now;
-            string processedBy = string.IsNullOrWhiteSpace(clsUser.ClassUserName)? "CURRENT USER" : clsUser.ClassUserName;
+            string processedBy = string.IsNullOrWhiteSpace(clsUser.ClassUserName) ? "CURRENT USER" : clsUser.ClassUserName;
             QRDeliveryData scannedSnapshot = null;
             try
             {
@@ -428,16 +428,16 @@ namespace MIS
                 {
                     IList<QRDeliveryHistoryItem> localItems = MergeHistory(new List<QRDeliveryHistoryItem>(), sessionHistory, QRDeliveryHistoryLimit);
                     using (frmQRDeliveryHistory history = new frmQRDeliveryHistory(localItems, true))
-                    history.ShowDialog(this);
+                        history.ShowDialog(this);
                     return;
                 }
                 MessageBox.Show("No QR delivery validations have been saved in this session.", "QR Delivery History", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 
-        private static IList<QRDeliveryHistoryItem> MergeHistory(IList<QRDeliveryHistoryItem> persisted, IList<QRDeliveryHistoryItem> currentSession,int limit)
+        private static IList<QRDeliveryHistoryItem> MergeHistory(IList<QRDeliveryHistoryItem> persisted, IList<QRDeliveryHistoryItem> currentSession, int limit)
         {
-            List<QRDeliveryHistoryItem> merged = persisted == null? new List<QRDeliveryHistoryItem>(): new List<QRDeliveryHistoryItem>(persisted);
+            List<QRDeliveryHistoryItem> merged = persisted == null ? new List<QRDeliveryHistoryItem>() : new List<QRDeliveryHistoryItem>(persisted);
 
             if (currentSession != null)
                 foreach (QRDeliveryHistoryItem sessionItem in currentSession)
@@ -453,7 +453,7 @@ namespace MIS
                     if (!duplicate) merged.Add(sessionItem);
                 }
 
-            merged.Sort(delegate(QRDeliveryHistoryItem left, QRDeliveryHistoryItem right)
+            merged.Sort(delegate (QRDeliveryHistoryItem left, QRDeliveryHistoryItem right)
             {
                 return right.DateTimeStamp.CompareTo(left.DateTimeStamp);
             });
@@ -472,7 +472,7 @@ namespace MIS
             if (hasServiceReference) return elapsedSeconds <= 30;
 
             return
-                string.Equals(existing.QRContent, candidate.QRContent,StringComparison.Ordinal) &&
+                string.Equals(existing.QRContent, candidate.QRContent, StringComparison.Ordinal) &&
                 string.Equals(existing.InventoryStatus, candidate.InventoryStatus, StringComparison.OrdinalIgnoreCase) &&
                 string.Equals(existing.TerminalPrepStatus, candidate.TerminalPrepStatus, StringComparison.OrdinalIgnoreCase) &&
                 string.Equals(existing.DispatcherStatus, candidate.DispatcherStatus, StringComparison.OrdinalIgnoreCase) &&
@@ -517,10 +517,10 @@ namespace MIS
             {
                 e.Graphics.DrawString("QR DELIVERY", titleFont, Brushes.Black, e.MarginBounds.Left, e.MarginBounds.Top);
                 if (generatedQrImage != null)
-                e.Graphics.DrawImage(generatedQrImage, new Rectangle(qrX, qrY, qrSize, qrSize));
+                    e.Graphics.DrawImage(generatedQrImage, new Rectangle(qrX, qrY, qrSize, qrSize));
 
-                RectangleF contentBounds = new RectangleF(e.MarginBounds.Left,qrY + qrSize + 20,
-                    e.MarginBounds.Width,e.MarginBounds.Bottom - (qrY + qrSize + 20)); e.Graphics.DrawString(internalQRContent, contentFont, Brushes.Black, contentBounds);
+                RectangleF contentBounds = new RectangleF(e.MarginBounds.Left, qrY + qrSize + 20,
+                    e.MarginBounds.Width, e.MarginBounds.Bottom - (qrY + qrSize + 20)); e.Graphics.DrawString(internalQRContent, contentFont, Brushes.Black, contentBounds);
             }
             e.HasMorePages = false;
         }
@@ -600,7 +600,7 @@ namespace MIS
         private void frmQRDeliveryPrototype_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Escape)
-                Close();            
+                Close();
         }
 
         private void rtbQRContent_KeyDown(object sender, KeyEventArgs e)
@@ -710,8 +710,8 @@ namespace MIS
         {
             ClearValidation();
             selectedService = null;
-            txtServiceNo.Text = history.ServiceNo > 0? history.ServiceNo.ToString() : string.Empty;
-            lblServiceDetails.Text = string.Format("IR ID NO.: {0}       MERCHANT ID: {1}       MERCHANT: {2}       PROCESSED BY: {3}",history.IRIDNo, history.MerchantID, history.MerchantName,
+            txtServiceNo.Text = history.ServiceNo > 0 ? history.ServiceNo.ToString() : string.Empty;
+            lblServiceDetails.Text = string.Format("IR ID NO.: {0}       MERCHANT ID: {1}       MERCHANT: {2}       PROCESSED BY: {3}", history.IRIDNo, history.MerchantID, history.MerchantName,
             history.ProcessedBy);
 
             string originalHistoryQRContent = history.QRContent;
@@ -743,7 +743,7 @@ namespace MIS
                 historyQRContent = content.ToString(Formatting.None);
             }
 
-            rtbQRContent.Text = string.IsNullOrWhiteSpace(historyQRContent)? originalHistoryQRContent ?? string.Empty: historyQRContent;
+            rtbQRContent.Text = string.IsNullOrWhiteSpace(historyQRContent) ? originalHistoryQRContent ?? string.Empty : historyQRContent;
 
             if (TryDisplaySuccessfulHistoricalSnapshot(history, historyQRContent))
                 return;
@@ -776,7 +776,7 @@ namespace MIS
                     lblServiceDetails.Text = string.Format("IR ID NO.: {0}       MERCHANT ID: {1}       JOB TYPE: {2}       PROCESSED BY: {3}",
                         lookup.IRIDNo, lookup.MerchantID, lookup.JobTypeDescription, history.ProcessedBy);
 
-                    QRDeliveryValidationResult comparison =qrValidator.Validate(historyQRContent, lookup.Expected); // QR validation - checks scanned and MIS record.
+                    QRDeliveryValidationResult comparison = qrValidator.Validate(historyQRContent, lookup.Expected); // QR validation - checks scanned and MIS record.
                     foreach (QRDeliveryFieldResult field in comparison.Fields) AddResult(field); //shows the result of the validation
                     bool statusesValid = AddStatusRows(lookup, comparison);
                     bool ready = comparison.IsMatch && statusesValid;
@@ -917,7 +917,7 @@ namespace MIS
 
         private static string NormalizeStoredStatus(string status)
         {
-            return string.Equals(status, "VALID", StringComparison.OrdinalIgnoreCase)? "VALID" : "INVALID";
+            return string.Equals(status, "VALID", StringComparison.OrdinalIgnoreCase) ? "VALID" : "INVALID";
         }
 
         private void setOverallQRStatus()
@@ -975,7 +975,7 @@ namespace MIS
                 txtScanAddress.Text = model.MerchantAddress;
                 txtScanTerminalSN.Text = model.TerminalSerialNo;
                 txtScanSIMSN.Text = model.SimSerialNo;
-            }            
+            }
         }
 
         private void btnScanClear_Click(object sender, EventArgs e)
@@ -991,7 +991,7 @@ namespace MIS
             // QRUrl            
             string url = $"{dbAPI.getAPISSLEnable()}{clsGlobalVariables.strAPIURL}{clsGlobalVariables.strAPIFolder}/waybill/index.html";
 
-            string qrJson = "{"+ "\"TerminalSN\":\"" + formatTerminalSN + "\","
+            string qrJson = "{" + "\"TerminalSN\":\"" + formatTerminalSN + "\","
         + "\"SIMSN\":\"" + formatSIMSN + "\","
         + "\"MerchantName\":\"" + txtScanMerchant.Text + "\","
         + "\"MerchantAddress\":\"" + txtScanAddress.Text + "\""

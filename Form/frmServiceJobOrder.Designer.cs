@@ -185,6 +185,9 @@
             this.lblMainStatus = new System.Windows.Forms.Label();
             this.tabControl1 = new System.Windows.Forms.TabControl();
             this.tabPage1 = new System.Windows.Forms.TabPage();
+            this.panel194 = new System.Windows.Forms.Panel();
+            this.chkProject = new System.Windows.Forms.CheckBox();
+            this.label186 = new System.Windows.Forms.Label();
             this.btnOverrideUpdate = new System.Windows.Forms.Button();
             this.btnUpdateServiceType = new System.Windows.Forms.Button();
             this.panel155 = new System.Windows.Forms.Panel();
@@ -411,6 +414,8 @@
             this.label166 = new System.Windows.Forms.Label();
             this.label165 = new System.Windows.Forms.Label();
             this.panel54 = new System.Windows.Forms.Panel();
+            this.label192 = new System.Windows.Forms.Label();
+            this.txtZZipCode = new System.Windows.Forms.TextBox();
             this.btnAddZoning = new Bunifu.Framework.UI.BunifuImageButton();
             this.btnSearchZoning = new Bunifu.Framework.UI.BunifuImageButton();
             this.txtZCityMunicipal = new System.Windows.Forms.TextBox();
@@ -438,8 +443,6 @@
             this.panel57 = new System.Windows.Forms.Panel();
             this.panel58 = new System.Windows.Forms.Panel();
             this.txtClientCode = new System.Windows.Forms.TextBox();
-            this.btnSearchClient = new Bunifu.Framework.UI.BunifuImageButton();
-            this.btnRemoveClient = new Bunifu.Framework.UI.BunifuImageButton();
             this.panel59 = new System.Windows.Forms.Panel();
             this.panel63 = new System.Windows.Forms.Panel();
             this.txtRequestor = new System.Windows.Forms.TextBox();
@@ -833,9 +836,6 @@
             this.txtSearchSTServiceJobTypeDescription = new System.Windows.Forms.TextBox();
             this.panel53 = new System.Windows.Forms.Panel();
             this.btnTASearch = new Bunifu.Framework.UI.BunifuImageButton();
-            this.panel194 = new System.Windows.Forms.Panel();
-            this.chkProject = new System.Windows.Forms.CheckBox();
-            this.label186 = new System.Windows.Forms.Label();
             this.pnlHeader.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.btnMinimize)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.bunifuImageButton1)).BeginInit();
@@ -850,6 +850,7 @@
             this.panel10.SuspendLayout();
             this.tabControl1.SuspendLayout();
             this.tabPage1.SuspendLayout();
+            this.panel194.SuspendLayout();
             this.panel155.SuspendLayout();
             this.panel160.SuspendLayout();
             this.tabMain.SuspendLayout();
@@ -921,8 +922,6 @@
             this.panel56.SuspendLayout();
             this.panel57.SuspendLayout();
             this.panel58.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.btnSearchClient)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.btnRemoveClient)).BeginInit();
             this.panel59.SuspendLayout();
             this.panel63.SuspendLayout();
             this.panel64.SuspendLayout();
@@ -1056,7 +1055,6 @@
             this.panel6.SuspendLayout();
             this.panel53.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.btnTASearch)).BeginInit();
-            this.panel194.SuspendLayout();
             this.SuspendLayout();
             // 
             // panel2
@@ -1959,6 +1957,7 @@
             this.txtIRIDNo.BackColor = System.Drawing.Color.White;
             this.txtIRIDNo.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtIRIDNo.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
+            this.txtIRIDNo.Enabled = false;
             this.txtIRIDNo.Font = new System.Drawing.Font("Courier New", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtIRIDNo.ForeColor = System.Drawing.Color.Black;
             this.txtIRIDNo.Location = new System.Drawing.Point(90, 3);
@@ -2301,7 +2300,7 @@
             this.txtClientName.Location = new System.Drawing.Point(3, 2);
             this.txtClientName.Name = "txtClientName";
             this.txtClientName.ReadOnly = true;
-            this.txtClientName.Size = new System.Drawing.Size(345, 21);
+            this.txtClientName.Size = new System.Drawing.Size(378, 21);
             this.txtClientName.TabIndex = 143;
             // 
             // txtClientAddress
@@ -2309,6 +2308,7 @@
             this.txtClientAddress.BackColor = System.Drawing.Color.White;
             this.txtClientAddress.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtClientAddress.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
+            this.txtClientAddress.Enabled = false;
             this.txtClientAddress.Font = new System.Drawing.Font("Courier New", 8.25F);
             this.txtClientAddress.Location = new System.Drawing.Point(4, 44);
             this.txtClientAddress.Multiline = true;
@@ -2543,11 +2543,11 @@
             this.txtCreatedTime.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtCreatedTime.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
             this.txtCreatedTime.Font = new System.Drawing.Font("Courier New", 8.25F);
-            this.txtCreatedTime.Location = new System.Drawing.Point(44, 39);
+            this.txtCreatedTime.Location = new System.Drawing.Point(48, 47);
             this.txtCreatedTime.MaxLength = 200;
             this.txtCreatedTime.Name = "txtCreatedTime";
             this.txtCreatedTime.ReadOnly = true;
-            this.txtCreatedTime.Size = new System.Drawing.Size(80, 20);
+            this.txtCreatedTime.Size = new System.Drawing.Size(76, 20);
             this.txtCreatedTime.TabIndex = 388;
             // 
             // txtCreatedDate
@@ -2556,11 +2556,11 @@
             this.txtCreatedDate.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtCreatedDate.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
             this.txtCreatedDate.Font = new System.Drawing.Font("Courier New", 8.25F);
-            this.txtCreatedDate.Location = new System.Drawing.Point(44, 18);
+            this.txtCreatedDate.Location = new System.Drawing.Point(48, 26);
             this.txtCreatedDate.MaxLength = 200;
             this.txtCreatedDate.Name = "txtCreatedDate";
             this.txtCreatedDate.ReadOnly = true;
-            this.txtCreatedDate.Size = new System.Drawing.Size(80, 20);
+            this.txtCreatedDate.Size = new System.Drawing.Size(76, 20);
             this.txtCreatedDate.TabIndex = 386;
             // 
             // dteReqInstallationDate
@@ -2739,12 +2739,13 @@
             this.txtFUAppCRC.BackColor = System.Drawing.Color.White;
             this.txtFUAppCRC.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtFUAppCRC.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
+            this.txtFUAppCRC.Enabled = false;
             this.txtFUAppCRC.Font = new System.Drawing.Font("Courier New", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtFUAppCRC.Location = new System.Drawing.Point(35, 25);
             this.txtFUAppCRC.MaxLength = 45;
             this.txtFUAppCRC.Name = "txtFUAppCRC";
             this.txtFUAppCRC.ReadOnly = true;
-            this.txtFUAppCRC.Size = new System.Drawing.Size(209, 20);
+            this.txtFUAppCRC.Size = new System.Drawing.Size(216, 20);
             this.txtFUAppCRC.TabIndex = 5;
             // 
             // txtFUAppVersion
@@ -2752,12 +2753,13 @@
             this.txtFUAppVersion.BackColor = System.Drawing.Color.White;
             this.txtFUAppVersion.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtFUAppVersion.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
+            this.txtFUAppVersion.Enabled = false;
             this.txtFUAppVersion.Font = new System.Drawing.Font("Courier New", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtFUAppVersion.Location = new System.Drawing.Point(36, 4);
+            this.txtFUAppVersion.Location = new System.Drawing.Point(35, 4);
             this.txtFUAppVersion.MaxLength = 45;
             this.txtFUAppVersion.Name = "txtFUAppVersion";
             this.txtFUAppVersion.ReadOnly = true;
-            this.txtFUAppVersion.Size = new System.Drawing.Size(182, 20);
+            this.txtFUAppVersion.Size = new System.Drawing.Size(191, 20);
             this.txtFUAppVersion.TabIndex = 4;
             // 
             // label56
@@ -3003,7 +3005,6 @@
             // 
             this.btnCancelJO.AutoSize = true;
             this.btnCancelJO.BackColor = System.Drawing.Color.Red;
-            this.btnCancelJO.Enabled = false;
             this.btnCancelJO.FlatAppearance.BorderColor = System.Drawing.Color.Silver;
             this.btnCancelJO.FlatAppearance.BorderSize = 0;
             this.btnCancelJO.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
@@ -3013,7 +3014,7 @@
             this.btnCancelJO.Name = "btnCancelJO";
             this.btnCancelJO.Size = new System.Drawing.Size(107, 26);
             this.btnCancelJO.TabIndex = 429;
-            this.btnCancelJO.Text = "CANCEL SERVICE";
+            this.btnCancelJO.Text = "DELETE SERVICE";
             this.btnCancelJO.UseVisualStyleBackColor = false;
             this.btnCancelJO.Click += new System.EventHandler(this.btnCancelJO_Click);
             // 
@@ -3109,6 +3110,38 @@
             this.tabPage1.Text = "Basic Information";
             this.tabPage1.Click += new System.EventHandler(this.tabPage1_Click);
             // 
+            // panel194
+            // 
+            this.panel194.BackColor = System.Drawing.Color.DodgerBlue;
+            this.panel194.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.panel194.Controls.Add(this.chkProject);
+            this.panel194.Controls.Add(this.label186);
+            this.panel194.Location = new System.Drawing.Point(749, 852);
+            this.panel194.Name = "panel194";
+            this.panel194.Size = new System.Drawing.Size(103, 27);
+            this.panel194.TabIndex = 506;
+            // 
+            // chkProject
+            // 
+            this.chkProject.AutoSize = true;
+            this.chkProject.Location = new System.Drawing.Point(82, 6);
+            this.chkProject.Name = "chkProject";
+            this.chkProject.Size = new System.Drawing.Size(15, 14);
+            this.chkProject.TabIndex = 437;
+            this.chkProject.UseVisualStyleBackColor = true;
+            // 
+            // label186
+            // 
+            this.label186.AutoSize = true;
+            this.label186.BackColor = System.Drawing.Color.Transparent;
+            this.label186.Font = new System.Drawing.Font("Arial", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label186.ForeColor = System.Drawing.Color.White;
+            this.label186.Location = new System.Drawing.Point(7, 6);
+            this.label186.Name = "label186";
+            this.label186.Size = new System.Drawing.Size(66, 14);
+            this.label186.TabIndex = 436;
+            this.label186.Text = "PROJECT?:";
+            // 
             // btnOverrideUpdate
             // 
             this.btnOverrideUpdate.AutoSize = true;
@@ -3118,7 +3151,7 @@
             this.btnOverrideUpdate.FlatStyle = System.Windows.Forms.FlatStyle.System;
             this.btnOverrideUpdate.Font = new System.Drawing.Font("Arial Narrow", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnOverrideUpdate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(192)))));
-            this.btnOverrideUpdate.Location = new System.Drawing.Point(261, 853);
+            this.btnOverrideUpdate.Location = new System.Drawing.Point(261, 852);
             this.btnOverrideUpdate.Name = "btnOverrideUpdate";
             this.btnOverrideUpdate.Size = new System.Drawing.Size(126, 26);
             this.btnOverrideUpdate.TabIndex = 505;
@@ -4918,6 +4951,7 @@
             this.txtSearchServiceNo.BackColor = System.Drawing.Color.White;
             this.txtSearchServiceNo.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtSearchServiceNo.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
+            this.txtSearchServiceNo.Enabled = false;
             this.txtSearchServiceNo.Font = new System.Drawing.Font("Courier New", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtSearchServiceNo.ForeColor = System.Drawing.Color.Black;
             this.txtSearchServiceNo.Location = new System.Drawing.Point(93, 3);
@@ -5223,7 +5257,7 @@
             this.panel156.Font = new System.Drawing.Font("Courier New", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.panel156.Location = new System.Drawing.Point(963, 58);
             this.panel156.Name = "panel156";
-            this.panel156.Size = new System.Drawing.Size(442, 51);
+            this.panel156.Size = new System.Drawing.Size(442, 55);
             this.panel156.TabIndex = 459;
             // 
             // panel157
@@ -5231,10 +5265,10 @@
             this.panel157.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.panel157.Controls.Add(this.btnSearchMerchant);
             this.panel157.Controls.Add(this.txtSearchMerchantName);
-            this.panel157.Dock = System.Windows.Forms.DockStyle.Top;
+            this.panel157.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel157.Location = new System.Drawing.Point(0, 24);
             this.panel157.Name = "panel157";
-            this.panel157.Size = new System.Drawing.Size(440, 27);
+            this.panel157.Size = new System.Drawing.Size(440, 29);
             this.panel157.TabIndex = 312;
             // 
             // btnSearchMerchant
@@ -5242,10 +5276,10 @@
             this.btnSearchMerchant.BackColor = System.Drawing.SystemColors.Control;
             this.btnSearchMerchant.Image = ((System.Drawing.Image)(resources.GetObject("btnSearchMerchant.Image")));
             this.btnSearchMerchant.ImageActive = null;
-            this.btnSearchMerchant.Location = new System.Drawing.Point(412, -1);
+            this.btnSearchMerchant.Location = new System.Drawing.Point(412, 2);
             this.btnSearchMerchant.Name = "btnSearchMerchant";
-            this.btnSearchMerchant.Size = new System.Drawing.Size(24, 25);
-            this.btnSearchMerchant.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.btnSearchMerchant.Size = new System.Drawing.Size(24, 24);
+            this.btnSearchMerchant.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
             this.btnSearchMerchant.TabIndex = 168;
             this.btnSearchMerchant.TabStop = false;
             this.btnSearchMerchant.Zoom = 10;
@@ -5258,7 +5292,7 @@
             this.txtSearchMerchantName.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
             this.txtSearchMerchantName.Font = new System.Drawing.Font("Courier New", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtSearchMerchantName.ForeColor = System.Drawing.Color.Black;
-            this.txtSearchMerchantName.Location = new System.Drawing.Point(1, 1);
+            this.txtSearchMerchantName.Location = new System.Drawing.Point(1, 2);
             this.txtSearchMerchantName.Name = "txtSearchMerchantName";
             this.txtSearchMerchantName.ReadOnly = true;
             this.txtSearchMerchantName.Size = new System.Drawing.Size(409, 24);
@@ -5325,10 +5359,10 @@
             this.panel154.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.panel154.Controls.Add(this.txtSearchIRNo);
             this.panel154.Controls.Add(this.btnSearchService);
-            this.panel154.Dock = System.Windows.Forms.DockStyle.Top;
+            this.panel154.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel154.Location = new System.Drawing.Point(0, 0);
             this.panel154.Name = "panel154";
-            this.panel154.Size = new System.Drawing.Size(440, 27);
+            this.panel154.Size = new System.Drawing.Size(440, 28);
             this.panel154.TabIndex = 5;
             // 
             // btnSearchService
@@ -5339,8 +5373,8 @@
             this.btnSearchService.ImageActive = null;
             this.btnSearchService.Location = new System.Drawing.Point(412, 1);
             this.btnSearchService.Name = "btnSearchService";
-            this.btnSearchService.Size = new System.Drawing.Size(24, 25);
-            this.btnSearchService.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.btnSearchService.Size = new System.Drawing.Size(25, 24);
+            this.btnSearchService.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
             this.btnSearchService.TabIndex = 389;
             this.btnSearchService.TabStop = false;
             this.btnSearchService.Zoom = 10;
@@ -5348,10 +5382,9 @@
             // 
             // panel161
             // 
-            this.panel161.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel161.Location = new System.Drawing.Point(0, 0);
             this.panel161.Name = "panel161";
-            this.panel161.Size = new System.Drawing.Size(440, 28);
+            this.panel161.Size = new System.Drawing.Size(440, 16);
             this.panel161.TabIndex = 3;
             // 
             // panel162
@@ -5856,6 +5889,8 @@
             // 
             // panel54
             // 
+            this.panel54.Controls.Add(this.label192);
+            this.panel54.Controls.Add(this.txtZZipCode);
             this.panel54.Controls.Add(this.btnAddZoning);
             this.panel54.Controls.Add(this.btnSearchZoning);
             this.panel54.Controls.Add(this.txtZCityMunicipal);
@@ -5872,6 +5907,30 @@
             this.panel54.Name = "panel54";
             this.panel54.Size = new System.Drawing.Size(282, 131);
             this.panel54.TabIndex = 6;
+            // 
+            // label192
+            // 
+            this.label192.AutoSize = true;
+            this.label192.Font = new System.Drawing.Font("Courier New", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label192.Location = new System.Drawing.Point(177, 110);
+            this.label192.Name = "label192";
+            this.label192.Size = new System.Drawing.Size(49, 14);
+            this.label192.TabIndex = 383;
+            this.label192.Text = "ZIP CD";
+            // 
+            // txtZZipCode
+            // 
+            this.txtZZipCode.BackColor = System.Drawing.Color.WhiteSmoke;
+            this.txtZZipCode.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtZZipCode.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
+            this.txtZZipCode.Font = new System.Drawing.Font("Courier New", 8.25F);
+            this.txtZZipCode.Location = new System.Drawing.Point(228, 106);
+            this.txtZZipCode.Name = "txtZZipCode";
+            this.txtZZipCode.ReadOnly = true;
+            this.txtZZipCode.Size = new System.Drawing.Size(49, 20);
+            this.txtZZipCode.TabIndex = 379;
+            this.txtZZipCode.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.txtZZipCode.WordWrap = false;
             // 
             // btnAddZoning
             // 
@@ -5911,7 +5970,7 @@
             this.txtZCityMunicipal.MaxLength = 8;
             this.txtZCityMunicipal.Name = "txtZCityMunicipal";
             this.txtZCityMunicipal.ReadOnly = true;
-            this.txtZCityMunicipal.Size = new System.Drawing.Size(222, 20);
+            this.txtZCityMunicipal.Size = new System.Drawing.Size(122, 20);
             this.txtZCityMunicipal.TabIndex = 376;
             // 
             // txtZArea
@@ -6103,7 +6162,7 @@
             // 
             this.label110.Font = new System.Drawing.Font("Century Gothic", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label110.ForeColor = System.Drawing.Color.Navy;
-            this.label110.Location = new System.Drawing.Point(472, 6);
+            this.label110.Location = new System.Drawing.Point(472, 4);
             this.label110.Name = "label110";
             this.label110.Size = new System.Drawing.Size(188, 15);
             this.label110.TabIndex = 311;
@@ -6160,8 +6219,6 @@
             // 
             this.panel58.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.panel58.Controls.Add(this.txtClientCode);
-            this.panel58.Controls.Add(this.btnSearchClient);
-            this.panel58.Controls.Add(this.btnRemoveClient);
             this.panel58.Controls.Add(this.txtClientName);
             this.panel58.Dock = System.Windows.Forms.DockStyle.Top;
             this.panel58.Location = new System.Drawing.Point(0, 0);
@@ -6175,39 +6232,12 @@
             this.txtClientCode.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtClientCode.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
             this.txtClientCode.Font = new System.Drawing.Font("Courier New", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtClientCode.Location = new System.Drawing.Point(349, 2);
+            this.txtClientCode.Location = new System.Drawing.Point(382, 2);
             this.txtClientCode.Name = "txtClientCode";
             this.txtClientCode.ReadOnly = true;
-            this.txtClientCode.Size = new System.Drawing.Size(72, 21);
+            this.txtClientCode.Size = new System.Drawing.Size(91, 21);
             this.txtClientCode.TabIndex = 151;
             this.txtClientCode.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            // 
-            // btnSearchClient
-            // 
-            this.btnSearchClient.BackColor = System.Drawing.SystemColors.Control;
-            this.btnSearchClient.Image = ((System.Drawing.Image)(resources.GetObject("btnSearchClient.Image")));
-            this.btnSearchClient.ImageActive = null;
-            this.btnSearchClient.Location = new System.Drawing.Point(423, 2);
-            this.btnSearchClient.Name = "btnSearchClient";
-            this.btnSearchClient.Size = new System.Drawing.Size(24, 21);
-            this.btnSearchClient.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-            this.btnSearchClient.TabIndex = 149;
-            this.btnSearchClient.TabStop = false;
-            this.btnSearchClient.Zoom = 10;
-            this.btnSearchClient.Click += new System.EventHandler(this.btnSearchClient_Click);
-            // 
-            // btnRemoveClient
-            // 
-            this.btnRemoveClient.BackColor = System.Drawing.SystemColors.Control;
-            this.btnRemoveClient.Image = ((System.Drawing.Image)(resources.GetObject("btnRemoveClient.Image")));
-            this.btnRemoveClient.ImageActive = null;
-            this.btnRemoveClient.Location = new System.Drawing.Point(449, 2);
-            this.btnRemoveClient.Name = "btnRemoveClient";
-            this.btnRemoveClient.Size = new System.Drawing.Size(24, 21);
-            this.btnRemoveClient.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-            this.btnRemoveClient.TabIndex = 150;
-            this.btnRemoveClient.TabStop = false;
-            this.btnRemoveClient.Zoom = 10;
             // 
             // panel59
             // 
@@ -6242,6 +6272,7 @@
             this.txtRequestor.BackColor = System.Drawing.Color.White;
             this.txtRequestor.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtRequestor.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
+            this.txtRequestor.Enabled = false;
             this.txtRequestor.Font = new System.Drawing.Font("Courier New", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtRequestor.Location = new System.Drawing.Point(75, 108);
             this.txtRequestor.Name = "txtRequestor";
@@ -6263,6 +6294,7 @@
             // 
             this.txtClientEmail.BackColor = System.Drawing.Color.White;
             this.txtClientEmail.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtClientEmail.Enabled = false;
             this.txtClientEmail.Font = new System.Drawing.Font("Courier New", 8.25F);
             this.txtClientEmail.Location = new System.Drawing.Point(75, 87);
             this.txtClientEmail.Name = "txtClientEmail";
@@ -6285,6 +6317,7 @@
             this.txtClientMobileNo.BackColor = System.Drawing.Color.White;
             this.txtClientMobileNo.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtClientMobileNo.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
+            this.txtClientMobileNo.Enabled = false;
             this.txtClientMobileNo.Font = new System.Drawing.Font("Courier New", 8.25F);
             this.txtClientMobileNo.Location = new System.Drawing.Point(75, 66);
             this.txtClientMobileNo.Name = "txtClientMobileNo";
@@ -6317,6 +6350,7 @@
             this.txtClientContactPerson.BackColor = System.Drawing.Color.White;
             this.txtClientContactPerson.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtClientContactPerson.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
+            this.txtClientContactPerson.Enabled = false;
             this.txtClientContactPerson.Font = new System.Drawing.Font("Courier New", 8.25F);
             this.txtClientContactPerson.Location = new System.Drawing.Point(75, 45);
             this.txtClientContactPerson.Name = "txtClientContactPerson";
@@ -6352,6 +6386,7 @@
             this.txtVendor.BackColor = System.Drawing.Color.White;
             this.txtVendor.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtVendor.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
+            this.txtVendor.Enabled = false;
             this.txtVendor.Font = new System.Drawing.Font("Courier New", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtVendor.Location = new System.Drawing.Point(51, 110);
             this.txtVendor.Name = "txtVendor";
@@ -6457,7 +6492,7 @@
             this.panel13.Controls.Add(this.panel38);
             this.panel13.Location = new System.Drawing.Point(4, 325);
             this.panel13.Name = "panel13";
-            this.panel13.Size = new System.Drawing.Size(955, 523);
+            this.panel13.Size = new System.Drawing.Size(957, 523);
             this.panel13.TabIndex = 438;
             // 
             // panel173
@@ -6467,9 +6502,9 @@
             this.panel173.Controls.Add(this.panel174);
             this.panel173.Controls.Add(this.panel228);
             this.panel173.Font = new System.Drawing.Font("Courier New", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.panel173.Location = new System.Drawing.Point(703, 188);
+            this.panel173.Location = new System.Drawing.Point(701, 188);
             this.panel173.Name = "panel173";
-            this.panel173.Size = new System.Drawing.Size(249, 123);
+            this.panel173.Size = new System.Drawing.Size(254, 123);
             this.panel173.TabIndex = 471;
             // 
             // panel174
@@ -6478,7 +6513,7 @@
             this.panel174.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel174.Location = new System.Drawing.Point(0, 24);
             this.panel174.Name = "panel174";
-            this.panel174.Size = new System.Drawing.Size(247, 97);
+            this.panel174.Size = new System.Drawing.Size(252, 97);
             this.panel174.TabIndex = 312;
             // 
             // panel227
@@ -6493,17 +6528,17 @@
             this.panel227.Controls.Add(this.cboShipMethod);
             this.panel227.Controls.Add(this.label167);
             this.panel227.Controls.Add(this.label168);
-            this.panel227.Dock = System.Windows.Forms.DockStyle.Left;
+            this.panel227.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel227.Location = new System.Drawing.Point(0, 0);
             this.panel227.Name = "panel227";
-            this.panel227.Size = new System.Drawing.Size(246, 97);
+            this.panel227.Size = new System.Drawing.Size(252, 97);
             this.panel227.TabIndex = 7;
             // 
             // label174
             // 
             this.label174.AutoSize = true;
             this.label174.Font = new System.Drawing.Font("Courier New", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label174.Location = new System.Drawing.Point(148, 76);
+            this.label174.Location = new System.Drawing.Point(149, 78);
             this.label174.Name = "label174";
             this.label174.Size = new System.Drawing.Size(49, 14);
             this.label174.TabIndex = 377;
@@ -6515,7 +6550,7 @@
             this.txtShipTDaysHandled.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtShipTDaysHandled.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
             this.txtShipTDaysHandled.Font = new System.Drawing.Font("Courier New", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtShipTDaysHandled.Location = new System.Drawing.Point(198, 74);
+            this.txtShipTDaysHandled.Location = new System.Drawing.Point(203, 74);
             this.txtShipTDaysHandled.MaxLength = 45;
             this.txtShipTDaysHandled.Name = "txtShipTDaysHandled";
             this.txtShipTDaysHandled.ReadOnly = true;
@@ -6528,7 +6563,7 @@
             this.dteShipArrivedDate.CalendarMonthBackground = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(192)))));
             this.dteShipArrivedDate.Font = new System.Drawing.Font("Courier New", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.dteShipArrivedDate.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
-            this.dteShipArrivedDate.Location = new System.Drawing.Point(107, 51);
+            this.dteShipArrivedDate.Location = new System.Drawing.Point(112, 51);
             this.dteShipArrivedDate.Name = "dteShipArrivedDate";
             this.dteShipArrivedDate.Size = new System.Drawing.Size(137, 21);
             this.dteShipArrivedDate.TabIndex = 375;
@@ -6572,7 +6607,7 @@
             this.dteShipDate.CalendarMonthBackground = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(192)))));
             this.dteShipDate.Font = new System.Drawing.Font("Courier New", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.dteShipDate.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
-            this.dteShipDate.Location = new System.Drawing.Point(106, 27);
+            this.dteShipDate.Location = new System.Drawing.Point(111, 27);
             this.dteShipDate.Name = "dteShipDate";
             this.dteShipDate.Size = new System.Drawing.Size(138, 21);
             this.dteShipDate.TabIndex = 370;
@@ -6587,7 +6622,7 @@
             "[NOT SPECIFIED]",
             "COURIER",
             "FIELD ENGINEER"});
-            this.cboShipMethod.Location = new System.Drawing.Point(57, 4);
+            this.cboShipMethod.Location = new System.Drawing.Point(62, 4);
             this.cboShipMethod.Name = "cboShipMethod";
             this.cboShipMethod.Size = new System.Drawing.Size(186, 22);
             this.cboShipMethod.TabIndex = 363;
@@ -6618,9 +6653,10 @@
             this.panel228.Controls.Add(this.label171);
             this.panel228.Controls.Add(this.panel229);
             this.panel228.Dock = System.Windows.Forms.DockStyle.Top;
+            this.panel228.Enabled = false;
             this.panel228.Location = new System.Drawing.Point(0, 0);
             this.panel228.Name = "panel228";
-            this.panel228.Size = new System.Drawing.Size(247, 24);
+            this.panel228.Size = new System.Drawing.Size(252, 24);
             this.panel228.TabIndex = 311;
             // 
             // label171
@@ -6640,7 +6676,7 @@
             this.panel229.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.panel229.Location = new System.Drawing.Point(0, 23);
             this.panel229.Name = "panel229";
-            this.panel229.Size = new System.Drawing.Size(247, 1);
+            this.panel229.Size = new System.Drawing.Size(252, 1);
             this.panel229.TabIndex = 0;
             // 
             // tabFillUp
@@ -7365,7 +7401,7 @@
             this.panel132.Font = new System.Drawing.Font("Courier New", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.panel132.Location = new System.Drawing.Point(701, 112);
             this.panel132.Name = "panel132";
-            this.panel132.Size = new System.Drawing.Size(249, 75);
+            this.panel132.Size = new System.Drawing.Size(255, 75);
             this.panel132.TabIndex = 462;
             // 
             // panel133
@@ -7374,7 +7410,7 @@
             this.panel133.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel133.Location = new System.Drawing.Point(0, 24);
             this.panel133.Name = "panel133";
-            this.panel133.Size = new System.Drawing.Size(247, 49);
+            this.panel133.Size = new System.Drawing.Size(253, 49);
             this.panel133.TabIndex = 312;
             // 
             // panel134
@@ -7387,7 +7423,7 @@
             this.panel134.Dock = System.Windows.Forms.DockStyle.Left;
             this.panel134.Location = new System.Drawing.Point(0, 0);
             this.panel134.Name = "panel134";
-            this.panel134.Size = new System.Drawing.Size(246, 49);
+            this.panel134.Size = new System.Drawing.Size(253, 49);
             this.panel134.TabIndex = 7;
             this.panel134.Paint += new System.Windows.Forms.PaintEventHandler(this.panel134_Paint);
             // 
@@ -7396,7 +7432,7 @@
             this.btnUpdateAppsInfo.BackColor = System.Drawing.Color.Transparent;
             this.btnUpdateAppsInfo.Image = global::MIS.Properties.Resources.ic_save;
             this.btnUpdateAppsInfo.ImageActive = null;
-            this.btnUpdateAppsInfo.Location = new System.Drawing.Point(219, 3);
+            this.btnUpdateAppsInfo.Location = new System.Drawing.Point(227, 3);
             this.btnUpdateAppsInfo.Name = "btnUpdateAppsInfo";
             this.btnUpdateAppsInfo.Size = new System.Drawing.Size(24, 21);
             this.btnUpdateAppsInfo.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
@@ -7434,7 +7470,7 @@
             this.panel142.Dock = System.Windows.Forms.DockStyle.Top;
             this.panel142.Location = new System.Drawing.Point(0, 0);
             this.panel142.Name = "panel142";
-            this.panel142.Size = new System.Drawing.Size(247, 24);
+            this.panel142.Size = new System.Drawing.Size(253, 24);
             this.panel142.TabIndex = 311;
             // 
             // btnAppsInfo
@@ -7442,7 +7478,7 @@
             this.btnAppsInfo.BackColor = System.Drawing.Color.Transparent;
             this.btnAppsInfo.Image = global::MIS.Properties.Resources.ic_info;
             this.btnAppsInfo.ImageActive = null;
-            this.btnAppsInfo.Location = new System.Drawing.Point(220, 1);
+            this.btnAppsInfo.Location = new System.Drawing.Point(228, 1);
             this.btnAppsInfo.Name = "btnAppsInfo";
             this.btnAppsInfo.Size = new System.Drawing.Size(26, 22);
             this.btnAppsInfo.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
@@ -7468,7 +7504,7 @@
             this.panel171.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.panel171.Location = new System.Drawing.Point(0, 23);
             this.panel171.Name = "panel171";
-            this.panel171.Size = new System.Drawing.Size(247, 1);
+            this.panel171.Size = new System.Drawing.Size(253, 1);
             this.panel171.TabIndex = 0;
             // 
             // panel7
@@ -8488,7 +8524,7 @@
             this.panel38.Font = new System.Drawing.Font("Courier New", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.panel38.Location = new System.Drawing.Point(2, 1);
             this.panel38.Name = "panel38";
-            this.panel38.Size = new System.Drawing.Size(949, 108);
+            this.panel38.Size = new System.Drawing.Size(953, 108);
             this.panel38.TabIndex = 456;
             // 
             // panel41
@@ -8500,7 +8536,7 @@
             this.panel41.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel41.Location = new System.Drawing.Point(0, 24);
             this.panel41.Name = "panel41";
-            this.panel41.Size = new System.Drawing.Size(947, 82);
+            this.panel41.Size = new System.Drawing.Size(951, 82);
             this.panel41.TabIndex = 312;
             // 
             // panel1
@@ -8513,14 +8549,14 @@
             this.panel1.Dock = System.Windows.Forms.DockStyle.Left;
             this.panel1.Location = new System.Drawing.Point(818, 0);
             this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(127, 82);
+            this.panel1.Size = new System.Drawing.Size(135, 82);
             this.panel1.TabIndex = 5;
             // 
             // label11
             // 
             this.label11.AutoSize = true;
             this.label11.Font = new System.Drawing.Font("Courier New", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label11.Location = new System.Drawing.Point(3, 39);
+            this.label11.Location = new System.Drawing.Point(7, 47);
             this.label11.Name = "label11";
             this.label11.Size = new System.Drawing.Size(35, 14);
             this.label11.TabIndex = 336;
@@ -8530,7 +8566,7 @@
             // 
             this.label12.AutoSize = true;
             this.label12.Font = new System.Drawing.Font("Courier New", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label12.Location = new System.Drawing.Point(3, 20);
+            this.label12.Location = new System.Drawing.Point(7, 28);
             this.label12.Name = "label12";
             this.label12.Size = new System.Drawing.Size(35, 14);
             this.label12.TabIndex = 335;
@@ -8811,7 +8847,7 @@
             this.panel39.Dock = System.Windows.Forms.DockStyle.Top;
             this.panel39.Location = new System.Drawing.Point(0, 0);
             this.panel39.Name = "panel39";
-            this.panel39.Size = new System.Drawing.Size(947, 24);
+            this.panel39.Size = new System.Drawing.Size(951, 24);
             this.panel39.TabIndex = 311;
             // 
             // btnUpdateServiceDate
@@ -8856,7 +8892,7 @@
             this.panel40.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.panel40.Location = new System.Drawing.Point(0, 23);
             this.panel40.Name = "panel40";
-            this.panel40.Size = new System.Drawing.Size(947, 1);
+            this.panel40.Size = new System.Drawing.Size(951, 1);
             this.panel40.TabIndex = 0;
             // 
             // panel5
@@ -8883,14 +8919,14 @@
             // 
             // cboSearchServiceType
             // 
-            this.cboSearchServiceType.BackColor = System.Drawing.Color.White;
+            this.cboSearchServiceType.BackColor = System.Drawing.Color.WhiteSmoke;
             this.cboSearchServiceType.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cboSearchServiceType.Font = new System.Drawing.Font("Courier New", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cboSearchServiceType.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(192)))));
             this.cboSearchServiceType.FormattingEnabled = true;
-            this.cboSearchServiceType.Location = new System.Drawing.Point(2, 1);
+            this.cboSearchServiceType.Location = new System.Drawing.Point(1, -1);
             this.cboSearchServiceType.Name = "cboSearchServiceType";
-            this.cboSearchServiceType.Size = new System.Drawing.Size(432, 26);
+            this.cboSearchServiceType.Size = new System.Drawing.Size(436, 26);
             this.cboSearchServiceType.TabIndex = 349;
             this.cboSearchServiceType.SelectedIndexChanged += new System.EventHandler(this.cboSearchServiceType_SelectedIndexChanged);
             // 
@@ -10603,38 +10639,6 @@
             this.btnTASearch.TabStop = false;
             this.btnTASearch.Zoom = 10;
             // 
-            // panel194
-            // 
-            this.panel194.BackColor = System.Drawing.Color.DodgerBlue;
-            this.panel194.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.panel194.Controls.Add(this.chkProject);
-            this.panel194.Controls.Add(this.label186);
-            this.panel194.Location = new System.Drawing.Point(749, 852);
-            this.panel194.Name = "panel194";
-            this.panel194.Size = new System.Drawing.Size(103, 27);
-            this.panel194.TabIndex = 506;
-            // 
-            // chkProject
-            // 
-            this.chkProject.AutoSize = true;
-            this.chkProject.Location = new System.Drawing.Point(82, 6);
-            this.chkProject.Name = "chkProject";
-            this.chkProject.Size = new System.Drawing.Size(15, 14);
-            this.chkProject.TabIndex = 437;
-            this.chkProject.UseVisualStyleBackColor = true;
-            // 
-            // label186
-            // 
-            this.label186.AutoSize = true;
-            this.label186.BackColor = System.Drawing.Color.Transparent;
-            this.label186.Font = new System.Drawing.Font("Arial", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label186.ForeColor = System.Drawing.Color.White;
-            this.label186.Location = new System.Drawing.Point(7, 6);
-            this.label186.Name = "label186";
-            this.label186.Size = new System.Drawing.Size(66, 14);
-            this.label186.TabIndex = 436;
-            this.label186.Text = "PROJECT?:";
-            // 
             // frmServiceJobOrder
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -10696,6 +10700,8 @@
             this.tabControl1.ResumeLayout(false);
             this.tabPage1.ResumeLayout(false);
             this.tabPage1.PerformLayout();
+            this.panel194.ResumeLayout(false);
+            this.panel194.PerformLayout();
             this.panel155.ResumeLayout(false);
             this.panel160.ResumeLayout(false);
             this.panel160.PerformLayout();
@@ -10805,8 +10811,6 @@
             this.panel57.ResumeLayout(false);
             this.panel58.ResumeLayout(false);
             this.panel58.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.btnSearchClient)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.btnRemoveClient)).EndInit();
             this.panel59.ResumeLayout(false);
             this.panel63.ResumeLayout(false);
             this.panel63.PerformLayout();
@@ -10986,8 +10990,6 @@
             this.panel53.ResumeLayout(false);
             this.panel53.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.btnTASearch)).EndInit();
-            this.panel194.ResumeLayout(false);
-            this.panel194.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -11391,8 +11393,6 @@
         private Bunifu.Framework.UI.BunifuImageButton btnSearchCurTerminal;
         private Bunifu.Framework.UI.BunifuImageButton btnRemoveCurSIM;
         private Bunifu.Framework.UI.BunifuImageButton btnSearchCurSIM;
-        private Bunifu.Framework.UI.BunifuImageButton btnSearchClient;
-        private Bunifu.Framework.UI.BunifuImageButton btnRemoveClient;
         private Bunifu.Framework.UI.BunifuImageButton btnSearchMerchant;
         private System.Windows.Forms.Label label17;
         private System.Windows.Forms.TextBox txtCurTerminalLocation;
@@ -11801,5 +11801,7 @@
         private System.Windows.Forms.Panel panel194;
         private System.Windows.Forms.CheckBox chkProject;
         private System.Windows.Forms.Label label186;
+        private System.Windows.Forms.TextBox txtZZipCode;
+        private System.Windows.Forms.Label label192;
     }
 }

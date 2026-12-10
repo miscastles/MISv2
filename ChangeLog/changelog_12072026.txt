@@ -1,0 +1,28 @@
+﻿﻿CHANGELOG
+Date: December 07, 2026
+Developer: Raiden K. Fernando
+
+========================================================
+CHANGES
+========================================================
+
+frmImportIR.cs
+> Added new feature that tags and stores ongoing imported ir as Pending_ in the filesystem
+> If an import failed at any point frmImportIR.cs would now delete everything depending on what step it has failed into
+> Added new feature where the same filename compared to its Pending_ counterpart is detected within filesystem it would delete and retry to import the ir records
+
+frmTerminalFSR.cs
+> Fixed issue where after reloading the saved FEID specifically for search is not resetted thus returning only a few rows
+
+========================================================
+FILES / MODULES AFFECTED
+========================================================
+
+frmImportIR.cs
+frmTerminalFSR.cs
+
+========================================================
+STATUS
+========================================================
+
+Completed / For Testing

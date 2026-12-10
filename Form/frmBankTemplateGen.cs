@@ -15,7 +15,7 @@ namespace MIS
 {
     public partial class frmBankTemplateGen : Form
     {
-        private readonly BindingList<IrImportRow> _irRows = new BindingList<IrImportRow>();
+        private readonly BindingList<modelBankTemplateIRRow> _irRows = new BindingList<modelBankTemplateIRRow>();
         private readonly List<string> _sourceFiles = new List<string>();
         private clsAPI dbAPI;
         private readonly clsFile dbFile = new clsFile();
@@ -323,9 +323,9 @@ namespace MIS
                 return;
             }
 
-            IrImportRow sourceRow = grdBankFields.Rows[sourceCell.RowIndex].DataBoundItem as IrImportRow;
+            modelBankTemplateIRRow sourceRow = grdBankFields.Rows[sourceCell.RowIndex].DataBoundItem as modelBankTemplateIRRow;
             List<DataGridViewRow> selectedRows = grdBankFields.Rows.Cast<DataGridViewRow>()
-                .Where(row => row.DataBoundItem is IrImportRow && ((IrImportRow)row.DataBoundItem).IsSelected)
+                .Where(row => row.DataBoundItem is modelBankTemplateIRRow && ((modelBankTemplateIRRow)row.DataBoundItem).IsSelected)
                 .ToList();
 
             if (sourceRow == null || !sourceRow.IsSelected)
@@ -493,9 +493,9 @@ namespace MIS
 
         private void AddTemplate(string filePath, string workbookPassword, clsFunction requestIdFormatter, ref int nextIrControlNo)
         {
-            IList<IrImportRow> irRows = ExpandIdentifierPairs(BuildIrImportRow(filePath, workbookPassword));
+            IList<modelBankTemplateIRRow> irRows = ExpandIdentifierPairs(BuildIrImportRow(filePath, workbookPassword));
 
-            foreach (IrImportRow irRow in irRows)
+            foreach (modelBankTemplateIRRow irRow in irRows)
             {
                 irRow.RequestId = requestIdFormatter.GenerateControlNo(nextIrControlNo, clsDefines.CONTROLID_PREFIX_IR, true);
                 _irRows.Add(irRow);
@@ -505,7 +505,7 @@ namespace MIS
             _sourceFiles.Add(filePath);
         }
 
-        private static IList<IrImportRow> ExpandIdentifierPairs(IrImportRow sourceRow)
+        private static IList<modelBankTemplateIRRow> ExpandIdentifierPairs(modelBankTemplateIRRow sourceRow)
         {
             if (sourceRow == null) throw new ArgumentNullException("sourceRow");
 
@@ -522,14 +522,14 @@ namespace MIS
 
             if (terminalIds.Count == 0)
             {
-                return new List<IrImportRow> { sourceRow };
+                return new List<modelBankTemplateIRRow> { sourceRow };
             }
 
-            List<IrImportRow> expandedRows = new List<IrImportRow>(terminalIds.Count);
+            List<modelBankTemplateIRRow> expandedRows = new List<modelBankTemplateIRRow>(terminalIds.Count);
 
             for (int index = 0; index < terminalIds.Count; index++)
             {
-                IrImportRow expandedRow = new IrImportRow(sourceRow)
+                modelBankTemplateIRRow expandedRow = new modelBankTemplateIRRow(sourceRow)
                 {
                     Tid = terminalIds[index],
                     BancnetTid = bancnetTerminalIds[index]
@@ -803,17 +803,17 @@ namespace MIS
             }
         }
 
-        private IrImportRow BuildIrImportRow(string filePath, string workbookPassword)
+        private modelBankTemplateIRRow BuildIrImportRow(string filePath, string workbookPassword)
         {
             BankTemplateReader reader = new BankTemplateReader();
             BankTemplateReadResult readResult = reader.Read(filePath, workbookPassword);
-            IList<BankTemplateRow> sourceRows = readResult.Rows;
+            IList<modelBankTemplate> sourceRows = readResult.Rows;
             BankTemplateFieldRules.ApplyDefaults(sourceRows, readResult.IsAdditionalTerminal);
             string bankDataInfo = BankTemplateJsonBuilder.Build(sourceRows, Path.GetFileName(filePath));
             string mappedAddress = GetMappedValue(sourceRows, "Address");
             string mappedCity = GetMappedValue(sourceRows, "City");
             string mappedProvince = GetMappedValue(sourceRows, "Area 1 (Metro Manila / Provincial)");
-            return new IrImportRow()
+            return new modelBankTemplateIRRow()
             {
                 SourceFilePath = filePath,
                 SourceFileName = Path.GetFileName(filePath),
@@ -843,9 +843,9 @@ namespace MIS
                 ContactNumber = GetMappedValue(sourceRows, "Contact Number")
             };
         }
-        private static string GetMappedValue(IEnumerable<BankTemplateRow> sourceRows, string mccColumn)
+        private static string GetMappedValue(IEnumerable<modelBankTemplate> sourceRows, string mccColumn)
         {
-            IEnumerable<BankTemplateRow> mappedRows = sourceRows.Where(row => row.IsSelectable && row.IsSelected && string.Equals(row.MccColumn, mccColumn, StringComparison.OrdinalIgnoreCase));
+            IEnumerable<modelBankTemplate> mappedRows = sourceRows.Where(row => row.IsSelectable && row.IsSelected && string.Equals(row.MccColumn, mccColumn, StringComparison.OrdinalIgnoreCase));
             IEnumerable<string> mappedValues = mappedRows.Select(row => !string.IsNullOrWhiteSpace(row.MccValue) ? row.MccValue.Trim() : (row.Value ?? string.Empty).Trim())
                 .Where(value => !string.IsNullOrWhiteSpace(value));
 
@@ -894,9 +894,9 @@ namespace MIS
             return Regex.Replace(value ?? string.Empty, @"[^A-Za-z0-9]+", " ").Trim();
         }
 
-        private static string GetPreferredMappedValue(IEnumerable<BankTemplateRow> sourceRows, string mccColumn)
+        private static string GetPreferredMappedValue(IEnumerable<modelBankTemplate> sourceRows, string mccColumn)
         {
-            List<BankTemplateRow> rows = sourceRows.ToList();
+            List<modelBankTemplate> rows = sourceRows.ToList();
             string primaryValue = GetMappedValue(rows.Where(row => !IsPreviousInformationRow(row)), mccColumn);
 
             if (!string.IsNullOrWhiteSpace(primaryValue))
@@ -907,14 +907,14 @@ namespace MIS
             return GetMappedValue(rows.Where(IsPreviousInformationRow), mccColumn);
         }
 
-        private static bool IsPreviousInformationRow(BankTemplateRow row)
+        private static bool IsPreviousInformationRow(modelBankTemplate row)
         {
             return row != null && (row.Section ?? string.Empty).StartsWith("Previous Merchant Information (", StringComparison.OrdinalIgnoreCase);
         }
 
-        private static string GetMerchantMid(IEnumerable<BankTemplateRow> sourceRows)
+        private static string GetMerchantMid(IEnumerable<modelBankTemplate> sourceRows)
         {
-            List<BankTemplateRow> rows = sourceRows.ToList();
+            List<modelBankTemplate> rows = sourceRows.ToList();
             string primaryMid = GetMappedValue(rows.Where(row => !IsSecondaryIdentifierTag(row.Tag, "MID")), "Merchant ID (MID)");
 
             if (!string.IsNullOrWhiteSpace(primaryMid))
@@ -1024,12 +1024,12 @@ namespace MIS
             }
         }
 
-        private static List<string> BuildMissingFieldSummary(IEnumerable<IrImportRow> rows)
+        private static List<string> BuildMissingFieldSummary(IEnumerable<modelBankTemplateIRRow> rows)
         {
             List<string> summary = new List<string>();
             int rowNumber = 1;
 
-            foreach (IrImportRow row in rows)
+            foreach (modelBankTemplateIRRow row in rows)
             {
                 List<string> missing = new List<string>();
 
@@ -1129,7 +1129,7 @@ namespace MIS
 
                 int posSetupCount = AppendTypeGroupItems(colIrPosSetup, POS_SETUP_TYPE);
 
-                
+
                 posSetupCount += AppendTypeGroupItems(colIrPosSetup, EXISTING_POS_SETUP_TYPE, CASHOUT_SETUP_TYPE_ID, RETAIL_SETUP_TYPE_ID);
 
                 int connectionCount = AppendTypeGroupItems(colIrPosConnectionType, POS_CONNECTION_TYPE);
@@ -1144,14 +1144,14 @@ namespace MIS
 
                 if (emptyDropdowns.Count > 0)
                 {
-                    MessageBox.Show("No active database records were returned for:\n\n" +string.Join("\n", emptyDropdowns), "Bank Template Dropdowns",
+                    MessageBox.Show("No active database records were returned for:\n\n" + string.Join("\n", emptyDropdowns), "Bank Template Dropdowns",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Unable to load Bank Template dropdown values.\n\n" + ex.Message, "Bank Template Dropdowns",
-                    MessageBoxButtons.OK,MessageBoxIcon.Error);
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
@@ -1161,14 +1161,14 @@ namespace MIS
 
         private int AppendTypeGroupItems(DataGridViewComboBoxColumn column, int groupType, params int[] includedTypeIds)
         {
-            dbAPI.ExecuteAPI("GET", "View", "Type", groupType.ToString(),"Type", "", "ViewType");
+            dbAPI.ExecuteAPI("GET", "View", "Type", groupType.ToString(), "Type", "", "ViewType");
 
             if (!clsGlobalVariables.isAPIResponseOK || dbAPI.isNoRecordFound())
             {
                 return 0;
             }
 
-            HashSet<int> typeIdFilter = includedTypeIds != null && includedTypeIds.Length > 0? new HashSet<int>(includedTypeIds): null;
+            HashSet<int> typeIdFilter = includedTypeIds != null && includedTypeIds.Length > 0 ? new HashSet<int>(includedTypeIds) : null;
 
             int addedCount = 0;
             int recordCount = Math.Min(clsArray.TypeID.Length, clsArray.TypeDescription.Length);

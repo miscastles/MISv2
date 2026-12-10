@@ -114,6 +114,7 @@ namespace MIS
             btnProvinceSearch.Enabled = true;
             btnAddProvince.Enabled = true;
             btnZoneSearch.Enabled = true;
+            btnSearchZoning.Enabled = false;
 
             // ROCKY - PARTICULAR: ADDITIONAL PARTICULAR INFO - ADD GENDER COMBOBOX
             FillGenderComboBox(cboGender);
@@ -153,6 +154,7 @@ namespace MIS
             btnProvinceSearch.Enabled = false;
             btnAddProvince.Enabled = false;
             btnZoneSearch.Enabled = false;
+            btnSearchZoning.Enabled = false;
 
             //dbAPI.FillComboBoxEmploymentStatus(cboEmploymentStatus);
 
@@ -482,6 +484,7 @@ namespace MIS
             btnProvinceSearch.Enabled = false;
             btnAddProvince.Enabled = false;
             btnZoneSearch.Enabled = false;
+            btnSearchZoning.Enabled = false;
 
             grpParticular.Enabled = false;
 
@@ -586,6 +589,8 @@ namespace MIS
 
         private void lvwList_DoubleClick(object sender, EventArgs e)
         {
+            btnSearchZoning.Enabled = true;
+
             if (lvwList.SelectedItems[0].SubItems[1].Text.Length > 0)
             {
                 string sParticularID = lvwList.SelectedItems[0].SubItems[1].Text;
@@ -1076,6 +1081,7 @@ namespace MIS
                 btnProvinceSearch.Enabled = true;
                 btnAddProvince.Enabled = true;
                 btnZoneSearch.Enabled = true;
+                btnSearchZoning.Enabled = true;
 
                 PKTextBoxBackColor(false);
 
@@ -1615,8 +1621,76 @@ namespace MIS
                     txtZRegion.Text = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_Region);
                     txtZArea.Text = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_Area);
                     txtZCityMunicipal.Text = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_CityMunicipal);
+                    txtZZipCode.Text = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_ZipCode);
                     txtZSLA.Text = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_SLA);
                 }
+            }
+        }
+
+        private void btnSearchZoning_Click(object sender, EventArgs e)
+        {
+            if (!dbFunction.isValidDescription(txtAddress.Text) ||
+                !dbFunction.isValidDescription(txtProvince.Text) ||
+                !dbFunction.isValidDescription(txtRegion.Text))
+            {
+                dbFunction.SetMessageBox(
+                    "Please complete the Address, City, and Region before searching for the zoning information.",
+                    clsDefines.FIELD_CHECK_MSG,
+                    clsFunction.IconType.iError);
+                return;
+            }
+
+            Cursor.Current = Cursors.WaitCursor;
+
+            try
+            {
+                string pJSONString = dbAPI.getInfoDetailJSON(
+                    "Search",
+                    "Search Zoning Info",
+                    $"{txtAddress.Text}{clsDefines.gPipe}{txtProvince.Text}",
+                    isEncoded: true);
+
+                if (!dbFunction.isValidDescription(pJSONString))
+                {
+                    dbFunction.SetMessageBox(
+                        "No matching zoning information was found.\n\n" +
+                        "Please verify the address or manually assign the zoning information.",
+                        clsDefines.FIELD_CHECK_MSG,
+                        clsFunction.IconType.iError);
+                    return;
+                }
+
+                string sNewZoneID = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_ZoneID);
+
+                // No change needed
+                if (txtZoneID.Text.Trim() == sNewZoneID.Trim())
+                {
+                    dbFunction.SetMessageBox(
+                        "The matching zoning information is already assigned.\n\n" +
+                        "No update is required.",
+                        clsDefines.SUCCESS_MSG,
+                        clsFunction.IconType.iInformation);
+                    return;
+                }
+
+                if (!dbFunction.fPromptConfirmation(
+                    "A matching zoning record was found.\n\n" +
+                    "ID              : " + sNewZoneID + "\n" +
+                    "Zone            : " + dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_Zone) + "\n" +
+                    "Cluster         : " + dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_Cluster) + "\n" +
+                    "Region          : " + dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_Region) + "\n" +
+                    "Area            : " + dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_Area) + "\n" +
+                    "City/Municipal  : " + dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_CityMunicipal) + "\n\n" +
+                    "Do you want to apply this zoning information?"))
+                    return;
+
+                // Fill only; btnSave writes the ZoneID.
+                txtZoneID.Text = sNewZoneID;
+                getZoningInfo();
+            }
+            finally
+            {
+                Cursor.Current = Cursors.Default;
             }
         }
     }

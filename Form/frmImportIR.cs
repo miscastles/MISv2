@@ -10,6 +10,7 @@ using System.Data;
 using System.Data.OleDb;
 using System.Diagnostics;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -32,6 +33,7 @@ namespace MIS
         private clsFile dbFile;
         private clsFunction dbFunction;
         private clsExcel dbExcel;
+        private clsNotification dbNotification;
 
         private static string ExcelFilePath = @"";
         private string sExcelFileName = "";
@@ -72,12 +74,14 @@ namespace MIS
 
             dbFunction = new clsFunction();
             dbExcel = new clsExcel();
+            dbNotification = new clsNotification();
 
             dbFunction.setDoubleBuffer(lvwDetail, true);
             dbFunction.setDoubleBuffer(lvwMerchant, true);
             dbFunction.setDoubleBuffer(lvwSearch, true);
             dbFunction.setDoubleBuffer(lvwServiceSummary, true);
             dbFunction.setDoubleBuffer(lvwList, true);
+            dbFunction.setDoubleBuffer(grdList, true);
 
             dbFunction.SetNumericOnly(txtIRTID);
             dbFunction.SetNumericOnly(txtIRMID);
@@ -107,13 +111,20 @@ namespace MIS
                 btnLoadFile.Enabled = false;
                 sExcelFileName = Path.GetFileName(txtPathFileName.Text);
 
-                if (clsSystemSetting.ClassSystemImportCheck > 0)
+                bool fRetry = dbFile.FileExist(dbFile.sCSVPath + SetPendingImportIR_File(sExcelFileName));
+
+                if (!isValidPendingImportIR(sExcelFileName))
+                {
+                    btnCancel_Click(this, e);
+                    return;
+                }
+
+                if (clsSystemSetting.ClassSystemImportCheck > 0 && !fRetry)
                 {
 
                     if (dbAPI.isImportFileName("Search", "IR Import", sExcelFileName))
                     {
-                        dbFunction.SetMessageBox("Import failure:" + "\n" +
-                                                 sExcelFileName + " was already processed.", "Import IR", clsFunction.IconType.iWarning);
+                        dbFunction.SetMessageBox("Import failure:" + "\n" + sExcelFileName + " was already processed.", "Import IR", clsFunction.IconType.iWarning);
 
                         btnCancel_Click(this, e);
                         return;
@@ -135,7 +146,11 @@ namespace MIS
 
                     sSheet = dbFunction.getSheetName(txtPathFileName.Text);
 
-                    if (!dbFunction.isValidSheetName(sSheet)) return;
+                    if (!dbFunction.isValidSheetName(sSheet))
+                    {
+                        btnCancel_Click(this, e);
+                        return;
+                    }
 
                     txtSheetName.Text = "`" + sSheet + "$" + "`";
                     txtFileName.Text = sExcelFileName;
@@ -144,7 +159,7 @@ namespace MIS
                     dbAPI.ExecuteAPI("POST", "Create", "", "", txtSheetName.Text, "", "CreateTempTable");
 
                     dbFunction.ClearDataGrid(grdDummy);
-                    dbFunction.ImportToDummyDataGrid(grdDummy, sSheet, txtPathFileName.Text);
+                    dbFunction.ImportToDummyDataGrid(grdDummy, sSheet, txtPathFileName.Text, true);
 
                     Cursor.Current = Cursors.Default; // Back to normal 
                     btnLoadFile.Enabled = false;
@@ -181,14 +196,13 @@ namespace MIS
 
                     if (!ImportToDataGrid()) return;
 
-                    ValidateConvertedImportRequestIds();
-
                     // Pupulate grdBulk
                     populateBulkDataGrid(grdList, grdBulk);
                     DataGridViewHelper.AddCheckBoxColumn(grdBulk);
 
                     // Display total
                     TotalCount();
+                    ComputeSummary(grdList);
 
                     btnSave.Enabled = true;
                     btnValidate.Enabled = true;
@@ -213,7 +227,6 @@ namespace MIS
                 }
                 catch (Exception ex)
                 {
-                    ResetBankDataMetadata();
                     Debug.WriteLine("Exception error " + ex.Message);
                     MessageBox.Show(ex.Message);
                     btnLoadFile.Enabled = true;
@@ -224,6 +237,7 @@ namespace MIS
             }
         }
 
+        /*
         private string GetExcelWorkSheetName()
         {
             string sWorkSheetName = "";
@@ -240,6 +254,7 @@ namespace MIS
 
             return sWorkSheetName;
         }
+        */
 
         bool fContinueConfirm()
         {
@@ -255,6 +270,7 @@ namespace MIS
             return fContinue;
         }
 
+        /*
         private void ImportToDummyDataGrid()
         {
             string pathName = txtPathFileName.Text;
@@ -300,6 +316,8 @@ namespace MIS
                                          ex.ToString(), ex.Message, clsFunction.IconType.iError);
             }
         }
+        */
+
         private bool ImportToDataGrid()
         {
             int iRowCount = grdDummy.RowCount;
@@ -359,50 +377,46 @@ namespace MIS
                 {
                     string sCellValue = StrClean(grdDummy.Rows[i].Cells[x].Value?.ToString().Trim() ?? "");
 
-                    // Apply transformations only if necessary
                     if (x == iPRIME_TID_01 && !string.IsNullOrEmpty(sCellValue))
-                        sCellValue = dbFunction.padLeftChar(sTID, clsFunction.sPadZero, 8);
-
-                    if (x == iPRIME_MID_01 && !string.IsNullOrEmpty(sCellValue))
-                        sCellValue = dbFunction.padLeftChar(sMID, clsFunction.sPadZero, 15);
-
-                    if (x == iRequestDate && !string.IsNullOrEmpty(sRequestDate))
                     {
-                        if (DateTime.TryParse(sRequestDate, out DateTime dtRequest))
-                            sCellValue = dtRequest.ToString("yyyy-MM-dd");
-                        else
-                            sCellValue = clsDefines.DEV_DATE;
+                        sCellValue = dbFunction.padLeftChar(sTID, clsFunction.sPadZero, 8);
                     }
 
-                    if (x == iInstDdate && !string.IsNullOrEmpty(sInstallationDate))
+                    if (x == iPRIME_MID_01 && !string.IsNullOrEmpty(sCellValue))
                     {
-                        if (DateTime.TryParse(sInstallationDate, out DateTime dtInstallation))
-                            sCellValue = dtInstallation.ToString("yyyy-MM-dd");
-                        else
-                            sCellValue = clsDefines.DEV_DATE;
+                        sCellValue = dbFunction.padLeftChar(sMID, clsFunction.sPadZero, 15);
                     }
 
                     if (x == iDBAName)
+                    {
                         sCellValue = sMerchantName.Replace("(", "").Replace(")", "");
-                    //sCellValue = sCellValue.Replace("&", "AND").Replace("(", "").Replace(")", "");
+                    }
 
                     if (x == iRegion)
+                    {
                         sCellValue = string.IsNullOrEmpty(sRegion) ? clsFunction.sNone : sRegion;
+                    }
 
                     if (x == iProvince)
+                    {
                         sCellValue = string.IsNullOrEmpty(sProvince) ? clsFunction.sNone : sProvince;
+                    }
 
                     if (x == iAddress)
+                    {
                         sCellValue = string.IsNullOrEmpty(sAddress) ? clsFunction.sNone : sAddress;
+                    }
 
-                    // Remove special characters
-                    //sCellValue = sCellValue.Replace("&", "AND").Replace("|", "").Replace("~", "").Replace("^", "").Replace("%", "");
-                    //sCellValue = sCellValue.Replace("|", "").Replace("~", "").Replace("^", "").Replace("%", "").Replace("'", "").Replace("#", "");
-
-                    // Remove unwanted chars (including | automatically)                   
                     sCellValue = StrClean(sCellValue);
 
-                    row[x] = !string.IsNullOrEmpty(sCellValue) ? sCellValue.ToUpper() : clsFunction.sDash;
+                    if (!string.IsNullOrEmpty(sCellValue))
+                    {
+                        row[x] = sCellValue.ToUpper();
+                    }
+                    else
+                    {
+                        row[x] = clsFunction.sDash;
+                    }
                 }
 
                 dt.Rows.Add(row);
@@ -422,9 +436,7 @@ namespace MIS
             // Set DataSource for DataGridView
             grdList.DataSource = dt;
 
-            // Apply alternating row colors
-            //dbFunction.DataGridViewAlternateBackColor(grdList);
-
+            dbFunction.DataGridViewAlternateBackColor(grdList);
             grdList.ResumeLayout(); // Resume UI updates
 
             return isValid;
@@ -717,6 +729,113 @@ namespace MIS
 
         }
 
+        private string SetPendingImportIR_File(string pFileName)
+        {
+            return "PendingImportIR_" + clsGlobalVariables.strAPIBank + "_" + pFileName + ".csv";
+        }
+
+        private bool isImportIRStepOK(string pStep)
+        {
+            if (clsGlobalVariables.isAPIResponseOK && (clsGlobalVariables.sAPIResponseCode == clsGlobalVariables.SUCCESS_RESPONSE || dbAPI.isNoRecordFound()))
+            {
+                return true;
+            }
+
+            Cursor.Current = Cursors.Default;
+            ucStatusDisplay.SetStatus("", Enums.StatusType.Init);
+            dbFunction.SetMessageBox("The import did not finish." + "\n\n" + "Stopped while: " + pStep + "\n\n" + "Please check your connection and import the same file again." + "\n" + "MIS will first remove the records this import already saved.", "IR import failed", clsFunction.IconType.iError);
+
+            return false;
+        }
+
+        // RAIDEN: AN EARLIER IMPORT OF THIS FILE DID NOT FINISH, REMOVE THE INSTALLATION REQUESTS IT SAVED, ONE BY ONE
+        private bool isValidPendingImportIR(string pFileName)
+        {
+            string sFile = dbFile.sCSVPath + SetPendingImportIR_File(pFileName);
+            string[] sLine;
+            string[] sKey;
+            string pJSON = "";
+            string sIRIDNo = "";
+            string sStopAt = "";
+            bool fOK = true;
+            int iRemoved = 0;
+            int i = 0;
+
+            if (!dbFile.FileExist(sFile))
+            {
+                return true;
+            }
+
+            sLine = File.ReadAllLines(sFile);
+
+            // popup 1: ask first
+            if (!dbFunction.fConfirmPopup("An earlier import of this file did not finish.\n\n" +
+                                          "File".PadRight(11) + ": " + pFileName + "\n" +
+                                          "Requests".PadRight(11) + ": " + sLine.Length + "\n\n" +
+                                          "Proceeding will:\n" +
+                                          "- Delete the installation requests that import saved, one by one\n" +
+                                          "- Let you import this file again\n\n" +
+                                          "WARNING: Each delete will be audited."))
+            {
+                return false;
+            }
+
+            Cursor.Current = Cursors.WaitCursor;
+
+            // one by one, stop at the first one that fails
+            for (i = 0; i < sLine.Length && fOK; i++)
+            {
+                sKey = sLine[i].Split('|');
+
+                if (sKey.Length >= 3)
+                {
+                    sStopAt = sKey[2];
+                    ucStatusDisplay.SetStatus("Removing unfinished import [" + (i + 1) + "/" + sLine.Length + "] [" + sKey[2] + "]", Enums.StatusType.Processing);
+
+                    // ask the server for the IRIDNo of this request
+                    pJSON = dbAPI.getInfoDetailJSON("Search", "Merchant Basic Info", sLine[i]);
+                    fOK = clsGlobalVariables.isAPIResponseOK;
+
+                    if (fOK && !dbAPI.isNoRecordFound())
+                    {
+                        sIRIDNo = dbAPI.GetValueFromJSONString(pJSON, clsDefines.TAG_IRIDNo);
+
+                        dbAPI.ExecuteAPI("DELETE", "Delete", "Delete IR", sKey[0] + clsDefines.gPipe + sKey[1] + clsDefines.gPipe + sIRIDNo + clsDefines.gPipe + sKey[2], "Delete IR", "", "DeleteCollectionDetail");
+
+                        // look again, the server answers success even when it did not delete
+                        fOK = clsGlobalVariables.isAPIResponseOK && !dbAPI.isRecordExist("Search", "IRNo Check", sKey[2]);
+
+                        if (fOK)
+                        {
+                            iRemoved++;
+                        }
+                    }
+                }
+            }
+
+            Cursor.Current = Cursors.Default;
+            ucStatusDisplay.SetStatus("", Enums.StatusType.Init);
+
+            // popup 2: it stopped
+            if (!fOK)
+            {
+                dbFunction.SetMessageBox("MIS could not remove all the records of the unfinished import." + "\n\n" +
+                                         "Deleted this time: " + iRemoved + "\n" +
+                                         "Stopped at Request ID: " + sStopAt + "\n\n" +
+                                         "Please check your connection and try again.", "IR import", clsFunction.IconType.iError);
+                return false;
+            }
+
+            dbFile.DeleteCSV(SetPendingImportIR_File(pFileName));
+
+            // popup 3: done
+            dbFunction.SetMessageBox("The unfinished import was removed." + "\n\n" +
+                                     "Installation requests deleted: " + iRemoved + "\n\n" +
+                                     "You can now import the file.", "IR import", clsFunction.IconType.iInformation);
+
+            return true;
+        }
+
         private void btnSave_Click(object sender, EventArgs e)
         {
             if (!dbAPI.isValidSystemVersion()) return;
@@ -729,6 +848,8 @@ namespace MIS
 
             // check client
             if (!dbFunction.isValidDescriptionEntry(cboSearchClient.Text, "Client" + clsDefines.MUST_NOT_BLANK_MESSAGE)) return;
+
+            if (!isValidPendingImportIR(txtFileName.Text)) return;
 
             // check ready
             //if (!dbFunction.isValidID(txtReady.Text))
@@ -793,16 +914,26 @@ namespace MIS
 
             // check request id
             ucStatusDisplay.SetStatus($"Checking request id...", Enums.StatusType.Processing);
-            if (!dbFunction.isValidDataGridValue(clsFunction.ImportType.iIRImportDetail, dbAPI, grdList, txtFileName.Text, 3, false)) return;
+            if (!dbFunction.isValidDataGridValue(clsFunction.ImportType.iIRImportDetail, dbAPI, grdList, txtFileName.Text, 3, false))
+            {
+                if (dbFunction.vConnectionFailed)
+                {
+                    ucStatusDisplay.SetStatus("", Enums.StatusType.Init);
+                    dbFunction.SetMessageBox("The connection to the server was lost while checking the request IDs." + "\n\n" + "Nothing was saved. Please check your connection and try again.", "IR import", clsFunction.IconType.iError);
+                }
+
+                return;
+            }
+
+            ucStatusDisplay.SetStatus($"Checking import dates...", Enums.StatusType.Processing);
+            if (!dbFunction.isValidDataGridValue(clsFunction.ImportType.iIRImportDetail, dbAPI, grdDummy, txtFileName.Text, 9, false)) return;
 
             Cursor.Current = Cursors.Default;
 
             Cursor.Current = Cursors.WaitCursor;
 
             if (!ValidateFields(2)) return;
-
             if (!validateImportData()) return;
-
             if (!ValidateConvertedRequestID()) return;
 
             try
@@ -837,24 +968,32 @@ namespace MIS
 
                 ucStatusDisplay.SetStatus($"Processing merchant...", Enums.StatusType.Processing);
                 InsertMerchantParticular();
+                if (!isImportIRStepOK("saving the merchants")) return;
 
                 ucStatusDisplay.SetStatus($"Processing ir master...", Enums.StatusType.Processing);
                 SaveImportIRMaster();
+                if (!isImportIRStepOK("saving the import record")) return;
 
                 ucStatusDisplay.SetStatus($"Processing ir detail...", Enums.StatusType.Processing);
                 SaveInstallationRequestDetail();
+                if (!isImportIRStepOK("saving the request details")) return;
 
                 FillClientTextBox();
 
                 ucStatusDisplay.SetStatus($"Processing installation request...", Enums.StatusType.Processing);
                 SaveIRDetail();
+                if (!isImportIRStepOK("saving the installation requests")) return;
 
                 ucStatusDisplay.SetStatus($"Processing json data...", Enums.StatusType.Processing);
                 processDataGridView(grdList);
+                if (!isImportIRStepOK("saving the raw data")) return;
 
                 // update merchant ZoneID
                 ucStatusDisplay.SetStatus($"Updating merchant Zone...", Enums.StatusType.Processing);
                 updateMerchantZone();
+                if (!isImportIRStepOK("updating the merchant zone")) return;
+
+                dbFile.DeleteCSV(SetPendingImportIR_File(txtFileName.Text));
 
                 // ------------------------------------------------------------------------------------------
                 // Upload physical attach file
@@ -879,6 +1018,7 @@ namespace MIS
 
                 ucStatusDisplay.SetStatus($"Importing cmppleted.", Enums.StatusType.Success);
 
+                dbNotification.Show("Import IR complete", $"{grdList.RowCount} row(s) processed.");
                 dbFunction.SetMessageBox("Import installation request successfully saved.", "Saved", clsFunction.IconType.iInformation);
 
                 btnCancel_Click(this, e);
@@ -892,7 +1032,6 @@ namespace MIS
             }
 
             Cursor.Current = Cursors.Default;
-
         }
 
         void FillClientTextBox()
@@ -949,9 +1088,13 @@ namespace MIS
 
             //Debug.WriteLine("POST: IR Import Master [" + sSQL + "]" + "\n");
 
+            clsLastID.ClassLastInsertedID = 0;
             dbAPI.ExecuteAPI("POST", "Insert", "", "", "IR Import Master", sSQL, "InsertCollectionMaster");
 
             clsSearch.ClassLastInsertedID = clsLastID.ClassLastInsertedID;
+
+            dbFile.DeleteCSV(SetPendingImportIR_File(txtFileName.Text));
+            dbFile.WriteCSV(SetPendingImportIR_File(txtFileName.Text), clsLastID.ClassLastInsertedID + clsDefines.gPipe + txtFileName.Text + clsDefines.gPipe);
         }
 
         private void SaveInstallationRequestDetail()
@@ -1211,6 +1354,7 @@ namespace MIS
 
             int iPOS_TYPE = dbFunction.GetMapColumnIndex(clsDefines.IR_POS_TYPE);
             int iREQUEST_TYPE = dbFunction.GetMapColumnIndex(clsDefines.IR_REQUEST_TYPE);
+            int iADDRESS = GetHeaderColumnIndex(clsDefines.IR_ADDRESS);
 
             bool isExist = false;
 
@@ -1248,10 +1392,20 @@ namespace MIS
 
                     // get ParticularID - getinfodetail
                     int iParticularID = 0;
-                    dbAPI.ExecuteAPI("GET", "Search", clsDefines.GetID_Info, $"{clsDefines.SearchBy_Particular}{clsDefines.gPipe}{sDBAName}", "Get Info Detail", "", "GetInfoDetail");
-                    if (dbAPI.isNoRecordFound() == false)
+
+                    // address built exactly as the merchant step saved it
+                    string sMerchantAddress = StrClean(GetColumnValue(i, iADDRESS, grdList));
+                    if (sMerchantAddress.Length == 0)
                     {
-                        iParticularID = int.Parse(dbAPI.GetValueFromJSONString(clsSearch.ClassOutParamValue, clsDefines.TAG_ID));
+                        sMerchantAddress = clsFunction.sDash;
+                    }
+
+                    sMerchantAddress = sMerchantAddress.Replace("(", "").Replace(")", "").Replace("'", "");
+                    string pJSONString = dbAPI.getInfoDetailJSON("Search", clsDefines.GetID_Info_Address, $"{sDBAName}{clsDefines.gPipe}{sMerchantAddress}");
+
+                    if (dbFunction.isValidDescription(pJSONString))
+                    {
+                        iParticularID = int.Parse(dbFunction.CheckAndSetNumericValue(dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_ID)));
                     }
 
                     // get RequestTypeID - getInfoDetail
@@ -1275,6 +1429,8 @@ namespace MIS
                     string sTempAppCRC = ""; // GetColumnValue(i, iTempAppCRC, grdList);
 
                     isExist = dbAPI.isRecordExist("Search", "TID/MID", txtClientID.Text + clsDefines.gPipe + sPRIME_TID_01 + clsDefines.gPipe + sPRIME_MID_01 + clsDefines.gPipe + sIRNo);
+
+                    if (!clsGlobalVariables.isAPIResponseOK) return;
 
                     string sExist = (isExist ? "Found" : "Not Found");
 
@@ -1342,6 +1498,8 @@ namespace MIS
                         if (sSQL.Length > 0)
                         {
                             TempArrayDataCol.Add(sSQL);
+
+                            dbFile.WriteCSV(SetPendingImportIR_File(txtFileName.Text), data.TID + clsDefines.gPipe + data.MID + clsDefines.gPipe + data.IRNo);
                         }
                     }
                     else
@@ -1587,6 +1745,8 @@ namespace MIS
             int ii = 0;
 
             List<string> TempArrayDataCol = new List<String>();
+            HashSet<string> addedMerchantKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
             int iRecordMinLimit = clsSystemSetting.ClassSystemRecordMinLimit;
             int iStartIndex = 0;
             int iEndIndex = 0;
@@ -1644,11 +1804,16 @@ namespace MIS
 
                     dbAPI.GetRegionDetailFromList(sCity);
 
-                    //bool fExist = dbAPI.isRecordExist("Search", "Merchant TID/MID", sTID + clsDefines.gPipe + sMID + clsDefines.gPipe + sMerchName);
-                    bool fExist = dbAPI.isRecordExist("Search", "Merchant-Address", sMerchName + clsDefines.gPipe + sAddress + clsDefines.gPipe + sProvince + clsDefines.gPipe + sCity);
+                    string sMerchantKey = $"{sMerchName.Trim()}{clsDefines.gPipe}{sAddress.Trim()}{clsDefines.gPipe}{sProvince.Trim()}{clsDefines.gPipe}{sCity.Trim()}";
+
+                    bool fExist = addedMerchantKeys.Contains(sMerchantKey) || dbAPI.isRecordExist("Search", "Merchant-Address", sMerchName + clsDefines.gPipe + sAddress + clsDefines.gPipe + sProvince + clsDefines.gPipe + sCity);
+
+                    if (!clsGlobalVariables.isAPIResponseOK) return;
 
                     if (sMerchName.Length > 0 && sMerchName.CompareTo(clsFunction.sDash) != 0 && !fExist)
                     {
+                        addedMerchantKeys.Add(sMerchantKey);
+
                         clsSearch.ClassParticularName = sMerchName;
 
                         clsParticular.ClassParticularName = StrClean(sMerchName.Length > 0 ? sMerchName : clsFunction.sDash);
@@ -1819,6 +1984,11 @@ namespace MIS
                 Cursor.Current = Cursors.Default; // Back to normal 
 
             }
+        }
+
+        private void InsertLocation()
+        {
+
         }
 
         private void InsertRegion()
@@ -2143,8 +2313,6 @@ namespace MIS
 
         private void btnCancel_Click(object sender, EventArgs e)
         {
-            ResetBankDataMetadata();
-
             dbFunction.ClearTextBox(this);
 
             dbFunction.ClearListView(lvwSearch);
@@ -2892,6 +3060,8 @@ namespace MIS
 
             if (dbAPI.isNoRecordFound() == false)
             {
+                List<ListViewItem> items = new List<ListViewItem>(clsArray.TAIDNo.Length);
+
                 while (clsArray.TAIDNo.Length > i)
                 {
                     ii++;
@@ -2909,24 +3079,19 @@ namespace MIS
                     item.SubItems.Add(clsArray.JobTypeDescription[i].ToString());
                     item.SubItems.Add(clsArray.JobTypeStatusDescription[i].ToString());
 
-                    lvwSearch.Items.Add(item);
+                    items.Add(item);
 
                     i++;
-
                 }
 
-                dbFunction.ListViewAlternateBackColor(lvwSearch);
+                dbFunction.FillListView(lvwSearch, items);
+
                 btnDeleteIR.Enabled = true;
                 btnRefreshIR.Enabled = true;
-            }
-            else
-            {
-                //dbFunction.SetMessageBox("No record found.", "Find IR", clsFunction.IconType.iExclamation);                
             }
 
             dbFunction.GetResponseTime("Find IR");
 
-            // Focus first item
             if (lvwSearch.Items.Count > 0)
             {
                 lvwSearch.FocusedItem = lvwSearch.Items[0];
@@ -3282,8 +3447,8 @@ namespace MIS
                         modelSearch.HoldData.Save(new modelSearch.HoldData
                         {
                             // Search
-                            TID = dbFunction.ParseString(txtIRTID.Text),
-                            MID = dbFunction.ParseString(txtIRMID.Text)
+                            TID = dbFunction.toStringAndTrim(txtIRTID.Text),
+                            MID = dbFunction.toStringAndTrim(txtIRMID.Text)
                         });
 
                         fEdit = true;
@@ -3646,27 +3811,21 @@ namespace MIS
 
                     int pLineNo = row.Index;
 
-                    // Update label directly (no Invoke needed anymore)
                     lblSelectedRow.Text = $"Selected line# {pLineNo + 1}/{grdList.Rows.Count}";
-                    Application.DoEvents(); // 🔥 allow UI refresh
+                    Application.DoEvents();
 
-                    string rawdata_info = dbFunction.genJSONFormat(
-                        grdList, pLineNo, "", clsDefines.NESTED_OBJECT_VALUES);
+                    string rawdata_info = dbFunction.genJSONFormat(grdList, pLineNo, "", clsDefines.NESTED_OBJECT_VALUES);
+                    string profile_info = getProfile_InfoFromJson(rawdata_info, "", clsDefines.NESTED_OBJECT_VALUES);
 
-                    string profile_info = getProfile_InfoFromJson(
-                        rawdata_info, "", clsDefines.NESTED_OBJECT_VALUES);
-
-                    // Direct UI update
-                    dbFunction.populateListViewFromJsonString(
-                        dgvRaw, rawdata_info, "", clsDefines.NESTED_OBJECT_VALUES);
-
-                    dbFunction.populateListViewFromJsonString(
-                        dgvProfile, profile_info, "", "");
+                    dbFunction.populateListViewFromJsonString(dgvRaw, rawdata_info, "", clsDefines.NESTED_OBJECT_VALUES);
+                    dbFunction.populateListViewFromJsonString(dgvProfile, profile_info, "", "");
 
                     clsSearch.ClassRawDataInfo = rawdata_info;
                     clsSearch.ClassProfileDataInfo = profile_info;
 
                     updateRawData(false);
+
+                    if (!clsGlobalVariables.isAPIResponseOK) return;
                 }
 
                 Cursor.Current = Cursors.Default;
@@ -3774,51 +3933,15 @@ namespace MIS
                         pSearchValue = $"{clsSearch.ClassIRIDNo}{clsDefines.gPipe}{clsSearch.ClassIRNo}{clsFunction.sPipe}{clsSearch.ClassTID}{clsDefines.gPipe}{clsSearch.ClassMID}";
                         dbFunction.parseDelimitedString(pSearchValue, clsDefines.gPipe, 0);
 
-                        if (!dbFunction.isValidDescription(pRawData_Info))
+                        ucStatusDisplay.SetStatus($"Updating raw data and profile Request ID: [{clsSearch.ClassIRNo}]", Enums.StatusType.Processing);
+
+                        if (chkOverwrite.Checked)
                         {
-                            //Debug.WriteLine($"Inserting rawdata_info IRIDNo[{clsSearch.ClassIRIDNo}] IRNo:[{clsSearch.ClassIRNo}] TID:[{clsSearch.ClassTID}] MID:[{clsSearch.ClassMID}]");
-
-                            ucStatusDisplay.SetStatus($"Inserting rawdata_info Request ID: [{clsSearch.ClassIRNo}]", Enums.StatusType.Processing);
-
-                            dbAPI.ExecuteAPI("PUT", "Update", "Update Raw Data", $"{clsSearch.ClassIRIDNo}{clsDefines.gPipe}{clsSearch.ClassIRNo}{clsDefines.gPipe}{clsSearch.ClassRawDataInfo}", "", "", "UpdateCollectionDetail");
+                            dbAPI.ExecuteAPI("PUT", "Update", "IR Update Raw/Profile Data Overwrite", $"{clsSearch.ClassTID}{clsDefines.gPipe}{clsSearch.ClassMID}{clsDefines.gPipe}{clsSearch.ClassIRNo}{clsDefines.gPipe}{clsSearch.ClassRawDataInfo}{clsDefines.gPipe}{clsSearch.ClassProfileDataInfo}", "", "", "UpdateCollectionDetail");
                         }
                         else
                         {
-                            if (chkOverwrite.Checked)
-                            {
-                                //Debug.WriteLine($"Updating rawdata_info IRIDNo[{clsSearch.ClassIRIDNo}] IRNo:[{clsSearch.ClassIRNo}] TID:[{clsSearch.ClassTID}] MID:[{clsSearch.ClassMID}]");
-
-                                Debug.WriteLine("--Overwrite [pRawData_Info]--");
-                                dbFunction.parseDelimitedString(clsSearch.ClassRawDataInfo, clsDefines.gComma, 0);
-
-                                ucStatusDisplay.SetStatus($"Updating rawdata_info Request ID: [{clsSearch.ClassIRNo}]", Enums.StatusType.Processing);
-
-                                dbAPI.ExecuteAPI("PUT", "Update", "Update Raw Data 2", $"{clsSearch.ClassTID}{clsDefines.gPipe}{clsSearch.ClassMID}{clsDefines.gPipe}{clsSearch.ClassRawDataInfo}", "", "", "UpdateCollectionDetail");
-                            }
-                        }
-
-                        if (!dbFunction.isValidDescription(pProfile_Info))
-                        {
-                            //Debug.WriteLine($"Inserting profile_info IRIDNo[{clsSearch.ClassIRIDNo}] IRNo:[{clsSearch.ClassIRNo}] TID:[{clsSearch.ClassTID}] MID:[{clsSearch.ClassMID}]");
-
-                            ucStatusDisplay.SetStatus($"Inserting profile_info Request ID: [{clsSearch.ClassIRNo}]", Enums.StatusType.Processing);
-
-                            dbAPI.ExecuteAPI("PUT", "Update", "Update Profile", $"{clsSearch.ClassIRIDNo}{clsDefines.gPipe}{clsSearch.ClassIRNo}{clsDefines.gPipe}{clsSearch.ClassProfileDataInfo}", "", "", "UpdateCollectionDetail");
-                        }
-                        else
-                        {
-
-                            if (chkOverwrite.Checked)
-                            {
-                                //Debug.WriteLine($"Updating profile_info IRIDNo[{clsSearch.ClassIRIDNo}] IRNo:[{clsSearch.ClassIRNo}] TID:[{clsSearch.ClassTID}] MID:[{clsSearch.ClassMID}]");
-
-                                Debug.WriteLine("--Overwrite [pProfile_Info]--");
-                                dbFunction.parseDelimitedString(clsSearch.ClassProfileDataInfo, clsDefines.gComma, 0);
-
-                                ucStatusDisplay.SetStatus($"Updating profile_info Request ID: [{clsSearch.ClassIRNo}]", Enums.StatusType.Processing);
-
-                                dbAPI.ExecuteAPI("PUT", "Update", "Update Profile 2", $"{clsSearch.ClassTID}{clsDefines.gPipe}{clsSearch.ClassMID}{clsDefines.gPipe}{clsSearch.ClassProfileDataInfo}", "", "", "UpdateCollectionDetail");
-                            }
+                            dbAPI.ExecuteAPI("PUT", "Update", "IR Update Raw/Profile Data", $"{clsSearch.ClassTID}{clsDefines.gPipe}{clsSearch.ClassMID}{clsDefines.gPipe}{clsSearch.ClassIRNo}{clsDefines.gPipe}{clsSearch.ClassRawDataInfo}{clsDefines.gPipe}{clsSearch.ClassProfileDataInfo}", "", "", "UpdateCollectionDetail");
                         }
 
                         // update profile_config_info (tblparticular)
@@ -4010,16 +4133,16 @@ namespace MIS
 
                 totalInput++;
 
-                // ✅ get RequetID (column index 1)
-                string unique = row.Cells[0].Value?.ToString(); // RequestId
+                string unique = row.Cells[0].Value?.ToString();
                 if (!string.IsNullOrWhiteSpace(unique))
                 {
                     unique = Regex.Replace(unique, @"[\r\n,\s]", "");
                     uniqueSN.Add(unique);
                 }
 
-                // ✅ get RESULT column
-                string result = row.Cells["RESULT"].Value?.ToString()?.ToUpper();
+                string result = grid.Columns.Contains("RESULT")
+                    ? row.Cells["RESULT"].Value?.ToString()?.ToUpper()
+                    : null;
 
                 switch (result)
                 {
@@ -4041,7 +4164,6 @@ namespace MIS
                 }
             }
 
-            // ✅ assign to UI
             txtTotalInput.Text = totalInput.ToString();
             txtTotalUnique.Text = uniqueSN.Count.ToString();
             txtReady.Text = ready.ToString();
@@ -4174,9 +4296,6 @@ namespace MIS
                 }
             }
 
-            // update count
-            ComputeSummary(grdList);
-
             btnSave.Enabled = true;
             btnValidate.Enabled = false;
 
@@ -4206,35 +4325,52 @@ namespace MIS
             {
                 Cursor.Current = Cursors.WaitCursor;
 
-                await Task.Run(() =>
-                {
-                    foreach (DataGridViewRow row in grdList.Rows)
+                bool tabWasEnabled = tabTerminal.Enabled;
+                bool headerWasEnabled = pnlHeader.Enabled;
+
+                tabTerminal.Enabled = false;
+                pnlHeader.Enabled = false;
+                try
+                { 
+                    await Task.Run(() =>
                     {
-                        if (!row.IsNewRow)
+                        foreach (DataGridViewRow row in grdList.Rows)
                         {
-                            int pLineNo = row.Index;
-
-                            this.Invoke(new Action(() =>
+                            if (!row.IsNewRow)
                             {
-                                lblSelectedRow.Text = $"Selected line# {pLineNo + 1}/{grdList.Rows.Count}";
-                            }));
+                                int pLineNo = row.Index;
 
-                            string rawdata_info = dbFunction.genJSONFormat(grdList, pLineNo, "", clsDefines.NESTED_OBJECT_VALUES);
-                            string profile_info = getProfile_InfoFromJson(rawdata_info, "", clsDefines.NESTED_OBJECT_VALUES);
+                                this.Invoke(new Action(() =>
+                                {
+                                    lblSelectedRow.Text = $"Selected line# {pLineNo + 1}/{grdList.Rows.Count}";
+                                    lblSelectedRow.Refresh();
+                                }));
 
-                            this.Invoke(new Action(() =>
-                            {
-                                dbFunction.populateListViewFromJsonString(dgvRaw, rawdata_info, "", clsDefines.NESTED_OBJECT_VALUES);
-                                dbFunction.populateListViewFromJsonString(dgvProfile, profile_info, "", "");
+                                string rawdata_info = dbFunction.genJSONFormat(grdList, pLineNo, "", clsDefines.NESTED_OBJECT_VALUES);
+                                string profile_info = getProfile_InfoFromJson(rawdata_info, "", clsDefines.NESTED_OBJECT_VALUES);
 
-                                clsSearch.ClassRawDataInfo = rawdata_info;
-                                clsSearch.ClassProfileDataInfo = profile_info;
-                            }));
+                                this.Invoke(new Action(() =>
+                                {
+                                    dbFunction.populateListViewFromJsonString(dgvRaw, rawdata_info, "", clsDefines.NESTED_OBJECT_VALUES);
+                                    dbFunction.populateListViewFromJsonString(dgvProfile, profile_info, "", "");
 
-                            updateRawData(false);
+                                    clsSearch.ClassRawDataInfo = rawdata_info;
+                                    clsSearch.ClassProfileDataInfo = profile_info;
+                                }));
+
+                                updateRawData(false);
+                            }
                         }
-                    }
-                });
+                    });
+                }
+                finally
+                {
+                    tabTerminal.Enabled = tabWasEnabled;
+                    pnlHeader.Enabled = headerWasEnabled;
+                }
+
+                Cursor.Current = Cursors.Default;
+
 
                 Cursor.Current = Cursors.Default;
 
@@ -4580,7 +4716,7 @@ namespace MIS
                     return false;
                 }
 
-                if (string.IsNullOrWhiteSpace(vendor))
+                if (!dbFunction.isValidDescription(vendor))
                 {
                     dbFunction.SetMessageBox("Vendor must not be blank.", clsDefines.FIELD_CHECK_MSG, clsFunction.IconType.iError);
                     return false;
@@ -4818,6 +4954,7 @@ namespace MIS
 
                     dbAPI.ExecuteAPI("PUT", "Update", "Merchant-ZoneID", pSearchValue, "", "", "UpdateCollectionDetail");
 
+                    if (!clsGlobalVariables.isAPIResponseOK) return;
                 }
             }
         }
@@ -4952,7 +5089,7 @@ namespace MIS
 
         private void btnUpdateMerchantInfo_Click(object sender, EventArgs e)
         {
-            if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isUpdate, clsUser.ClassUserID, 25)) return;
+            if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isUpdate, clsUser.ClassUserID, 23)) return;
 
             txtIRTID.Text = dbFunction.padLeftChar(txtIRTID.Text.Trim(), clsFunction.sZero, clsFunction.TID_LENGTH);
             txtIRMID.Text = dbFunction.padLeftChar(txtIRMID.Text.Trim(), clsFunction.sZero, clsFunction.MID_LENGTH);
@@ -4985,23 +5122,7 @@ namespace MIS
                                       $"{txtIRMID.Text}";
 
                 dbAPI.ExecuteAPI("PUT", "Update", "Update IR TID/MID", pSearchValue, "", "", "UpdateCollectionDetail");
-
                 if (!clsGlobalVariables.isAPIResponseOK) return;
-
-                string pPreviousData = JFunc.Serialized(new { TID = oldTID, MID = oldMID });
-                string pNewData = JFunc.Serialized(new { TID = txtIRTID.Text, MID = txtIRMID.Text });
-
-                dbAPI.SaveOverrideLogAudit(dbFunction.ParseString(txtIRNo.Text),
-                                           dbFunction.ParseInt(txtIRIDNo.Text),
-                                           lblHeader.Text,
-                                           pPreviousData,
-                                           pNewData);
-
-                modelSearch.HoldData.Save(new modelSearch.HoldData
-                {
-                    TID = dbFunction.ParseString(txtIRTID.Text),
-                    MID = dbFunction.ParseString(txtIRMID.Text)
-                });
 
                 dbFunction.SetMessageBox("IR TID/MID updated.", lblHeader.Text, clsFunction.IconType.iInformation);
 
@@ -5015,25 +5136,62 @@ namespace MIS
 
         private void btnDelete_Click(object sender, EventArgs e)
         {
+            bool isDelete = false;
+
             if (!dbFunction.isValidID(txtIRIDNo.Text))
             {
-                dbFunction.SetMessageBox("No installation request selected. Please search merchant first.", lblHeader.Text, clsFunction.IconType.iError);
+                dbFunction.SetMessageBox("No service selected.", lblHeader.Text, clsFunction.IconType.iError);
                 return;
+            }
+
+            try
+            {
+                Cursor.Current = Cursors.WaitCursor;
+
+                if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isUpdate, clsUser.ClassUserID, 23)) return;
+                if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isDelete, clsUser.ClassUserID, 23)) return;
+
+                if (!dbAPI.isPromptAdminLogIn()) return;
+            }
+            finally
+            {
+                Cursor.Current = Cursors.Default;
             }
 
             txtIRTID.Text = dbFunction.padLeftChar(txtIRTID.Text.Trim(), clsFunction.sZero, clsFunction.TID_LENGTH);
             txtIRMID.Text = dbFunction.padLeftChar(txtIRMID.Text.Trim(), clsFunction.sZero, clsFunction.MID_LENGTH);
 
-            if (!dbFunction.fPromptConfirmation(
-                "Deactivate installation request:\n\n" +
-                $"IRIDNo     : [{txtIRIDNo.Text}]\n" +
-                $"Request ID : [{txtIRNo.Text}]\n" +
-                $"Merchant   : [{txtMerchantName.Text}]\n" +
-                $"TID        : [{txtIRTID.Text}]\n" +
-                $"MID        : [{txtIRMID.Text}]\n\n" +
-                "Only IR that was pulled out, or replaced with no JO/FSR, will be deactivated.\n" +
-                "Are you sure to continue?"
-            )) return;
+            List<string> pServiceIRIDNos = dbFunction.GetListViewContents(lvwList, 2);
+
+            if (pServiceIRIDNos.Contains(txtIRIDNo.Text.Trim()))
+            {
+                isDelete = false;
+            }
+            else
+            {
+                isDelete = true;
+            }
+
+            Debug.WriteLine($"btnDelete_Click, IRIDNo=[{txtIRIDNo.Text.Trim()}], isDelete=[{isDelete}]");
+
+            string sMessage =
+                  $"Are you sure you want to {(isDelete ? "delete" : "deactivate")} this installation request?\n\n" +
+                  "Merchant".PadRight(11) + ": " + txtMerchantName.Text + "\n\n" +
+                  "Request ID".PadRight(11) + ": " + txtIRNo.Text + "\n" +
+                  "IRIDNo".PadRight(11) + ": " + txtIRIDNo.Text.Trim() + "\n" +
+                  "TID".PadRight(11) + ": " + txtIRTID.Text + "\n" +
+                  "MID".PadRight(11) + ": " + txtIRMID.Text + "\n\n" +
+                  "Proceeding will:\n" +
+                  (isDelete ? "- Permanently delete this IR (no JO/FSR found)\n"
+                            : "- Deactivate this IR (it has JO/FSR)\n") +
+                  "\n" +
+                  (isDelete ? "WARNING: Data will be permanently deleted and this action will be audited."
+                            : "WARNING: This action will be audited.");
+
+            if (!dbFunction.fConfirmPopup(sMessage))
+            {
+                return;
+            }
 
             try
             {
@@ -5044,22 +5202,43 @@ namespace MIS
                                       $"{txtIRIDNo.Text}{clsDefines.gPipe}" +
                                       $"{txtIRNo.Text}";
 
-                dbAPI.ExecuteAPI("PUT", "Update", "Inactive IR", pSearchValue, "", "", "UpdateCollectionDetail");
-
-                if (!clsGlobalVariables.isAPIResponseOK) return;
-
-                string pJSON = dbAPI.getInfoDetailJSON("Search", "Merchant IR Info", txtIRIDNo.Text);
-                
-                if (string.IsNullOrWhiteSpace(pJSON) || dbAPI.GetIntValueFromJSONString(pJSON, clsDefines.TAG_IRActive) != 0)
+                if (isDelete)
                 {
-                    dbFunction.SetMessageBox(
-                        $"Request ID [{txtIRNo.Text}] cannot be deactivated.\n\n" +
-                        "It has JO/FSR without a completed pull-out, or it is the latest IR for this TID/MID.",
-                        lblHeader.Text, clsFunction.IconType.iError);
-                    return;
-                }
+                    dbAPI.ExecuteAPI("DELETE", "Delete", "Delete IR", pSearchValue, "Delete IR", "", "DeleteCollectionDetail");
+                    if (!clsGlobalVariables.isAPIResponseOK) return;
 
-                dbFunction.SetMessageBox($"Request ID [{txtIRNo.Text}] successfully deactivated.", lblHeader.Text, clsFunction.IconType.iInformation);
+                    string pJSON = dbAPI.getInfoDetailJSON("Search", "Merchant IR Info", txtIRIDNo.Text);
+                    if (!clsGlobalVariables.isAPIResponseOK) return;
+
+                    if (!string.IsNullOrWhiteSpace(pJSON))
+                    {
+                        dbFunction.SetMessageBox(
+                            $"Request ID [{txtIRNo.Text}] cannot be deleted.\n\n" +
+                            "A JO/FSR was found for this IR. Refresh the merchant and deactivate it instead.",
+                            lblHeader.Text, clsFunction.IconType.iError);
+                        return;
+                    }
+
+                    dbFunction.SetMessageBox($"Request ID [{txtIRNo.Text}] successfully deleted.", lblHeader.Text, clsFunction.IconType.iInformation);
+                }
+                else
+                {
+                    dbAPI.ExecuteAPI("PUT", "Update", "Inactive IR", pSearchValue, "", "", "UpdateCollectionDetail");
+                    if (!clsGlobalVariables.isAPIResponseOK) return;
+
+                    string pJSON = dbAPI.getInfoDetailJSON("Search", "Merchant IR Info", txtIRIDNo.Text);
+
+                    if (string.IsNullOrWhiteSpace(pJSON) || dbAPI.GetIntValueFromJSONString(pJSON, clsDefines.TAG_IRActive) != 0)
+                    {
+                        dbFunction.SetMessageBox(
+                            $"Request ID [{txtIRNo.Text}] cannot be deactivated.\n\n" +
+                            "It has JO/FSR without a completed pull-out, or it is the latest IR for this TID/MID.",
+                            lblHeader.Text, clsFunction.IconType.iError);
+                        return;
+                    }
+
+                    dbFunction.SetMessageBox($"Request ID [{txtIRNo.Text}] successfully deactivated.", lblHeader.Text, clsFunction.IconType.iInformation);
+                }
 
                 btnClear_Click(this, e);
             }
@@ -5067,6 +5246,19 @@ namespace MIS
             {
                 Cursor.Current = Cursors.Default;
             }
+        }
+
+        private void importIRNotification_MouseDoubleClick(object sender, MouseEventArgs e)
+        {
+            dbNotification.Show("Import IR complete", $"{grdList.RowCount} row(s) processed.", this);
+
+        }
+
+        private void btnOpenFolder_Click(object sender, EventArgs e)
+        {
+            if (!dbFunction.isValidDescriptionEntry(txtPathFileName.Text.Trim(), "Path / filename" + clsDefines.MUST_NOT_BLANK_MESSAGE)) return;
+
+            dbFile.OpenFolder(Path.GetDirectoryName(txtPathFileName.Text.Trim()));
         }
     }
 }

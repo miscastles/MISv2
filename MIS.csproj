@@ -27,7 +27,7 @@
     <UpdatePeriodically>false</UpdatePeriodically>
     <UpdateRequired>false</UpdateRequired>
     <MapFileExtensions>true</MapFileExtensions>
-    <ApplicationRevision>43</ApplicationRevision>
+    <ApplicationRevision>77</ApplicationRevision>
     <ApplicationVersion>3.0.0.%2a</ApplicationVersion>
     <UseApplicationTrust>false</UseApplicationTrust>
     <CreateDesktopShortcut>true</CreateDesktopShortcut>
@@ -43,6 +43,7 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -99,9 +100,6 @@
     <Reference Include="CrystalDecisions.ReportAppServer.CommonControls, Version=13.0.3500.0, Culture=neutral, PublicKeyToken=692fbea5521e1304, processorArchitecture=MSIL">
       <EmbedInteropTypes>True</EmbedInteropTypes>
     </Reference>
-    <Reference Include="CrystalDecisions.ReportAppServer.CommonObjectModel, Version=13.0.3500.0, Culture=neutral, PublicKeyToken=692fbea5521e1304, processorArchitecture=MSIL">
-      <EmbedInteropTypes>False</EmbedInteropTypes>
-    </Reference>
     <Reference Include="CrystalDecisions.ReportAppServer.Controllers, Version=13.0.3500.0, Culture=neutral, PublicKeyToken=692fbea5521e1304, processorArchitecture=MSIL">
       <EmbedInteropTypes>True</EmbedInteropTypes>
     </Reference>
@@ -132,6 +130,9 @@
     </Reference>
     <Reference Include="EPPlus.System.Drawing, Version=8.0.0.0, Culture=neutral, PublicKeyToken=2308d35469c9bac0, processorArchitecture=MSIL">
       <HintPath>packages\EPPlus.System.Drawing.8.0.0\lib\net462\EPPlus.System.Drawing.dll</HintPath>
+    </Reference>
+    <Reference Include="FastColoredTextBox, Version=2.16.24.0, Culture=neutral, PublicKeyToken=fb8aa12b994ef61b, processorArchitecture=MSIL">
+      <HintPath>packages\FCTB.2.16.24\lib\FastColoredTextBox.dll</HintPath>
     </Reference>
     <Reference Include="FlashControlV71, Version=1.0.3187.32366, Culture=neutral, PublicKeyToken=692fbea5521e1304" />
     <Reference Include="Google.Protobuf, Version=3.21.9.0, Culture=neutral, PublicKeyToken=a7d26565bac4d604, processorArchitecture=MSIL">
@@ -181,9 +182,6 @@
     </Reference>
     <Reference Include="K4os.Hash.xxHash, Version=1.0.8.0, Culture=neutral, PublicKeyToken=32cd54395057cec3, processorArchitecture=MSIL">
       <HintPath>packages\K4os.Hash.xxHash.1.0.8\lib\net462\K4os.Hash.xxHash.dll</HintPath>
-    </Reference>
-    <Reference Include="QRCoder">
-      <HintPath>packages\QRCoder.1.6.0\lib\net40\QRCoder.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=5.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>packages\Microsoft.Bcl.AsyncInterfaces.5.0.0\lib\net461\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
@@ -264,6 +262,7 @@
     <Reference Include="System.Memory, Version=4.0.5.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>packages\System.Memory.4.6.3\lib\net462\System.Memory.dll</HintPath>
     </Reference>
+    <Reference Include="System.Messaging" />
     <Reference Include="System.Numerics" />
     <Reference Include="System.Numerics.Vectors, Version=4.1.6.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>packages\System.Numerics.Vectors.4.6.1\lib\net462\System.Numerics.Vectors.dll</HintPath>
@@ -282,6 +281,8 @@
     </Reference>
     <Reference Include="System.Web" />
     <Reference Include="System.Web.Services" />
+    <Reference Include="System.Windows.Forms.DataVisualization" />
+    <Reference Include="System.Xaml" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -294,7 +295,9 @@
     <Reference Include="Tesseract, Version=5.2.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>packages\Tesseract.5.2.0\lib\net47\Tesseract.dll</HintPath>
     </Reference>
+    <Reference Include="UIAutomationProvider" />
     <Reference Include="WindowsBase" />
+    <Reference Include="WindowsFormsIntegration" />
     <Reference Include="WinFormAnimation, Version=1.6.0.4, Culture=neutral, PublicKeyToken=310fd07b25df79b3, processorArchitecture=MSIL">
       <HintPath>packages\WinFormAnimation.1.6.0.4\lib\net40\WinFormAnimation.dll</HintPath>
     </Reference>
@@ -329,6 +332,7 @@
     <Compile Include="Controller\MSPDetailController.cs" />
     <Compile Include="Controller\MSPMasterController.cs" />
     <Compile Include="Controller\ParticularController.cs" />
+    <Compile Include="Controller\PrivacyController.cs" />
     <Compile Include="Controller\QRDeliveryController.cs" />
     <Compile Include="Controller\ReasonController.cs" />
     <Compile Include="Controller\ReportController.cs" />
@@ -471,11 +475,23 @@
     <Compile Include="Form\frmExpenseFSR.Designer.cs">
       <DependentUpon>frmExpenseFSR.cs</DependentUpon>
     </Compile>
+    <Compile Include="Form\frmExportProgress.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Form\frmExportProgress.Designer.cs">
+      <DependentUpon>frmExportProgress.cs</DependentUpon>
+    </Compile>
     <Compile Include="Form\frmGenericInput.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Form\frmGenericInput.Designer.cs">
       <DependentUpon>frmGenericInput.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Form\frmSSerialNo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Form\frmSSerialNo.Designer.cs">
+      <DependentUpon>frmSSerialNo.cs</DependentUpon>
     </Compile>
     <Compile Include="Form\frmImagePreview.cs">
       <SubType>Form</SubType>
@@ -488,6 +504,18 @@
     </Compile>
     <Compile Include="Form\frmPendingFailedService.Designer.cs">
       <DependentUpon>frmPendingFailedService.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Form\frmPopUp.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Form\frmPopUp.Designer.cs">
+      <DependentUpon>frmPopUp.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Form\frmQRDeliveryHistory.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Form\frmQRDeliveryHistory.Designer.cs">
+      <DependentUpon>frmQRDeliveryHistory.cs</DependentUpon>
     </Compile>
     <Compile Include="Form\frmServicesBilling.cs">
       <SubType>Form</SubType>
@@ -542,6 +570,12 @@
     </Compile>
     <Compile Include="Form\frmLogInOverride.Designer.cs">
       <DependentUpon>frmLogInOverride.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Form\frmTableEditor.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Form\frmTableEditor.Designer.cs">
+      <DependentUpon>frmTableEditor.cs</DependentUpon>
     </Compile>
     <Compile Include="Form\frmTools.cs">
       <SubType>Form</SubType>
@@ -705,27 +739,19 @@
     <Compile Include="Form\frmQRDelivery.Designer.cs">
       <DependentUpon>frmQRDelivery.cs</DependentUpon>
     </Compile>
-    <Compile Include="Form\frmQRDeliveryHistory.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Form\frmQRDeliveryHistory.Designer.cs">
-      <DependentUpon>frmQRDeliveryHistory.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Function\BankTemplateFieldRules.cs" />
-    <Compile Include="Function\BankTemplateExcelExporter.cs" />
-    <Compile Include="Function\BankTemplateJsonBuilder.cs" />
-    <Compile Include="Function\BankTemplateReader.cs" />
     <Compile Include="Function\clsBankTemplate.cs" />
     <Compile Include="Function\clsComboBox.cs" />
+    <Compile Include="Function\clsConnectionMonitor.cs" />
+    <Compile Include="Function\clsExportProgress.cs" />
+    <Compile Include="Function\clsNotification.cs" />
     <Compile Include="Function\clsReceiptImageProcessor.cs" />
     <Compile Include="Function\DataGridViewDatePickerColumn.cs" />
     <Compile Include="Function\DataGridViewHelper.cs" />
-    <!-- Bank Template Generator supporting classes -->
     <Compile Include="Function\clsErrorHelper.cs" />
     <Compile Include="Function\clsExcelOpenXmlExporter.cs" />
     <Compile Include="Global\clsIcons.cs" />
     <Compile Include="Model\AppSession.cs" />
-    <Compile Include="Model\BankTemplateRow.cs" />
+    <Compile Include="Model\modelBankTemplate.cs" />
     <Compile Include="Model\clsAttachment.cs" />
     <Compile Include="Form\frmChangePassword.cs">
       <SubType>Form</SubType>
@@ -1092,7 +1118,7 @@
       <DependentUpon>frmUser.cs</DependentUpon>
     </Compile>
     <Compile Include="Model\clsVendor.cs" />
-    <Compile Include="Model\IrImportRow.cs" />
+    <Compile Include="Model\modelBankTemplateIRRow.cs" />
     <Compile Include="Model\modelDashboard.cs" />
     <Compile Include="Model\modelExcel.cs" />
     <Compile Include="Model\modelExpensesDetail.cs" />
@@ -1101,14 +1127,17 @@
     <Compile Include="Model\modelID.cs" />
     <Compile Include="Model\modelLastServiceAttempt.cs" />
     <Compile Include="Model\modelParticular.cs" />
+    <Compile Include="Model\modelPopup.cs" />
     <Compile Include="Model\modelPrivacyDetail.cs" />
     <Compile Include="Model\modelPrivacyMaster.cs" />
     <Compile Include="Model\modelSearch.cs" />
+    <Compile Include="Model\modelSerialSearch.cs" />
     <Compile Include="Model\modelStock.cs" />
+    <Compile Include="Model\modelTableEditor.cs" />
     <Compile Include="Model\modelZoning.cs" />
-    <Compile Include="Model\QRDeliveryBackendService.cs" />
-    <Compile Include="Model\QRDeliveryHistoryCache.cs" />
-    <Compile Include="Model\QRDeliveryValidation.cs" />
+    <Compile Include="Model\modelQRDeliveryService.cs" />
+    <Compile Include="Model\modelQRDeliveryHistory.cs" />
+    <Compile Include="Model\modelQRDeliveryValidation.cs" />
     <Compile Include="Model\ReportInfo.cs" />
     <Compile Include="Model\SystemInfo.cs" />
     <Compile Include="Program.cs" />
@@ -1764,6 +1793,9 @@
     <EmbeddedResource Include="Form\frmPendingFailedService.resx">
       <DependentUpon>frmPendingFailedService.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Form\frmPopUp.resx">
+      <DependentUpon>frmPopUp.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Form\frmPRCreateInvoice.resx">
       <DependentUpon>frmPRCreateInvoice.cs</DependentUpon>
     </EmbeddedResource>
@@ -1772,6 +1804,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Form\frmPRSendInvoice.resx">
       <DependentUpon>frmPRSendInvoice.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Form\frmQRDeliveryHistory.resx">
+      <DependentUpon>frmQRDeliveryHistory.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Form\frmRegionDetail.resx">
       <DependentUpon>frmRegionDetail.cs</DependentUpon>
@@ -1832,6 +1867,12 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Form\frmSetting.resx">
       <DependentUpon>frmSetting.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Form\frmSSerialNo.resx">
+      <DependentUpon>frmSSerialNo.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Form\frmTableEditor.resx">
+      <DependentUpon>frmTableEditor.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Form\frmTerminalBrand.resx">
       <DependentUpon>frmTerminalBrand.cs</DependentUpon>
@@ -1968,13 +2009,10 @@
     <EmbeddedResource Include="Form\frmQRDelivery.resx">
       <DependentUpon>frmQRDelivery.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Form\frmQRDeliveryHistory.resx">
-      <DependentUpon>frmQRDeliveryHistory.cs</DependentUpon>
-    </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <SubType>Designer</SubType>
-      <LastGenOutput>Resources1.Designer.cs</LastGenOutput>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
     <Compile Include="Properties\Resources.Designer.cs">
       <AutoGen>True</AutoGen>
@@ -2348,9 +2386,6 @@
       <LastGenOutput>rptBlank.cs</LastGenOutput>
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
-    <EmbeddedResource Include="Report\rptQRDeliveryWaybill.rpt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
     <EmbeddedResource Include="Report\rptZoningAlias.rpt">
       <Generator>CrystalDecisions.VSDesigner.CodeGen.ReportCodeGenerator</Generator>
       <LastGenOutput>rptZoningAlias.cs</LastGenOutput>
@@ -2396,10 +2431,6 @@
     <None Include="Report\rptQRDeliveryWaybill.rpt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <!-- Bank Template Generator export template -->
-    <Content Include="Templates\MIS_BLANK_TEMPLATE.xlsx">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config">
@@ -2685,6 +2716,8 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="app_icon.ico" />
+    <None Include="Resources\ic_eye1.png" />
+    <None Include="Resources\ic_eye.png" />
     <None Include="images\ic_archieve.png" />
     <None Include="images\find_on_1.png" />
     <None Include="images\find_on.png" />

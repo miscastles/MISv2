@@ -12,7 +12,7 @@ using System.Diagnostics;
 namespace MIS
 {
     public partial class frmPrintOptionCriteria : Form
-    {        
+    {
         public static string sServiceTypeDetails = "";
         public static string sMerchantDetails = "";
         public static string sTerminalDetails = "";
@@ -26,7 +26,7 @@ namespace MIS
         private clsReportFunc dbReportFunc;
         private clsFunction dbFunction;
         private clsFile dbFile;
-        
+
         // Defaut Value
         public static string sDefaultServiceType;
         public static string sDefaultTerminalStatus;
@@ -69,16 +69,16 @@ namespace MIS
         {
             iTerminal, iSIM, iMerchant, iReason, iFSRAttempt, iIR, iFSR, iTA
         }
-        
+
         private void btnSearchClear_Click(object sender, EventArgs e)
         {
-            dbFunction.ClearTextBox(this);           
+            dbFunction.ClearTextBox(this);
             dbFunction.TextBoxUnLock(false, this);
 
             InitDateRange();
-            
+
             InitCheckBox(false);
-            
+
             DefaultSelectedComboBoxValue();
 
             fSelected = false;
@@ -96,7 +96,7 @@ namespace MIS
         }
 
         private void ResetID()
-        {         
+        {
             clsSearch.ClassAdvanceSearchValue = clsFunction.sNull;
             clsSearch.ClassClientID = clsSearch.ClassMerchantID = clsSearch.ClassFEID = clsSearch.ClassRegionID = clsSearch.ClassProvinceID = clsSearch.ClassServiceTypeID = clsSearch.ClassServiceStatus = 0;
             clsSearch.ClassTerminalTypeID = clsSearch.ClassTerminalModelID = clsSearch.ClassTerminalStatus = clsSearch.ClassTerminalStatus = clsSearch.ClassSIMStatus = clsSearch.ClassSIMID = 0;
@@ -150,17 +150,17 @@ namespace MIS
             {
                 e.Handled = true;
             }
-        }    
+        }
 
         private void InitDateRange()
         {
             dteDateFrom.Value = DateTime.Now.Date;
             dbFunction.SetDateFormat(dteDateFrom, clsFunction.sDateDefaultFormat);
-           
+
             dteDateTo.Value = DateTime.Now.Date;
             dbFunction.SetDateFormat(dteDateTo, clsFunction.sDateDefaultFormat);
 
-            if (!chkSummaryTab.Checked ||!chkDetailTab.Checked)
+            if (!chkSummaryTab.Checked || !chkDetailTab.Checked)
             {
                 dteDetailDateFrom.Value = DateTime.Now.Date;
                 dbFunction.SetDateFormat(dteDetailDateFrom, clsFunction.sDateDefaultFormat);
@@ -170,8 +170,8 @@ namespace MIS
 
             }
         }
-        
-        
+
+
         private void txtSearchInvoiceNo_KeyPress(object sender, KeyPressEventArgs e)
         {
             if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
@@ -237,7 +237,7 @@ namespace MIS
                 txtSearchSIMSerialNo.Text = clsTerminal.ClassSIMSerialNo;
             }
         }
-        
+
         private bool CheckDateFromTo(DateTimePicker objFrom, DateTimePicker objTo, int iIndex)
         {
             bool fValid = true;
@@ -256,7 +256,7 @@ namespace MIS
                         MessageBox.Show("[Date From] shouldn't be greater than [Date To]" +
                                         "\n\n" +
                                         "Date From: " + objFrom.Value.ToString("MM-dd-yyyy") +
-                                        "\n"+
+                                        "\n" +
                                         "Date To:      " + objTo.Value.ToString("MM-dd-yyyy"), "Request Date", MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
                         break;
                     case 1: // Inst Date
@@ -304,7 +304,7 @@ namespace MIS
                         break;
 
                 }
-                
+
             }
 
             return fValid;
@@ -326,7 +326,7 @@ namespace MIS
                 clsParticular.ClassParticularName = clsSearch.ClassMerchantName = clsSearch.ClassParticularName;
 
                 txtClientID.Text = clsSearch.ClassClientID.ToString();
-                txtMerchantID.Text = clsSearch.ClassParticularID.ToString();             
+                txtMerchantID.Text = clsSearch.ClassParticularID.ToString();
                 txtSearchMerchant.Text = clsParticular.ClassParticularName;
                 txtSearchTID.Text = clsSearch.ClassTID;
                 txtSearchMID.Text = clsSearch.ClassMID;
@@ -345,25 +345,25 @@ namespace MIS
                 //    }
                 //}
             }
-        }       
+        }
 
         private void DefaultSelectedComboBoxValue()
-        {           
+        {
             cboSearchServiceType.Text = clsFunction.sDefaultSelect;
-     
+
             cboSearchClient.Text = clsFunction.sDefaultSelect;
-            cboSearchSP.Text = clsFunction.sDefaultSelect;            
+            cboSearchSP.Text = clsFunction.sDefaultSelect;
             cboSearchType.Text = clsFunction.sDefaultSelect;
             cboSearchModel.Text = clsFunction.sDefaultSelect;
             cboSearchBrand.Text = clsFunction.sDefaultSelect;
-           
+
             cboSearchActionMade.Text = clsFunction.sDefaultSelect;
             cboSearchBillable.Text = clsFunction.sDefaultSelect;
             cboSearchRegion.Text = clsFunction.sDefaultSelect;
             cboSearchProvince.Text = clsFunction.sDefaultSelect;
-          
+
             cboSearchTerminalAssetType.Text = clsFunction.sDefaultSelect;
-           
+
             cboSearchTerminalAssetType.Text = clsFunction.sDefaultSelect;
             cboSearchLocation.Text = clsFunction.sDefaultSelect;
             cboStatus.Text = clsFunction.sDefaultSelect;
@@ -377,10 +377,10 @@ namespace MIS
             cboServicePrefix.Text = clsFunction.sDefaultSelect;
         }
 
-           
+
         private void PopulateComboBoxFSRStatus(ComboBox obj)
         {
-            int i = 0;            
+            int i = 0;
 
             obj.Items.Clear();
             dbAPI.GetFSRStatusList();
@@ -388,8 +388,8 @@ namespace MIS
             while (dbAPI.GetFSRStatus().Length > i)
             {
                 obj.Items.Add(dbAPI.GetFSRStatus()[i]);
-                i++;               
-            }            
+                i++;
+            }
         }
 
         private void InitCheckBox(bool fEnable)
@@ -410,7 +410,7 @@ namespace MIS
             txtSearchTerminalSN.ReadOnly = fReadOnly;
             txtSearchSIMSerialNo.ReadOnly = fReadOnly;
             txtSearchSetup.ReadOnly = fReadOnly;
-            
+
         }
 
         private void txtSearchMerchant_Click(object sender, EventArgs e)
@@ -435,7 +435,7 @@ namespace MIS
 
         private void txtSearchMerchant_KeyPress(object sender, KeyPressEventArgs e)
         {
-                
+
         }
 
         private void LoadSearchForm(EventArgs e)
@@ -472,15 +472,15 @@ namespace MIS
             frm.ShowDialog();
 
             if (frmSearchField.fSelected)
-            {   
-                txtFEID.Text = clsSearch.ClassParticularID.ToString();            
-                txtSearchFE.Text = clsSearch.ClassFEName = clsSearch.ClassParticularName;               
+            {
+                txtFEID.Text = clsSearch.ClassParticularID.ToString();
+                txtSearchFE.Text = clsSearch.ClassFEName = clsSearch.ClassParticularName;
             }
         }
 
         private void InitGroupBox(SearchType searchType)
         {
-            
+
             gbParticular.Enabled = false;
             gbRegion.Enabled = false;
             gbServiceType.Enabled = false;
@@ -488,7 +488,7 @@ namespace MIS
             gbMerchant.Enabled = false;
             gbTerminal.Enabled = false;
             gbSIM.Enabled = false;
-          
+
             gbServiceResult.Enabled = false;
 
             gbDateFlag.Enabled = false;
@@ -503,7 +503,7 @@ namespace MIS
                     gbParticular.Enabled = true;
                     gbRegion.Enabled = true;
                     gbServiceType.Enabled = true;
-                
+
                     break;
                 case SearchType.iFSR:
                     gbParticular.Enabled = true;
@@ -520,7 +520,7 @@ namespace MIS
                     gbMerchant.Enabled = true;
                     gbTerminal.Enabled = true;
                     gbSIM.Enabled = true;
-                 
+
                     break;
                 default:
                     gbParticular.Enabled = true;
@@ -529,7 +529,7 @@ namespace MIS
                     gbMerchant.Enabled = true;
                     gbTerminal.Enabled = true;
                     gbSIM.Enabled = true;
-                 
+
                     gbServiceResult.Enabled = true;
 
                     gbDateFlag.Enabled = true;
@@ -547,7 +547,7 @@ namespace MIS
             gbMerchant.ForeColor = Color.Blue;
             gbTerminal.ForeColor = Color.Blue;
             gbSIM.ForeColor = Color.Blue;
-          
+
             gbServiceResult.ForeColor = Color.Blue;
             gbDateFlag.ForeColor = Color.Blue;
             gbStatus.ForeColor = Color.Blue;
@@ -593,15 +593,15 @@ namespace MIS
 
             func(Controls);
         }
-        
+
         private void cboSearchClient_SelectedIndexChanged(object sender, EventArgs e)
         {
             clsSearch.ClassClientID = 0;
             if (!cboSearchClient.Text.Equals(clsFunction.sDefaultSelect))
-            {                
+            {
                 dbFunction.GetIDFromFile("Client List", cboSearchClient.Text);
                 clsSearch.ClassClientID = clsSearch.ClassOutFileID;
-                Debug.WriteLine("clsSearch.ClassClientID="+ clsSearch.ClassClientID);
+                Debug.WriteLine("clsSearch.ClassClientID=" + clsSearch.ClassClientID);
             }
 
             txtClientID.Text = clsSearch.ClassClientID.ToString();
@@ -611,7 +611,7 @@ namespace MIS
         {
             clsSearch.ClassRegionType = 0;
             if (!cboSearchRegion.Text.Equals(clsFunction.sDefaultSelect))
-            {                
+            {
                 dbFunction.GetIDFromFile("Region", cboSearchRegion.Text);
                 clsSearch.ClassRegionType = clsSearch.ClassOutFileID;
                 Debug.WriteLine("clsSearch.ClassRegionType=" + clsSearch.ClassRegionType);
@@ -628,7 +628,7 @@ namespace MIS
         {
             clsSearch.ClassServiceProviderID = 0;
             if (!cboSearchSP.Text.Equals(clsFunction.sDefaultSelect))
-            {                
+            {
                 dbFunction.GetIDFromFile("SP List", cboSearchSP.Text);
                 clsSearch.ClassServiceProviderID = clsSearch.ClassOutFileID;
                 Debug.WriteLine("clsSearch.ClassServiceProviderID=" + clsSearch.ClassServiceProviderID);
@@ -648,23 +648,23 @@ namespace MIS
 
                 if (dbAPI.isNoRecordFound() == false)
                 {
-                    clsSearch.ClassServiceTypeID = int.Parse(dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 0));                   
+                    clsSearch.ClassServiceTypeID = int.Parse(dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 0));
                     clsSearch.ClassJobType = int.Parse(dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 5));
-                    
+
                 }
             }
 
             txtServiceTypeID.Text = clsSearch.ClassServiceTypeID.ToString();
             txtJobType.Text = clsSearch.ClassJobType.ToString();
 
-            chkPullout.Checked  = true;          
+            chkPullout.Checked = true;
             if (cboSearchServiceType.Text.Equals(clsGlobalVariables.STATUS_PULLED_OUT_DESC))
             {
                 chkPullout.Checked = false;
             }
         }
 
-        
+
 
         private void cboSearchType_SelectedIndexChanged(object sender, EventArgs e)
         {
@@ -683,7 +683,7 @@ namespace MIS
         {
             clsSearch.ClassTerminalModelID = 0;
             if (!cboSearchModel.Text.Equals(clsFunction.sDefaultSelect))
-            {                
+            {
                 dbFunction.GetIDFromFile("Terminal Model", cboSearchModel.Text);
                 clsSearch.ClassTerminalModelID = clsSearch.ClassOutFileID;
                 Debug.WriteLine("clsSearch.ClassTerminalModelID=" + clsSearch.ClassTerminalModelID);
@@ -694,19 +694,19 @@ namespace MIS
         {
             clsSearch.ClassTerminalBrandID = 0;
             if (!cboSearchBrand.Text.Equals(clsFunction.sDefaultSelect))
-            {                
+            {
                 dbFunction.GetIDFromFile("Terminal Brand", cboSearchBrand.Text);
                 clsSearch.ClassTerminalBrandID = clsSearch.ClassOutFileID;
                 Debug.WriteLine("clsSearch.ClassTerminalBrandID=" + clsSearch.ClassTerminalBrandID);
             }
         }
-       
+
 
         private void cboSearchProvince_SelectedIndexChanged(object sender, EventArgs e)
         {
             clsSearch.ClassRegionID = 0;
             if (!cboSearchProvince.Text.Equals(clsFunction.sDefaultSelect))
-            {                
+            {
                 dbFunction.GetIDFromFile("RegionDetail", cboSearchProvince.Text);
                 clsSearch.ClassRegionID = clsSearch.ClassOutFileID;
                 Debug.WriteLine("clsSearch.ClassRegionID=" + clsSearch.ClassRegionID);
@@ -748,7 +748,7 @@ namespace MIS
             dbFunction.TextBoxUnLock(false, this);
 
             InitDateRange();
-            
+
             InitCheckBox(false);
             InitSesrchTextBox(true);
 
@@ -757,20 +757,20 @@ namespace MIS
 
             clsSearch._isWriteResponse = true;
             dbAPI.FillComboBoxServiceType(cboSearchServiceType);
-            
+
             dbAPI.FillComboBoxClient(cboSearchClient);
             //dbAPI.FillComboBoxSP(cboSearchSP);
             dbAPI.FillComboBoxTerminalType(cboSearchType);
             //dbAPI.FillComboBoxTerminalModel(cboSearchModel);
             dbAPI.FillComboBoxTerminalBrand(cboSearchBrand);
-          
+
             dbAPI.FillComboBoxCarrier(cboSearchSIMCarrier);
-          
+
             dbAPI.FillComboBoxActionMade(cboSearchActionMade); // Load Action Made
             dbAPI.FillComboBoxBillable(cboSearchBillable); // Load Action Made
             dbAPI.FillComboBoxRegion(cboSearchRegion, "View", "Region", "", "Region"); // Load Region
             dbAPI.FillComboBoxServiceStatus(cboSearchServiceStatus); // Load Service Status
-            
+
             dbAPI.FillComboBoxAssetType(cboSearchTerminalAssetType);
             dbAPI.FillComboBoxLocation(cboSearchLocation);
 
@@ -812,10 +812,10 @@ namespace MIS
 
         private void frmFindCriteria_Activated(object sender, EventArgs e)
         {
-            
+
         }
-        
-        
+
+
         private void LoadReport(string StatementType, string SearchBy, string SearchValue)
         {
             int inLineNo = 0;
@@ -871,7 +871,7 @@ namespace MIS
 
                     clsSearch.ClassReportID = clsReport.ClassReportID = int.Parse(ReportID);
                     clsReport.ClassReportDesc = clsSearch.ClassReportType = ReportDescription;
-                    
+
                     txtReportID.Text = clsReport.ClassReportID.ToString();
                     lblReportDescription.Text = clsReport.ClassReportDesc + clsFunction.sPipe + clsReport.ClassReportID;
 
@@ -889,12 +889,12 @@ namespace MIS
         private void ComposeSearchValue(int ReportID)
         {
             Debug.WriteLine("--ComposeSearchValue--");
-            Debug.WriteLine("ReportID="+ReportID);
+            Debug.WriteLine("ReportID=" + ReportID);
 
             switch (ReportID)
             {
                 case 1: // Terminal Inventory Detail Report
-                   
+
                     clsSearch.ClassAdvanceSearchValue = dbFunction.CheckAndSetNumericValue(clsSearch.ClassTerminalID.ToString()) + clsFunction.sPipe +
                                                         clsSearch.ClassTerminalSN + clsFunction.sPipe +
                                                         clsSearch.ClassTerminalTypeID + clsFunction.sPipe +
@@ -908,7 +908,7 @@ namespace MIS
                                                         getDateFilter();
                     break;
                 case 3: // SIM Inventory Detail Report
-                    
+
                     clsSearch.ClassAdvanceSearchValue = dbFunction.CheckAndSetNumericValue(clsSearch.ClassSIMID.ToString()) + clsFunction.sPipe +
                                                         clsSearch.ClassSIMSerialNo + clsFunction.sPipe +
                                                         clsSearch.ClassSIMCarrier + clsFunction.sPipe +
@@ -997,10 +997,10 @@ namespace MIS
                 case 11: // MERCHANT SERVICE HISTORY REPORT
                     clsSearch.ClassAdvanceSearchValue = clsSearch.ClassClientID + clsFunction.sPipe + clsSearch.ClassIRIDNo;
                     break;
-                
+
 
                 case 19: // Terminal Inventory Summary Report
-                    clsSearch.ClassAdvanceSearchValue = dbFunction.CheckAndSetNumericValue(clsSearch.ClassLocationID.ToString()) + clsFunction.sPipe +                                                 
+                    clsSearch.ClassAdvanceSearchValue = dbFunction.CheckAndSetNumericValue(clsSearch.ClassLocationID.ToString()) + clsFunction.sPipe +
                                                         clsSearch.ClassTerminalTypeID + clsFunction.sPipe +
                                                         clsSearch.ClassTerminalModelID + clsFunction.sPipe +
                                                         clsSearch.ClassClientID;
@@ -1027,7 +1027,7 @@ namespace MIS
                                                         clsSearch.ClassIncludeBillable + clsFunction.sPipe +
                                                         clsSearch.ClassMobileID + clsFunction.sPipe +
                                                         clsSearch.ClassMobileTerminalID + clsFunction.sPipe +
-                                                        clsSearch.ClassIsMobile + clsFunction.sPipe +                                                       
+                                                        clsSearch.ClassIsMobile + clsFunction.sPipe +
                                                         clsSearch.ClassServiceStatusDesc + clsFunction.sPipe +
                                                         clsSearch.ClassServiceTypeDesc + clsFunction.sPipe +
                                                         clsSearch.ClassServiceResultDesc + clsFunction.sPipe +
@@ -1057,7 +1057,7 @@ namespace MIS
                                                         getDateFilter();
                     break;
                 case 28: // RELEASED SIM SUMMARY REPORT
-                    clsSearch.ClassAdvanceSearchValue = clsSearch.ClassSIMCarrier + clsFunction.sPipe +                                                        
+                    clsSearch.ClassAdvanceSearchValue = clsSearch.ClassSIMCarrier + clsFunction.sPipe +
                                                         clsSearch.ClassDateFrom + clsFunction.sPipe +
                                                         clsSearch.ClassDateTo + clsFunction.sPipe +
                                                         getDateFilter();
@@ -1072,7 +1072,7 @@ namespace MIS
                     clsSearch.ClassAdvanceSearchValue = dbFunction.CheckAndSetNumericValue(clsSearch.ClassLocationID.ToString()) + clsFunction.sPipe +
                                                         clsSearch.ClassSIMCarrier;
                     break;
-                    
+
                 case 42: // DIAGSNOTC (Engineer) Report
                     clsSearch.ClassAdvanceSearchValue = dbFunction.CheckAndSetNumericValue(clsSearch.ClassFSRNo.ToString()) + clsFunction.sPipe +
                                                         dbFunction.CheckAndSetNumericValue(clsSearch.ClassServiceNo.ToString());
@@ -1109,19 +1109,29 @@ namespace MIS
                     break;
                 case 45: // INSTALLATION SUMMARY REPORT
                 case 46: // INSTALLATION DETAIL REPORT
-                    clsSearch.ClassAdvanceSearchValue = clsSearch.ClassRegionType + clsFunction.sPipe + 
-                        clsSearch.ClassRegionID + clsFunction.sPipe + 
+                    clsSearch.ClassAdvanceSearchValue = clsSearch.ClassRegionType + clsFunction.sPipe +
+                        clsSearch.ClassRegionID + clsFunction.sPipe +
                         clsSearch.ClassDateFrom + clsFunction.sPipe +
                         clsSearch.ClassDateTo;
                     break;
 
-                case 47: // ACTIVE TERMINAL REPORT
+                case 47: // ACTIVE POS SUMMARY REPORT
+                case 49: // ACTIVE POS DETAIL REPORT
+                    // Service Type (Request ID prefix) is passed as the 8th value
+                    clsSearch.ClassAdvanceSearchValue = clsSearch.ClassClientID + clsFunction.sPipe +
+                        clsSearch.ClassLocationID + clsFunction.sPipe +
+                        clsSearch.ClassTerminalStatus + clsFunction.sPipe +
+                        clsSearch.ClassTerminalTypeID + clsFunction.sPipe +
+                        clsSearch.ClassTerminalModelID + clsFunction.sPipe +
+                        clsSearch.ClassDateFrom + clsFunction.sPipe +
+                        clsSearch.ClassDateTo + clsFunction.sPipe +
+                        clsSearch.ClassServiceTag;
+                    break;
                 case 48: // ACTIVE SIM REPORT
-                case 49: // ACTIVE SIM REPORT
-                    clsSearch.ClassAdvanceSearchValue = clsSearch.ClassClientID + clsFunction.sPipe + 
-                        clsSearch.ClassLocationID + clsFunction.sPipe + 
-                        clsSearch.ClassTerminalStatus + clsFunction.sPipe + 
-                        clsSearch.ClassTerminalTypeID + clsFunction.sPipe + 
+                    clsSearch.ClassAdvanceSearchValue = clsSearch.ClassClientID + clsFunction.sPipe +
+                        clsSearch.ClassLocationID + clsFunction.sPipe +
+                        clsSearch.ClassTerminalStatus + clsFunction.sPipe +
+                        clsSearch.ClassTerminalTypeID + clsFunction.sPipe +
                         clsSearch.ClassTerminalModelID + clsFunction.sPipe +
                         clsSearch.ClassDateFrom + clsFunction.sPipe +
                         clsSearch.ClassDateTo;
@@ -1146,7 +1156,7 @@ namespace MIS
                     break;
                 case 54: // SERVICE MAINTENANCE REPORT
                     clsSearch.ClassJobTypeList = $"{clsGlobalVariables.JOB_TYPE_SERVICING}{clsFunction.sComma}{clsGlobalVariables.JOB_TYPE_REPLACEMENT}";
-                    clsSearch.ClassAdvanceSearchValue = clsSearch.ClassClientID + clsFunction.sPipe +                                                        
+                    clsSearch.ClassAdvanceSearchValue = clsSearch.ClassClientID + clsFunction.sPipe +
                                                         $"{clsGlobalVariables.JOB_TYPE_SERVICING}{clsFunction.sComma}{clsGlobalVariables.JOB_TYPE_REPLACEMENT}" + clsFunction.sPipe +
                                                         clsSearch.ClassIRIDNo + clsFunction.sPipe +
                                                         clsFunction.sZero + clsFunction.sPipe +
@@ -1159,7 +1169,7 @@ namespace MIS
                     break;
                 case 55: // SERVICE PULLOUT REPORT
                     clsSearch.ClassJobTypeList = $"{clsGlobalVariables.JOB_TYPE_PULLOUT}";
-                    clsSearch.ClassAdvanceSearchValue = clsSearch.ClassClientID + clsFunction.sPipe +                                                        
+                    clsSearch.ClassAdvanceSearchValue = clsSearch.ClassClientID + clsFunction.sPipe +
                                                         clsSearch.ClassJobTypeList + clsFunction.sPipe +
                                                         clsSearch.ClassIRIDNo + clsFunction.sPipe +
                                                         clsFunction.sZero + clsFunction.sPipe +
@@ -1218,14 +1228,14 @@ namespace MIS
                     break;
 
             }
-            
+
             //Debug.WriteLine("ComposeSearchValue, clsSearch.ClassAdvanceSearchValue=" + clsSearch.ClassAdvanceSearchValue);
 
         }
 
         private void PreviewReport(int ReportID)
         {
-           
+
             Debug.WriteLine("--PreviewReport--");
             Debug.WriteLine("ReportID=" + ReportID);
             Debug.WriteLine("clsReport.ClassReportDesc=" + clsReport.ClassReportDesc);
@@ -1252,9 +1262,9 @@ namespace MIS
 
             // Set Field Value
             clsSearch.ClassServiceTypeID = dbAPI.GetServiceTypeFromList(cboSearchServiceType.Text);
-           
-            clsSearch.ClassParticularID = clsParticular.ClassParticularID;         
-          
+
+            clsSearch.ClassParticularID = clsParticular.ClassParticularID;
+
             clsSearch.ClassTerminalTypeID = dbAPI.GetTerminalTypeFromList(cboSearchType.Text);
             clsSearch.ClassTerminalModelID = dbAPI.GetTerminalModelFromList(cboSearchModel.Text);
             clsSearch.ClassTerminalBrandID = dbAPI.GetTerminalBrandFromList(cboSearchBrand.Text);
@@ -1265,13 +1275,13 @@ namespace MIS
 
             clsSearch.ClassTerminalID = int.Parse(dbFunction.CheckAndSetNumericValue(txtSearchTerminalID.Text));
             clsSearch.ClassTerminalSN = (txtSearchTerminalSN.TextLength > 0 ? txtSearchTerminalSN.Text : "0");
-            
+
             clsSearch.ClassLocation = dbFunction.CheckDefaultSelectValue(cboSearchLocation.Text);
             clsSearch.ClassAssetType = dbFunction.CheckDefaultSelectValue(cboSearchTerminalAssetType.Text);
 
             clsSearch.ClassServiceTypeID = int.Parse(dbFunction.CheckAndSetNumericValue(txtServiceTypeID.Text));
             clsSearch.ClassJobType = int.Parse(dbFunction.CheckAndSetNumericValue(txtJobType.Text));
-            
+
             clsSearch.ClassIRIDNo = int.Parse(dbFunction.CheckAndSetNumericValue(txtIRIDNo.Text));
             clsSearch.ClassIRNo = txtIRNo.Text;
 
@@ -1289,15 +1299,15 @@ namespace MIS
             clsSearch.ClassServiceProviderID = int.Parse(dbFunction.CheckAndSetNumericValue(txtSPID.Text));
 
             clsSearch.ClassSIMID = int.Parse(dbFunction.CheckAndSetNumericValue(txtSearchSIMID.Text));
-           
+
             clsSearch.ClassSIMSerialNo = (txtSearchSIMSerialNo.TextLength > 0 ? txtSearchSIMSerialNo.Text : "0");
             clsSearch.ClassSIMCarrier = dbFunction.CheckDefaultSelectValue(cboSearchSIMCarrier.Text);
-            
+
             clsSearch.ClassActionMade = cboSearchActionMade.Text;
             clsSearch.ClassIncludeBillable = cboSearchBillable.Text;
 
             clsSearch.ClassServiceTypeDescription = cboSearchServiceType.Text;
-           
+
             clsSearch.ClassClientName = cboSearchClient.Text;
 
             clsSearch.ClassRegionType = int.Parse(dbFunction.CheckAndSetNumericValue(txtRegionType.Text));
@@ -1334,7 +1344,7 @@ namespace MIS
                 {
                     clsSearch.ClassDateFrom = sDateFrom;
                     clsSearch.ClassDateTo = sDateTo;
-                }                
+                }
             }
 
             // Detail / Summary
@@ -1349,7 +1359,7 @@ namespace MIS
                 {
                     clsSearch.ClassDetailDateFrom = sDetailDateFrom;
                     clsSearch.ClassDetailDateTo = sDetailDateTo;
-                }                
+                }
             }
 
 
@@ -1415,7 +1425,7 @@ namespace MIS
             Debug.WriteLine("clsSearch.ClassCurrentPage=" + clsSearch.ClassCurrentPage);
             Debug.WriteLine("clsSearch.ClassTotalPage=" + clsSearch.ClassTotalPage);
             Debug.WriteLine("clsSearch.ClassRegionID=" + clsSearch.ClassRegionID);
-            Debug.WriteLine("clsSearch.ClassProvinceID=" + clsSearch.ClassProvinceID);           
+            Debug.WriteLine("clsSearch.ClassProvinceID=" + clsSearch.ClassProvinceID);
             Debug.WriteLine("clsSearch.ClassLocation=" + clsSearch.ClassLocation);
             Debug.WriteLine("clsSearch.ClassAssetType=" + clsSearch.ClassAssetType);
             Debug.WriteLine("clsSearch.ClassIRIDNo=" + clsSearch.ClassIRIDNo);
@@ -1556,7 +1566,7 @@ namespace MIS
                 case 43: // SERVICE SUMMARY REPORT(TYPE)                   
                     dbReportFunc.ViewServiceSummaryReport();
                     break;
-                   
+
                 case 44: // SERVICE DETAIL REPORT(TYPE)
                     dbReportFunc.ViewServiceDetailReport();
                     break;
@@ -1617,7 +1627,7 @@ namespace MIS
                         string status = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_Status);
 
                         int isReset = int.Parse(dbFunction.CheckAndSetNumericValue(dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_isReset)));
-                        
+
                         switch (statusID)
                         {
                             case (int)Enums.ReportProcessType.Idle: // Idle
@@ -1659,9 +1669,9 @@ namespace MIS
                                     return;
                                 }
                                 break;
-                        }                        
+                        }
                     }
-                    
+
                     dbReportFunc.ViewServiceReport();
 
                     break;
@@ -1708,7 +1718,7 @@ namespace MIS
 
             return true;
         }
-        
+
         private void SetOption()
         {
             gbParticular.Enabled = false;
@@ -1718,7 +1728,7 @@ namespace MIS
             gbMerchant.Enabled = false;
             gbTerminal.Enabled = false;
             gbSIM.Enabled = false;
-          
+
             gbServiceResult.Enabled = false;
             gbDateFlag.Enabled = false;
             gbDataFilter.Enabled = false;
@@ -1734,8 +1744,8 @@ namespace MIS
             gbInventoryStatus.Enabled = false;
 
             chkReqDate.Enabled = chkCreatedDate.Enabled = chkFSRDate.Enabled = chkDeliveryDate.Enabled = chkReleasedDate.Enabled = chkPullout.Enabled = chkMobile.Enabled = false;
-            chkReqDate.Checked = chkCreatedDate.Checked = chkFSRDate.Checked  = chkDeliveryDate.Checked = chkReleasedDate.Checked = chkPullout.Checked = chkMobile.Checked = false;
-            
+            chkReqDate.Checked = chkCreatedDate.Checked = chkFSRDate.Checked = chkDeliveryDate.Checked = chkReleasedDate.Checked = chkPullout.Checked = chkMobile.Checked = false;
+
             chkPending.Enabled = chkSummaryTab.Enabled = chkDetailTab.Enabled = false;
             chkPending.Checked = chkSummaryTab.Checked = chkDetailTab.Checked = true;
 
@@ -1806,8 +1816,8 @@ namespace MIS
                 case 9: // INSTALLATION REQUEST DETAIL REPORT
                     gbParticular.Enabled = true;
                     gbRegion.Enabled = true;
-                    
-                    gbMerchant.Enabled = true; 
+
+                    gbMerchant.Enabled = true;
                     gbDateFlag.Enabled = true;
                     gbDateFilter.Enabled = true;
                     gbStatus.Enabled = true;
@@ -1817,7 +1827,7 @@ namespace MIS
                     chkReqDate.Checked = true;
 
                     cboSearchProvince.Enabled = true;
-                    
+
                     break;
                 case 18: // CLIENT SERVICING REPORT
                     gbTerminal.Enabled = true;
@@ -1826,7 +1836,7 @@ namespace MIS
                     gbRegion.Enabled = true;
                     gbServiceType.Enabled = true;
                     gbMerchant.Enabled = true;
-                  
+
                     gbServiceResult.Enabled = true;
                     gbServiceStatus.Enabled = true;
                     gbStatus.Enabled = true;
@@ -1864,13 +1874,13 @@ namespace MIS
                     //gbParticular.Enabled = true;
                     gbTerminal.Enabled = true;
                     gbLocation.Enabled = true;
-                    
+
                     break;
                 case 20: // SIM SUMMARY INVENTORY REPORT
                     gbParticular.Enabled = true;
                     gbSIM.Enabled = true;
                     gbLocation.Enabled = true;
-                    
+
                     break;
 
                 case 23: // OPERATION FSR REPORT
@@ -2049,7 +2059,7 @@ namespace MIS
 
                     chkFSRDate.Enabled = true;
                     chkFSRDate.Checked = true;
-                    
+
                     break;
                 case 50: // FSR AND DIAGNOSTIC REPORT
                     gbParticular.Enabled = true;
@@ -2067,7 +2077,7 @@ namespace MIS
                     btnSearchFE.Enabled = btnSearchDispatcher.Enabled = false;
                     gbServiceResult.Enabled = true;
                     cboSearchActionMade.Enabled = cboSearchBillable.Enabled = cboFSRMode.Enabled = true;
-                    
+
                     break;
                 case 53: // SERVICE INSTALLATION REPORT   
                 case 54: // SERVICE MAINTENANCE REPORT
@@ -2078,7 +2088,7 @@ namespace MIS
                     gbDataFilter.Enabled = true;
                     gbMerchant.Enabled = true;
                     gbReportStatus.Enabled = true;
-                    
+
                     chkFSRDate.Enabled = false;
                     chkFSRDate.Checked = true;
 
@@ -2157,7 +2167,7 @@ namespace MIS
 
         private void SetMKTextBoxBackColor()
         {
-            txtSearchFE.BackColor = txtSearchMerchant.BackColor = txtSearchMerchant.BackColor = txtSearchTerminalSN.BackColor = txtSearchSIMSerialNo.BackColor = txtSearchSetup.BackColor = txtSearchMobile.BackColor = txtSearchDispatcher.BackColor = txtReason.BackColor = clsFunction.MKBackColor;         
+            txtSearchFE.BackColor = txtSearchMerchant.BackColor = txtSearchMerchant.BackColor = txtSearchTerminalSN.BackColor = txtSearchSIMSerialNo.BackColor = txtSearchSetup.BackColor = txtSearchMobile.BackColor = txtSearchDispatcher.BackColor = txtReason.BackColor = clsFunction.MKBackColor;
         }
 
         private void label10_Click(object sender, EventArgs e)
@@ -2199,7 +2209,7 @@ namespace MIS
                     break;
             }
         }
-        
+
         private void cboStatus_SelectedIndexChanged(object sender, EventArgs e)
         {
             clsSearch.ClassStatus = 0;
@@ -2219,7 +2229,7 @@ namespace MIS
             if (!cboSearchLocation.Text.Equals(clsFunction.sDefaultSelect))
             {
                 dbFunction.GetIDFromFile("Location", cboSearchLocation.Text);
-                clsSearch.ClassLocationID = clsSearch.ClassOutFileID;            
+                clsSearch.ClassLocationID = clsSearch.ClassOutFileID;
             }
 
             txtLocationID.Text = clsSearch.ClassLocationID.ToString();
@@ -2235,7 +2245,7 @@ namespace MIS
                 {
                     if (!dbFunction.isValidEntry(clsFunction.CheckType.iClientID, txtClientID.Text)) return;
                 }
-                
+
                 // Check Date Range               
                 if (!dbFunction.checkDateFromTo(DateTime.Parse(dteDateFrom.Value.ToShortDateString()), DateTime.Parse(dteDateTo.Value.ToShortDateString())))
                 {
@@ -2275,7 +2285,7 @@ namespace MIS
                 if (gbParticular.Enabled)
                 {
                     if (btnSearchFE.Enabled)
-                    {   
+                    {
                         if (!dbFunction.isValidEntry(clsFunction.CheckType.iFEName, txtSearchFE.Text)) return;
                     }
 
@@ -2322,7 +2332,7 @@ namespace MIS
                     ResetID();
 
                     PreviewReport(clsReport.ClassReportID);
-                    
+
                     Cursor.Current = Cursors.Default; // Back to normal 
                 }
                 catch (Exception ex)
@@ -2350,7 +2360,7 @@ namespace MIS
                 txtSearchSetup.Text = clsSearch.ClassDescription;
             }
         }
-        
+
         private void btnSearchMobile_Click(object sender, EventArgs e)
         {
             frmSearchField.iSearchType = frmSearchField.SearchType.iMobile;
@@ -2363,7 +2373,7 @@ namespace MIS
             if (frmSearchField.fSelected)
             {
                 Debug.WriteLine("clsSearch.ClassMobileID=" + clsSearch.ClassMobileID);
-                
+
                 txtMobileID.Text = clsSearch.ClassMobileID.ToString();
 
                 dbAPI.ExecuteAPI("GET", "Search", "Mobile Info", txtMobileID.Text, "Get Info Detail", "", "GetInfoDetail");
@@ -2373,7 +2383,7 @@ namespace MIS
 
                 txtSearchMobile.Text = txtMobileName.Text = txtMobileAssignedTo.Text = clsFunction.sNull;
                 if (dbAPI.isNoRecordFound() == false)
-                {   
+                {
                     chkMobile.Checked = true;
                     chkPullout.Checked = false;
 
@@ -2381,7 +2391,7 @@ namespace MIS
                     txtMobileName.Text = dbAPI.GetValueFromJSONString(clsSearch.ClassOutParamValue, clsDefines.TAG_MobileTerminalName);
                     txtMobileAssignedTo.Text = dbAPI.GetValueFromJSONString(clsSearch.ClassOutParamValue, clsDefines.TAG_FullName);
                 }
-                
+
             }
         }
 
@@ -2407,7 +2417,7 @@ namespace MIS
             }
 
             initDetailDateFilter(false);
-            
+
         }
 
         private void rbToday_CheckedChanged(object sender, EventArgs e)
@@ -2457,9 +2467,9 @@ namespace MIS
                         dteDateFrom.Enabled = dteDateTo.Enabled = false;
                     }
                 }
-                
+
             }
-            
+
         }
 
         private void btnSearchDispatcher_Click(object sender, EventArgs e)
@@ -2474,7 +2484,7 @@ namespace MIS
             if (frmSearchField.fSelected)
             {
                 txtDispatcherID.Text = clsSearch.ClassParticularID.ToString();
-                txtSearchDispatcher.Text = clsSearch.ClassParticularName;               
+                txtSearchDispatcher.Text = clsSearch.ClassParticularName;
             }
         }
 
@@ -2497,7 +2507,7 @@ namespace MIS
         }
 
         private void btnSearchService_Click(object sender, EventArgs e)
-        {   
+        {
             frmSearchField.iSearchType = frmSearchField.SearchType.iService;
             frmSearchField.sHeader = "SEARCH SERVICE";
             frmSearchField.isCheckBoxes = false;
@@ -2544,7 +2554,7 @@ namespace MIS
             if (frmSearchField.fSelected)
             {
                 txtReasonID.Text = clsSearch.ClassReasonID.ToString();
-                txtReason.Text = txtReason.Text = clsSearch.ClassReasonDescription;                
+                txtReason.Text = txtReason.Text = clsSearch.ClassReasonDescription;
             }
         }
 
@@ -2590,7 +2600,7 @@ namespace MIS
                 gbDetailDateFilter.Enabled = false;
             */
             initSummaryDetailDateFilter();
-            initDetailDateFilter(true);            
+            initDetailDateFilter(true);
         }
 
         private void initDailyDateFilter()

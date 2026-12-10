@@ -1,0 +1,41 @@
+﻿﻿CHANGELOG
+Date: December 02, 2026
+Developer: Raiden K. Fernando
+
+========================================================
+CHANGES
+========================================================
+
+frmMZoning.cs, frmMZoning.Designer.cs
+> Added form maintenance support for Creating, Deleting, Updating Zoning Records with ZIPCODE
+
+frmParticular.cs, frmServiceJobOrder.cs, frmTerminalFSR.cs
+> Added ZIPCODE Fetching for particulars
+
+frmServiceJobOrder.cs
+> Fixed issue where RM Instructions are being default used for other service types
+> Fixed issus where RM Instructions are retained after a sucessful installation joborder timeline.
+
+clsDefines.cs
+> Added TAG_ZipCode as a part of Zoning Fields
+
+========================================================
+FILES / MODULES AFFECTED
+========================================================
+
+tblZoning ( new column ZipCode )
+spViewReport > Zoning-List-Report, Active Detail Terminal ( Added ZipCode support )
+spGetInfoDetail > Search Zoning Info, Zoning Detail
+spCheckRecordExist > Zoning
+spViewAdvanceDetail > Zoning List
+
+// MAINTENANCE
+spDeleteCollectionDetail > Zoning
+spUpdateCollectionDetail  > Zoning > Particular-Merchant Particular-Merchant Sync-Merchant-Changes 
+spInsertMaintenanceMaster > Zoning
+
+========================================================
+STATUS
+========================================================
+
+Completed / For Testing

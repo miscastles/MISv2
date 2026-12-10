@@ -105,6 +105,9 @@
             this.btnCreateDiagnostic = new System.Windows.Forms.Button();
             this.btnPreviewFSR = new System.Windows.Forms.Button();
             this.btnSendFSREmail = new System.Windows.Forms.Button();
+            this.label7 = new System.Windows.Forms.Label();
+            this.txtZipCode = new System.Windows.Forms.TextBox();
+            this.columnHeader9 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.pnlHeader.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.bunifuImageButton1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.btnExit)).BeginInit();
@@ -371,6 +374,7 @@
             this.columnHeader7,
             this.columnHeader5,
             this.columnHeader6,
+            this.columnHeader9,
             this.columnHeader8});
             this.lvwZoning.Font = new System.Drawing.Font("Courier New", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lvwZoning.ForeColor = System.Drawing.Color.Black;
@@ -417,7 +421,7 @@
             // columnHeader6
             // 
             this.columnHeader6.Text = "CITY/MUNICIPAL";
-            this.columnHeader6.Width = 200;
+            this.columnHeader6.Width = 150;
             // 
             // columnHeader8
             // 
@@ -432,6 +436,8 @@
             this.bunifuCards2.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.bunifuCards2.BottomSahddow = false;
             this.bunifuCards2.color = System.Drawing.Color.Gray;
+            this.bunifuCards2.Controls.Add(this.txtZipCode);
+            this.bunifuCards2.Controls.Add(this.label7);
             this.bunifuCards2.Controls.Add(this.txtSLA);
             this.bunifuCards2.Controls.Add(this.label3);
             this.bunifuCards2.Controls.Add(this.cboCityMunicipal);
@@ -483,7 +489,7 @@
             this.cboCityMunicipal.FormattingEnabled = true;
             this.cboCityMunicipal.Location = new System.Drawing.Point(110, 136);
             this.cboCityMunicipal.Name = "cboCityMunicipal";
-            this.cboCityMunicipal.Size = new System.Drawing.Size(685, 22);
+            this.cboCityMunicipal.Size = new System.Drawing.Size(525, 22);
             this.cboCityMunicipal.TabIndex = 367;
             // 
             // cboArea
@@ -1008,6 +1014,34 @@
             this.btnSendFSREmail.Text = "EMAIL FSR REPORT";
             this.btnSendFSREmail.UseVisualStyleBackColor = false;
             // 
+            // label7
+            // 
+            this.label7.AutoSize = true;
+            this.label7.Font = new System.Drawing.Font("Arial Narrow", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label7.Location = new System.Drawing.Point(641, 138);
+            this.label7.Name = "label7";
+            this.label7.Size = new System.Drawing.Size(57, 15);
+            this.label7.TabIndex = 440;
+            this.label7.Text = "ZIP CODE *";
+            // 
+            // txtZipCode
+            // 
+            this.txtZipCode.BackColor = System.Drawing.Color.White;
+            this.txtZipCode.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtZipCode.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
+            this.txtZipCode.Font = new System.Drawing.Font("Courier New", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txtZipCode.Location = new System.Drawing.Point(704, 137);
+            this.txtZipCode.MaxLength = 10;
+            this.txtZipCode.Name = "txtZipCode";
+            this.txtZipCode.Size = new System.Drawing.Size(90, 20);
+            this.txtZipCode.TabIndex = 441;
+            this.txtZipCode.Text = "0000";
+            // 
+            // columnHeader9
+            // 
+            this.columnHeader9.Text = "ZIP CODE";
+            this.columnHeader9.Width = 90;
+            // 
             // frmMZoning
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -1122,5 +1156,8 @@
         private System.Windows.Forms.Button btnPreviewFSR;
         private System.Windows.Forms.Button btnSendFSREmail;
         private System.Windows.Forms.ColumnHeader columnHeader8;
+        private System.Windows.Forms.TextBox txtZipCode;
+        private System.Windows.Forms.Label label7;
+        private System.Windows.Forms.ColumnHeader columnHeader9;
     }
 }

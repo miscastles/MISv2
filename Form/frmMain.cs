@@ -174,6 +174,7 @@ namespace MIS
         private void tmrTime_Tick(object sender, EventArgs e)
         {
             GetCurrentDateTime();
+            ServerConnStatus();
         }
         private void InitCurrentTimer()
         {
@@ -209,6 +210,8 @@ namespace MIS
         private void frmMain_Load(object sender, EventArgs e)
         {
             Cursor.Current = Cursors.WaitCursor;
+
+            clsConnectionMonitor.Start();
 
             dbFunction = new clsFunction();
             dbAPI = new clsAPI();
@@ -376,7 +379,8 @@ namespace MIS
             // Check Application Version
             if (!dbAPI.isValidSystemVersion()) return;
 
-            InitMenu(0, false);
+            iMenu = 11;
+            InitMenu(iMenu, true);
 
             /*
             frmTools frm = new frmTools();
@@ -384,12 +388,7 @@ namespace MIS
             frm.Show();
             */
 
-            frmToolSelections frm = new frmToolSelections();
-            frm.Text = "TOOLS";
-            frm.WindowState = FormWindowState.Normal;
-
-            RegisterForm(frm);
-            frm.Show();
+            return;
         }
 
         private void btnSettings_Click(object sender, EventArgs e)
@@ -883,6 +882,7 @@ namespace MIS
         private void frmMain_FormClosed(object sender, FormClosedEventArgs e)
         {
             Debug.WriteLine("Form Closed");
+            clsConnectionMonitor.Stop();
         }
 
         private void btnPulse_Click(object sender, EventArgs e)
@@ -1655,10 +1655,9 @@ namespace MIS
             fWebServerConn = false;
             fFtpServerConn = false;
 
-            // Check WebServer
-            if (clsSystemSetting.ClassSystemAutoPulse > 0)
+            if (clsConnectionMonitor.IsStarted)                     
             {
-                if (!dbInternet.CheckServerSocket())
+                if (!clsConnectionMonitor.IsWebServerOnline)        
                 {
                     lblWEBServer.Text = "OFFLINE";
                     lblWEBServer.ForeColor = Color.Red;
@@ -1679,10 +1678,9 @@ namespace MIS
             }
 
 
-            // Check FtpServer
-            if (clsSystemSetting.ClassSystemAutoPulse > 0)
+            if (clsConnectionMonitor.IsStarted)                     
             {
-                if (!dbInternet.CheckFTPServerSocket())
+                if (!clsConnectionMonitor.IsFTPServerOnline)        
                 {
                     lblFTPServer.Text = "OFFLINE";
                     lblFTPServer.ForeColor = Color.Red;
@@ -1700,26 +1698,16 @@ namespace MIS
                 lblFTPServer.Text = "DISABLED";
                 lblFTPServer.ForeColor = Color.Gray;
                 fFtpServerConn = false;
-            }
-
-            // Check Internet
-            if (clsSystemSetting.ClassSystemCheckNetLink > 0)
+            } 
+            if (!clsConnectionMonitor.IsOnline)               
             {
-                if (!dbInternet.CheckInternetConnection(clsSystemSetting.ClassSystemNetLink))
-                {
-                    lblInternetServer.Text = "OFFLINE";
-                    lblInternetServer.ForeColor = Color.Red;
-                }
-                else
-                {
-                    lblInternetServer.Text = "ONLINE";
-                    lblInternetServer.ForeColor = Color.Lime;
-                }
+                lblInternetServer.Text = "OFFLINE";
+                lblInternetServer.ForeColor = Color.Red;
             }
             else
             {
-                lblInternetServer.Text = "DISABLED";
-                lblInternetServer.ForeColor = Color.Gray;
+                lblInternetServer.Text = "ONLINE";
+                lblInternetServer.ForeColor = Color.Lime;
             }
         }
 
@@ -3722,6 +3710,32 @@ namespace MIS
             frm.WindowState = FormWindowState.Normal;
 
             RegisterForm(frm);
+            frm.Show();
+        }
+
+        private void btnTableEditor_Click(object sender, EventArgs e)
+        {
+            if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isView, clsUser.ClassUserID, 59)) return;
+            if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isDelete, clsUser.ClassUserID, 59)) return;
+            if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isPrint, clsUser.ClassUserID, 59)) return;
+            if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isUpdate, clsUser.ClassUserID, 59)) return;
+            if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isAdd, clsUser.ClassUserID, 59)) return;
+
+            InitMenu(0, false);
+            frmTableEditor frm = new frmTableEditor();
+            frm.Text = "DEV-TABLE EDITOR";
+            frm.WindowState = FormWindowState.Normal;
+            frm.Show();
+        }
+
+        private void btnSerialNoSearch_Click(object sender, EventArgs e)
+        {
+            if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isView, clsUser.ClassUserID, 60)) return;
+
+            InitMenu(0, false);
+            frmSSerialNo frm = new frmSSerialNo();
+            frm.Text = "SerialNO Search";
+            frm.WindowState = FormWindowState.Normal;
             frm.Show();
         }
     }

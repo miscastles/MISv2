@@ -287,7 +287,7 @@ namespace MIS
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine("APIGetRequest failed: " + ex.Message);
+                //MessageBox.Show(ex.Message);
             }
 
             clsGlobalVariables.strJSONResponse = sResponse;
@@ -779,18 +779,12 @@ namespace MIS
             clsGlobalVariables.isAPIResponseOK = false;
             clsGlobalVariables.strJSONRequest = "";
             clsGlobalVariables.strJSONResponse = "";
-            clsSearch.ClassOutParamValue = "";
 
             clsSearch.ClassRecordFound = true;
             clsSearch.ClassAPIMethod = APIMethod;
             clsSearch.ClassStatementType = StatementType;
             clsSearch.ClassMaintenanceType = MaintenanceType;
             clsSearch.ClassSearchBy = SearchBy;
-
-            if (APIMethod.CompareTo(clsGlobalVariables.sAPIMethod_GET) == 0)
-            {
-                SearchValue = EncodeSearchValue(SearchValue);
-            }
 
             clsSearch.ClassSearchValue = SearchValue;
             clsSearch.ClassSQL = SQL;
@@ -898,10 +892,10 @@ namespace MIS
             ValidateResponse Response = new ValidateResponse();
 
             dbFunction.GetResponseTime("Method=" + dbFunction.AddBracketStartEnd(APIMethod) +
-                ",Action=" + dbFunction.AddBracketStartEnd(Action) +
-                ",StatementType=" + dbFunction.AddBracketStartEnd(StatementType) +
-                ",SearchBy=" + dbFunction.AddBracketStartEnd(SearchBy) +
-                ",MaintenanceType=" + dbFunction.AddBracketStartEnd(MaintenanceType));
+                                                                    ",Action=" + dbFunction.AddBracketStartEnd(Action) +
+                                                                    ",StatementType=" + dbFunction.AddBracketStartEnd(StatementType) +
+                                                                    ",SearchBy=" + dbFunction.AddBracketStartEnd(SearchBy) +
+                                                                    ",MaintenanceType=" + dbFunction.AddBracketStartEnd(MaintenanceType));
 
             if (Response != null)
             {
@@ -5622,7 +5616,8 @@ namespace MIS
                                                 SearchBy.Equals("Expense Reference List") ||
                                                 SearchBy.Equals("Expense List") ||
                                                 SearchBy.Equals("Expenses Transaction Master") ||
-                                                SearchBy.Equals("QR Delivery History")
+                                                SearchBy.Equals("QR Delivery History") ||
+                                                SearchBy.Equals("Table Rows")
                                                 )
                                             {
                                                 foreach (var element in Detail46.data)
@@ -8471,14 +8466,15 @@ namespace MIS
                     iLineNo++;
                     ListViewItem item = new ListViewItem(iLineNo.ToString());
 
-                    //Debug.WriteLine("i->" + i + ",FSRNo=" + clsArray.FSRNo[i] + ",JobTypeStatusDescription=" + clsArray.JobTypeStatusDescription[i]);
-                    bool isFailed = (!dbFunction.isValidID(clsArray.FSRNo[i]) && clsArray.JobTypeStatusDescription[i].Equals(clsGlobalVariables.JOB_TYPE_STATUS_COMPLETED_DESC) ? true : false);
-
                     int pStatus = int.Parse(clsArray.ServiceStatus[i]);
 
                     string pJobTypeStatusDescription = clsArray.JobTypeStatusDescription[i];
 
-                    if (isFailed || clsArray.ActionMade[i].Equals(clsGlobalVariables.STATUS_NEGATIVE_DESC))
+                    bool isCancelled = pStatus.Equals(clsGlobalVariables.TA_STATUS_CANCEL);
+                    bool isHold = pStatus.Equals(clsGlobalVariables.TA_STATUS_HOLD);
+                    bool isFailed = (!dbFunction.isValidID(clsArray.FSRNo[i]) && clsArray.JobTypeStatusDescription[i].Equals(clsGlobalVariables.JOB_TYPE_STATUS_COMPLETED_DESC) ? true : false);
+
+                    if (!isCancelled && !isHold && (isFailed || clsArray.ActionMade[i].Equals(clsGlobalVariables.STATUS_NEGATIVE_DESC)))
                     {
                         pStatus = clsGlobalVariables.STATUS_NEGATIVE;
                         clsArray.ServiceStatusDescription[i] = clsGlobalVariables.ACTION_MADE_NEGATIVE;
@@ -8504,8 +8500,8 @@ namespace MIS
                     item.SubItems.Add(clsArray.ReferenceNo[i]);
                     item.SubItems.Add(clsArray.FSRDate[i]);
 
-                    item.SubItems.Add(!isFailed ? clsArray.ServiceStatusDescription[i] : "FAILED");
-                    item.SubItems.Add(!isFailed ? clsArray.ActionMade[i] : clsFunction.sDash);
+                    item.SubItems.Add(isFailed && !isCancelled ? "FAILED" : clsArray.ServiceStatusDescription[i]);
+                    item.SubItems.Add(isFailed && !isCancelled ? clsFunction.sDash : clsArray.ActionMade[i]);
 
                     item.SubItems.Add(clsArray.FSRNo[i]);
                     item.SubItems.Add(clsArray.ServiceNo[i]);
@@ -11021,7 +11017,7 @@ namespace MIS
                 obj.SelectedIndex = 0;
         }
 
-        public bool isValidUserAccess(UserFunctionType userFunctionType, int pUserID, int pFunctionID, bool showAccessDeniedMessage = true) //nikko - showAccessDeniedMessage
+        public bool isValidUserAccess(UserFunctionType userFunctionType, int pUserID, int pFunctionID)
         {
             Debug.WriteLine("--isValidUserAccess--");
             Debug.WriteLine("userFunctionType=" + userFunctionType);
@@ -11061,7 +11057,7 @@ namespace MIS
             else
                 isValid = true;
 
-            if (!isValid && showAccessDeniedMessage) //Nkko - showAccessDeniedMessage
+            if (!isValid)
             {
                 // Privacy info
                 dbAPI.ExecuteAPI("GET", "Search", "Privacy Info", pFunctionID.ToString(), "Get Info Detail", "", "GetInfoDetail");
@@ -11636,7 +11632,7 @@ namespace MIS
                 if (!isNoRecordFound())
                 {
                     pOutput = clsSearch.ClassOutParamValue;
-                }
+                }   
             }
 
             return pOutput;
@@ -12178,64 +12174,25 @@ namespace MIS
 
         public string[] GetGroupType()
         {
-            string[] ret = { clsFunction.sDefaultSelect, "SIM TYPE", "POS TYPE", "BILLING TYPE", "APPS TYPE", "ASSET TYPE", "POS SETUP TYPE", "PLAN TYPE", "TERM TYPE", "BILL TYPE", "SOURCE TYPE", "CATEGORY TYPE", "SUB CATEGORY TYPE", "MSP-CATEGORY", "MSP-NATURE OF BUSINESS", "MSP-BUSINESS TYPE", "MSP-REFERRAL TYPE", "MSP-SCHEME", "MSP-STATUS", "MSP-ACQUIRER", "MSP-MDR CREDIT", "MSP-MDR DEBIT", "MSP-MDR INST", "MSP-RESULT", "DEPEDENCY", "STATUS REASON", "INSTALLATION TYPE",};
+            string[] ret = { clsFunction.sDefaultSelect, "SIM TYPE", "POS TYPE", "BILLING TYPE", "APPS TYPE", "ASSET TYPE", "POS SETUP TYPE", "PLAN TYPE", "TERM TYPE", "BILL TYPE", "SOURCE TYPE", "CATEGORY TYPE", "SUB CATEGORY TYPE", "MSP-CATEGORY", "MSP-NATURE OF BUSINESS", "MSP-BUSINESS TYPE", "MSP-REFERRAL TYPE", "MSP-SCHEME", "MSP-STATUS", "MSP-ACQUIRER", "MSP-MDR CREDIT", "MSP-MDR DEBIT", "MSP-MDR INST", "MSP-RESULT", "DEPEDENCY", "STATUS REASON" };
 
             return ret;
         }
 
-        public const int BankTemplateRequestPrioritizationType = 29;
-        public const int BankTemplatePosSetupType = 30;
-        public const int BankTemplatePosConnectionType = 31;
-
-        public string GetGroupTypeName(int groupType)
-        {
-            switch (groupType)
-            {
-                case BankTemplateRequestPrioritizationType:
-                    return "IR-REQUEST PRIORITIZATION";
-                case BankTemplatePosSetupType:
-                    return "IR-POS SETUP TYPE";
-                case BankTemplatePosConnectionType:
-                    return "IR-POS CONNECTION TYPE";
-            }
-
-            string[] groupTypes = GetGroupType();
-            return groupType >= 0 && groupType < groupTypes.Length
-                ? groupTypes[groupType]
-                : groupType.ToString();
-        }
-
-        public int GetGroupTypeID(int selectedIndex)
-        {
-            int existingGroupCount = GetGroupType().Length;
-            switch (selectedIndex - existingGroupCount)
-            {
-                case 0:
-                    return BankTemplateRequestPrioritizationType;
-                case 1:
-                    return BankTemplatePosSetupType;
-                case 2:
-                    return BankTemplatePosConnectionType;
-            }
-
-            return selectedIndex >= 0 && selectedIndex < existingGroupCount
-                ? selectedIndex
-                : 0;
-        }
-
         public void FillComboBoxGroupType(ComboBox obj)
         {
-            obj.Items.Clear();
+            int i = 0;
 
-            foreach (string groupType in GetGroupType())
+            obj.Items.Clear();
+            while (GetGroupType().Length > i)
             {
-                obj.Items.Add(groupType);
+                obj.Items.Add(GetGroupType()[i]);
+
+                i++;
             }
 
-            obj.Items.Add(GetGroupTypeName(BankTemplateRequestPrioritizationType));
-            obj.Items.Add(GetGroupTypeName(BankTemplatePosSetupType));
-            obj.Items.Add(GetGroupTypeName(BankTemplatePosConnectionType));
-            obj.SelectedIndex = 0;
+            if (i > 0)
+                obj.SelectedIndex = 0;
         }
 
         public string[] GetReasonType()
@@ -13379,7 +13336,8 @@ namespace MIS
                 clsDefines.CONTROLID_PREFIX_NO_REQUESTID,
                 clsDefines.CONTROLID_PREFIX_HELPDESK,
                 "ALL AUTOGENERATED",
-                "ALL PROJECT"};
+                "ALL PROJECT",
+                "NON-AUTOGENERATED"};
 
 
             obj.Items.Clear();
@@ -13415,39 +13373,6 @@ namespace MIS
             if (string.IsNullOrEmpty(value)) return "";
 
             return Uri.EscapeDataString(Uri.UnescapeDataString(value));
-        }
-        private string EscapeJSONValue(string pJSON)
-        {
-            if (string.IsNullOrEmpty(pJSON)) return "{}";
-
-            return pJSON.Replace("\\", "\\\\").Replace("'", "''");
-        }
-
-        public void SaveOverrideLogAudit(string pIRNo, int pIRIDNo, string pModuleLabel, string pPreviousData, string pNewData)
-        {
-            Debug.WriteLine("--SaveOverrideLogAudit--");
-
-            dbFunction.GetProcessedByAndDateTime(); // Get processedby
-
-            var Data = new
-            {
-                IRNo = pIRNo,
-                IRIDNo = pIRIDNo,
-                Module = pModuleLabel,
-                PreviousData = JToken.Parse(string.IsNullOrEmpty(pPreviousData) ? "{}" : pPreviousData),
-                NewData = JToken.Parse(string.IsNullOrEmpty(pNewData) ? "{}" : pNewData),
-                ProcessedBy = clsUser.ClassProcessedBy,
-                ComputerName = clsGlobalVariables.strComputerName,
-                ComputerIP = clsGlobalVariables.strLocalIP
-            };
-
-            string pJSON = JsonConvert.SerializeObject(Data);
-            Debug.WriteLine("pJSON=" + pJSON);
-
-            // Base64: InsertCollectionDetail wraps p_SQL in "...", raw JSON quotes would break it; SP decodes with FROM_BASE64
-            string pSQL = Convert.ToBase64String(Encoding.UTF8.GetBytes(pJSON));
-
-            ExecuteAPI("POST", "Insert", "", "", "Override Log", pSQL, "InsertCollectionDetail");
         }
     }
 }

@@ -18,284 +18,512 @@ namespace MIS.Function
         private clsAPI dbAPI;
         const uint REPORT_HEADER_ROW_COUNT = 5;
 
-        public void ExportListViewToExcelWithTabSheet(ListView listView, string filePath, Dictionary<string, DataSet> dataSets, Dictionary<string, string> tabJsonTabMenu)
+        // ============================================================
+        // HELPER: Remove invalid XML characters for Excel OpenXML
+        // ============================================================
+        private static string SanitizeExcelText(string value)
         {
+            if (string.IsNullOrEmpty(value))
+                return string.Empty;
+
+            int length = value.Length;
+
+            for (int i = 0; i < length; i++)
+            {
+                char c = value[i];
+
+                if (c == '\t' ||
+                    c == '\n' ||
+                    c == '\r' ||
+                    (c >= 0x20 && c <= 0xD7FF) ||
+                    (c >= 0xE000 && c <= 0xFFFD))
+                {
+                    continue;
+                }
+
+                // Allocate only when an invalid character is found.
+                char[] buffer = new char[length];
+
+                value.CopyTo(0, buffer, 0, i);
+
+                int index = i;
+
+                for (int j = i + 1; j < length; j++)
+                {
+                    c = value[j];
+
+                    if (c == '\t' ||
+                        c == '\n' ||
+                        c == '\r' ||
+                        (c >= 0x20 && c <= 0xD7FF) ||
+                        (c >= 0xE000 && c <= 0xFFFD))
+                    {
+                        buffer[index++] = c;
+                    }
+                }
+
+                return new string(buffer, 0, index);
+            }
+
+            // No invalid characters. Return original string.
+            return value;
+        }
+
+        // ============================================================
+        // EXPORT LISTVIEW TO EXCEL WITH MULTIPLE TAB SHEETS
+        // FIX: Invalid XML / Hexadecimal characters
+        // ============================================================
+        public bool ExportListViewToExcelWithTabSheet(
+            ListView listView,
+            string filePath,
+            Dictionary<string, DataSet> dataSets,
+            Dictionary<string, string> tabJsonTabMenu)
+        {
+            try
+            {
+                Cursor.Current = Cursors.WaitCursor;
+                return ExportCore(filePath, dataSets, tabJsonTabMenu, null);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Excel Export", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+            finally { Cursor.Current = Cursors.Default; }
+        }
+
+        public bool ExportCore(string filePath, Dictionary<string, DataSet> dataSets,
+            Dictionary<string, string> tabJsonTabMenu, clsExportProgress progress)
+        {
+            bool isValid = false;
+            Stopwatch exportTimer = Stopwatch.StartNew();
+
             Debug.WriteLine("===== ExportListViewToExcelWithTabSheet =====");
-            Debug.WriteLine($"ListView Items : {listView.Items.Count}");
+
             Debug.WriteLine($"DataSets       : {dataSets?.Count}");
             Debug.WriteLine($"JsonTabMenu    : {tabJsonTabMenu}");
 
             Debug.WriteLine($"Report ID:{clsReport.ClassReportID}");
             Debug.WriteLine($"Report Type:{clsReport.ClassReportDesc}");
-            
+
             Debug.WriteLine($"Search Report ID:{clsSearch.ClassReportID}");
             Debug.WriteLine($"Search Report Type:{clsSearch.ClassReportDescription}");
 
-            foreach (var kvp in tabJsonTabMenu)
+            if (tabJsonTabMenu != null)
             {
-                Debug.WriteLine($"tabJsonTabMenu -> Key: {kvp.Key}, Value: {kvp.Value}");
+                foreach (var kvp in tabJsonTabMenu)
+                {
+                    Debug.WriteLine(
+                        $"tabJsonTabMenu -> Key: {kvp.Key}, Value: {kvp.Value}"
+                    );
+                }
             }
-            Debug.WriteLine($"filePath:{filePath}");
-            Debug.WriteLine($"dataSets count:{dataSets.Count}");
 
-            Cursor.Current = Cursors.WaitCursor;
+            Debug.WriteLine($"filePath:{filePath}");
+            Debug.WriteLine($"dataSets count:{dataSets?.Count}");
 
             dbFile = new clsFile();
             dbFunction = new clsFunction();
-            clsSearch.ClassExportStartTime = dbFunction.GetRequestTime(clsDefines.gNull);
+
+            clsSearch.ClassExportStartTime =
+                dbFunction.GetRequestTime(clsDefines.gNull);
 
             try
             {
                 if (dataSets == null || dataSets.Count == 0)
-                    return;
+                    return false;
 
+                if (tabJsonTabMenu == null || tabJsonTabMenu.Count == 0)
+                    return false;
+
+                // ====================================================
                 // Excluded columns from JSON
-                string excludeFilePath = dbFile.sRespFullPath + "respExcludeExportColumn.json";
-                HashSet<string> excludedColumnsSet = dbFile.loadExcludedColumns(excludeFilePath);
+                // ====================================================
+                string excludeFilePath =
+                    dbFile.sRespFullPath + "respExcludeExportColumn.json";
 
-                using (SaveFileDialog saveFileDialog = new SaveFileDialog())
+                HashSet<string> excludedColumnsSet =
+                    dbFile.loadExcludedColumns(excludeFilePath);
+
+                string finalPath = filePath;
+
+                FileInfo excelFile = new FileInfo(finalPath);
+
+                if (dbFile.IsFileOpen(excelFile.FullName))
                 {
-                    saveFileDialog.Filter = "Excel files (*.xlsx)|*.xlsx|All files (*.*)|*.*";
-                    saveFileDialog.Title = "Save as Excel File";
-                    saveFileDialog.InitialDirectory = dbFile.sExportPath;
-                    saveFileDialog.FileName = filePath;
-                    saveFileDialog.FilterIndex = 1;
-                    saveFileDialog.RestoreDirectory = true;
+                    throw new IOException("The file is already open. Please close it and try again.");
+                }
 
-                    if (saveFileDialog.ShowDialog() != DialogResult.OK)
-                        return;
+                long total = 0;
+                foreach (var tab in tabJsonTabMenu)
+                {
+                    DataSet source;
+                    if (dataSets.TryGetValue(tab.Key, out source) && source != null)
+                        foreach (DataTable table in source.Tables) total += table.Rows.Count;
+                }
+                if (progress != null) progress.SetTotal(total);
+                // ====================================================
+                // Create spreadsheet document (OpenXML)
+                // ====================================================
+                using (SpreadsheetDocument document =
+                    SpreadsheetDocument.Create(
+                        finalPath,
+                        SpreadsheetDocumentType.Workbook))
+                {
+                    WorkbookPart workbookPart =
+                        document.AddWorkbookPart();
 
-                    string finalPath = saveFileDialog.FileName;
-                    FileInfo excelFile = new FileInfo(finalPath);
+                    workbookPart.Workbook = new Workbook();
 
-                    if (dbFile.IsFileOpen(excelFile.FullName))
+                    // =================================================
+                    // Add styles
+                    // =================================================
+                    WorkbookStylesPart stylesPart =
+                        workbookPart.AddNewPart<WorkbookStylesPart>();
+
+                    stylesPart.Stylesheet = CreateStylesheet();
+                    stylesPart.Stylesheet.Save();
+
+                    Sheets sheets =
+                        document.WorkbookPart.Workbook
+                            .AppendChild(new Sheets());
+
+                    uint sheetId = 1;
+
+                    // =================================================
+                    // Process each tab
+                    // =================================================
+                    foreach (var tab in tabJsonTabMenu)
                     {
-                        MessageBox.Show("The file is already open. Please close it and try again.",
-                            "File in Use", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                        return;
-                    }
+                        string tabKey = tab.Key;
 
-                    // Create spreadsheet document (OpenXML)
-                    using (SpreadsheetDocument document = SpreadsheetDocument.Create(finalPath, SpreadsheetDocumentType.Workbook))
-                    {
-                        WorkbookPart workbookPart = document.AddWorkbookPart();
-                        workbookPart.Workbook = new Workbook();
+                        string tabName =
+                            SanitizeExcelText(tab.Value ?? "");
 
-                        // Add styles
-                        WorkbookStylesPart stylesPart = workbookPart.AddNewPart<WorkbookStylesPart>();
-                        stylesPart.Stylesheet = CreateStylesheet();
-                        stylesPart.Stylesheet.Save();
-
-                        Sheets sheets = document.WorkbookPart.Workbook.AppendChild(new Sheets());
-                        uint sheetId = 1;
-
-                        // For each tab
-                        foreach (var tab in tabJsonTabMenu)
+                        if (!dataSets.ContainsKey(tabKey) ||
+                            dataSets[tabKey] == null ||
+                            dataSets[tabKey].Tables.Count == 0)
                         {
-                            string tabKey = tab.Key;
-                            string tabName = tab.Value;
-
-                            if (!dataSets.ContainsKey(tabKey) || dataSets[tabKey].Tables.Count == 0)
-                                continue;
-
-                            DataSet ds = dataSets[tabKey];
-
-                            WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
-                            string relationshipId = workbookPart.GetIdOfPart(worksheetPart);
-
-                            // Use OpenXmlWriter for rows
-                            using (OpenXmlWriter writer = OpenXmlWriter.Create(worksheetPart))
-                            {
-                                writer.WriteStartElement(new Worksheet());
-
-                                // Hide col A for Summary
-                                Columns columns = new Columns();
-
-                                Debug.WriteLine($"Tab Name:{tabName}");
-
-                                if (tabName == "Summary")
-                                    columns.Append(new Column() { Min = 1, Max = 1, Hidden = true });
-                                
-                                writer.WriteElement(columns);
-
-                                writer.WriteStartElement(new SheetData());
-
-                                string previousBValue = "";
-                                uint currentRowIndex = 1;
-
-                                // ======================================================
-                                // Report Information Header
-                                // ======================================================
-                                if (tabName == "Summary")
-                                {
-                                    WriteReportHeader(writer, clsReport.ClassReportDesc, clsSearch.ClassDateFrom, clsSearch.ClassDateTo, clsSearch.ClassDetailDateFrom, clsSearch.ClassDetailDateTo, clsUser.ClassUserFullName, dbFunction.getCurrentDateTime(), 1);
-                                    currentRowIndex += REPORT_HEADER_ROW_COUNT;
-                                }
-                                
-                                foreach (DataTable table in ds.Tables)
-                                    {
-                                        var includedColumns = table.Columns.Cast<DataColumn>()
-                                                                .Where(c => !excludedColumnsSet.Contains(c.ColumnName))
-                                                                .ToList();
-
-                                        bool writeHeader = tabName != "Summary";
-
-                                        // Header
-                                        if (writeHeader)
-                                        {
-                                            writer.WriteStartElement(new Row());
-                                            foreach (var col in includedColumns)
-                                                writer.WriteElement(CreateTextCell(col.ColumnName, 1)); // header style
-                                            writer.WriteEndElement();
-                                            currentRowIndex++;
-                                        }
-
-                                        foreach (DataRow row in table.Rows)
-                                        {
-                                            writer.WriteStartElement(new Row());
-                                            int excelColPos = 1;
-
-                                            string colAValue = row[0]?.ToString() ?? "";
-                                            string colBValue = row.Table.Columns.Count > 1 ? row[1]?.ToString() ?? "" : "";
-                                            string colCValue = row.Table.Columns.Count > 2 ? row[2]?.ToString() ?? "" : "";
-
-                                            uint rowStyle = 0;
-
-                                            // ---------- Summary Sheet Styling (EPPlus logic) ----------
-                                            if (tabName == "Summary")
-                                            {
-                                                if (colBValue == "GRAND TOTAL" ||
-                                                    (colAValue == "7" && colBValue == "CURRENT SLA %") ||
-                                                    (colAValue == "2" && colBValue.StartsWith("OVERALL REQUESTS") && clsSearch.ClassReportID == 53) ||
-                                                    (colAValue == "3" && colBValue == "OVERALL REQUESTS") ||
-                                                    (colAValue == "4" && colBValue == "REQUEST WITHIN SLA") ||
-                                                    (colAValue == "6" && colBValue == "REQUEST PER TEAM LEAD") ||
-                                                    (colAValue == "1" && colBValue == "NEGATIVE/UNSUCCESSFUL ACTIVITY"))
-                                                {
-                                                    rowStyle = 2; // Dark Blue
-                                                }
-                                                else if (colAValue == "0" && colBValue == "-")
-                                                {
-                                                    rowStyle = 4; // White row (hidden)
-                                                }
-                                                else if (((colAValue == "3" || colAValue == "4") && colCValue == "TOTAL") ||
-                                                         (colAValue == "7" && (colBValue != "CURRENT SLA %" && colBValue != "GRAND TOTAL")))
-                                                {
-                                                    rowStyle = 3; // Light Green
-                                                }
-                                            }
-
-                                            foreach (DataColumn col in includedColumns)
-                                            {
-                                                //string cellRawValue = row[col]?.ToString() ?? "";
-                                                string cellRawValue = CleanXmlString(row[col]?.ToString() ?? "");
-                                                uint cellStyle = rowStyle;
-
-                                                // --- Special highlight for "REQUEST PER TEAM LEAD" row ---
-                                                if (tabName == "Summary" && colAValue == "6" && colBValue == "REQUEST PER TEAM LEAD")
-                                                {
-                                                    if (excelColPos >= 4 && excelColPos <= 9) cellStyle = 5; // Green
-                                                    if (excelColPos == 10 || excelColPos == 11) cellStyle = 6; // Orange
-                                                    if (excelColPos >= 12 && excelColPos <= 15) cellStyle = 7; // Red
-                                                }
-
-                                                // --- Special highlight for "REQUEST PER TEAM LEAD GRAND TOTAL" ---
-                                                if (tabName == "Summary" && colAValue == "6" && colBValue == "GRAND TOTAL" &&
-                                                    excelColPos >= 4 && excelColPos <= 15)
-                                                {
-                                                    cellStyle = 5; // Green
-                                                }
-
-                                                // --- Deduplicate Column B (replace repeat values with "-") ---
-                                                if (tabName == "Summary" && excelColPos == 2)
-                                                {
-                                                    if (cellRawValue == previousBValue && cellRawValue != "")
-                                                        cellRawValue = "-";
-                                                    else
-                                                        previousBValue = cellRawValue;
-                                                }
-
-                                                // Create styled cell
-                                                var cell = CreateTextCell(cellRawValue, cellStyle);
-                                                writer.WriteElement(cell);
-
-                                                excelColPos++;
-                                            }
-
-                                            writer.WriteEndElement(); // Row
-                                            currentRowIndex++;
-                                        }
-
-                                    }
-
-                                writer.WriteEndElement(); // SheetData
-                                writer.WriteEndElement(); // Worksheet
-                                writer.Close();
-                            }
-                            
-                            // Add sheet entry
-                            sheets.Append(new Sheet()
-                            {
-                                Id = relationshipId,
-                                SheetId = sheetId++,
-                                Name = tabName.Length > 31 ? tabName.Substring(0, 31) : tabName
-                            });
+                            continue;
                         }
 
-                        // ✅ Auto size every sheet at once
-                        AutoSizeAllWorksheets(workbookPart, true);
+                        DataSet ds = dataSets[tabKey];
+                        if (progress != null) progress.Stage("Calculating column widths", tabName);
+                        bool isSummary = tabName == "Summary";
+                        var tableColumns = new Dictionary<DataTable, List<DataColumn>>();
+                        foreach (DataTable table in ds.Tables)
+                            tableColumns.Add(table, table.Columns.Cast<DataColumn>()
+                                .Where(c => !excludedColumnsSet.Contains(c.ColumnName)).ToList());
 
-                        Cursor.Current = Cursors.WaitCursor;
+                        string generatedOn = isSummary ? dbFunction.getCurrentDateTime() : "";
+                        string[] reportHeader = isSummary ? BuildReportHeader(
+                            SanitizeExcelText(clsReport.ClassReportDesc),
+                            clsSearch.ClassDateFrom, clsSearch.ClassDateTo,
+                            clsSearch.ClassDetailDateFrom, clsSearch.ClassDetailDateTo,
+                            "System", generatedOn) : new string[0];
+                        Stopwatch sheetTimer = Stopwatch.StartNew();
+                        Columns columns = CalculateColumns(ds, tableColumns, isSummary, reportHeader);
+                        Debug.WriteLine($"{tabName}: width scan {sheetTimer.ElapsedMilliseconds} ms");
+                        sheetTimer.Restart();
+                        if (progress != null) progress.Stage("Writing records", tabName);
 
-                        workbookPart.Workbook.Save();
+                        WorksheetPart worksheetPart =
+                            workbookPart.AddNewPart<WorksheetPart>();
 
-                        Cursor.Current = Cursors.Default;
+                        string relationshipId =
+                            workbookPart.GetIdOfPart(worksheetPart);
+
+                        // =============================================
+                        // Write worksheet
+                        // =============================================
+                        using (OpenXmlWriter writer =
+                            OpenXmlWriter.Create(worksheetPart))
+                        {
+                            writer.WriteStartElement(new Worksheet());
+
+                            // =========================================
+                            // Hide column A for Summary
+                            // =========================================
+                            if (columns.HasChildren)
+                                writer.WriteElement(columns);
+
+                            writer.WriteStartElement(new SheetData());
+
+                            string previousBValue = "";
+
+                            uint currentRowIndex = 1;
+
+                            // =========================================
+                            // Report Information Header
+                            // =========================================
+                            if (isSummary)
+                            {
+                                WriteReportHeader(writer, reportHeader, 1);
+
+                                currentRowIndex +=
+                                    REPORT_HEADER_ROW_COUNT;
+                            }
+
+                            // =========================================
+                            // Process DataTables
+                            // =========================================
+                            foreach (DataTable table in ds.Tables)
+                            {
+                                var includedColumns = tableColumns[table];
+                                bool writeHeader = !isSummary;
+
+                                // =====================================
+                                // Column Headers
+                                // =====================================
+                                if (writeHeader)
+                                {
+                                    writer.WriteStartElement(new Row());
+
+                                    foreach (var col in includedColumns)
+                                    {
+                                        string cleanColumnName =
+                                            SanitizeExcelText(
+                                                col.ColumnName);
+
+                                        writer.WriteElement(
+                                            CreateTextCell(
+                                                cleanColumnName,
+                                                1
+                                            )
+                                        );
+                                    }
+
+                                    writer.WriteEndElement();
+
+                                    currentRowIndex++;
+                                }
+
+                                // =====================================
+                                // Data Rows
+                                // =====================================
+                                foreach (DataRow row in table.Rows)
+                                {
+                                    writer.WriteStartElement(new Row());
+
+                                    int excelColPos = 1;
+
+                                    string colAValue = "", colBValue = "", colCValue = "";
+                                    if (isSummary)
+                                    {
+                                        if (table.Columns.Count > 0) colAValue = row[0]?.ToString() ?? "";
+                                        if (table.Columns.Count > 1) colBValue = row[1]?.ToString() ?? "";
+                                        if (table.Columns.Count > 2) colCValue = row[2]?.ToString() ?? "";
+                                    }
+
+                                    uint rowStyle = 0;
+
+                                    // =================================
+                                    // Summary Sheet Styling
+                                    // =================================
+                                    if (isSummary)
+                                    {
+                                        if (
+                                            colBValue == "GRAND TOTAL" ||
+
+                                            (colAValue == "7" &&
+                                             colBValue == "CURRENT SLA %") ||
+
+                                            (colAValue == "2" &&
+                                             colBValue.StartsWith(
+                                                 "OVERALL REQUESTS") &&
+                                             clsSearch.ClassReportID == 53) ||
+
+                                            (colAValue == "3" &&
+                                             colBValue == "OVERALL REQUESTS") ||
+
+                                            (colAValue == "4" &&
+                                             colBValue == "REQUEST WITHIN SLA") ||
+
+                                            (colAValue == "6" &&
+                                             colBValue == "REQUEST PER TEAM LEAD") ||
+
+                                            (colAValue == "1" &&
+                                             colBValue ==
+                                             "NEGATIVE/UNSUCCESSFUL ACTIVITY")
+                                        )
+                                        {
+                                            rowStyle = 2; // Dark Blue
+                                        }
+                                        else if (
+                                            colAValue == "0" &&
+                                            colBValue == "-")
+                                        {
+                                            rowStyle = 4; // White row
+                                        }
+                                        else if (
+                                            ((colAValue == "3" ||
+                                              colAValue == "4") &&
+                                             colCValue == "TOTAL") ||
+
+                                            (colAValue == "7" &&
+                                             colBValue != "CURRENT SLA %" &&
+                                             colBValue != "GRAND TOTAL")
+                                        )
+                                        {
+                                            rowStyle = 3; // Light Green
+                                        }
+                                    }
+
+                                    // =================================
+                                    // Write each cell
+                                    // =================================
+                                    foreach (DataColumn col
+                                        in includedColumns)
+                                    {
+                                        string cellRawValue =
+                                            row[col.Ordinal]?.ToString() ?? "";
+
+                                        // =============================
+                                        // FIX: Remove invalid XML chars
+                                        // =============================
+                                        string cleanCellValue =
+                                            SanitizeExcelText(
+                                                cellRawValue);
+
+                                        uint cellStyle = rowStyle;
+
+                                        // =============================
+                                        // REQUEST PER TEAM LEAD
+                                        // =============================
+                                        if (
+                                            isSummary &&
+                                            colAValue == "6" &&
+                                            colBValue ==
+                                            "REQUEST PER TEAM LEAD")
+                                        {
+                                            if (excelColPos >= 4 &&
+                                                excelColPos <= 9)
+                                            {
+                                                cellStyle = 5; // Green
+                                            }
+
+                                            if (excelColPos == 10 ||
+                                                excelColPos == 11)
+                                            {
+                                                cellStyle = 6; // Orange
+                                            }
+
+                                            if (excelColPos >= 12 &&
+                                                excelColPos <= 15)
+                                            {
+                                                cellStyle = 7; // Red
+                                            }
+                                        }
+
+                                        // =============================
+                                        // REQUEST PER TEAM LEAD
+                                        // GRAND TOTAL
+                                        // =============================
+                                        if (
+                                            isSummary &&
+                                            colAValue == "6" &&
+                                            colBValue == "GRAND TOTAL" &&
+                                            excelColPos >= 4 &&
+                                            excelColPos <= 15)
+                                        {
+                                            cellStyle = 5; // Green
+                                        }
+
+                                        // =============================
+                                        // Deduplicate Column B
+                                        // =============================
+                                        if (
+                                            isSummary &&
+                                            excelColPos == 2)
+                                        {
+                                            if (
+                                                cleanCellValue ==
+                                                previousBValue &&
+                                                cleanCellValue != "")
+                                            {
+                                                cleanCellValue = "-";
+                                            }
+                                            else
+                                            {
+                                                previousBValue =
+                                                    cleanCellValue;
+                                            }
+                                        }
+
+                                        // =============================
+                                        // Create sanitized Excel cell
+                                        // =============================
+                                        var cell = CreateTextCell(
+                                            cleanCellValue,
+                                            cellStyle
+                                        );
+
+                                        writer.WriteElement(cell);
+
+                                        excelColPos++;
+                                    }
+
+                                    writer.WriteEndElement(); // Row
+
+                                    currentRowIndex++;
+                                    if (progress != null) progress.RecordWritten();
+                                }
+                            }
+
+                            writer.WriteEndElement(); // SheetData
+                            writer.WriteEndElement(); // Worksheet
+
+                            writer.Close();
+                        }
+
+                        // =============================================
+                        // Add worksheet entry
+                        // =============================================
+                        Debug.WriteLine($"{tabName}: worksheet write {sheetTimer.ElapsedMilliseconds} ms");
+                        sheets.Append(new Sheet()
+                        {
+                            Id = relationshipId,
+                            SheetId = sheetId++,
+                            Name = tabName.Length > 31
+                                ? tabName.Substring(0, 31)
+                                : tabName
+                        });
                     }
 
-                    // Update API + show summary (kept same as original)
-                    string pSearchValue = $"{clsSearch.ClassReportType}{clsDefines.gPipe}{(int)Enums.ReportProcessType.Idle}{clsDefines.gPipe}" +
-                                          $"{clsDefines.REPORT_STATUS_IDLE}{clsDefines.gPipe}" +
-                                          $"{dbFunction.getCurrentDateTime()}{clsDefines.gPipe}" +
-                                          $"{clsUser.ClassUserFullName}";
+                    // =================================================
+                    // Finalize workbook
+                    // =================================================
+                    // Column widths were written during streaming; no DOM reload.
 
-                    dbAPI = new clsAPI();
-                    dbAPI.ExecuteAPI("PUT", "Update", "Report Status", pSearchValue, "", "", "UpdateCollectionDetail");
-
-                    clsSearch.ClassExportEndTime = dbFunction.GetResponseTime(clsDefines.gNull);
-
-                    // Durations message (same as original)
-                    DateTime processStartTime = DateTime.Parse(clsSearch.ClassProcessStartTime);
-                    DateTime processEndTime = DateTime.Parse(clsSearch.ClassProcessEndTime);
-                    DateTime exportStartTime = DateTime.Parse(clsSearch.ClassExportStartTime);
-                    DateTime exportEndTime = DateTime.Parse(clsSearch.ClassExportEndTime);
-
-                    TimeSpan processDuration = processEndTime - processStartTime;
-                    TimeSpan exportDuration = exportEndTime - exportStartTime;
-
-                    string message =
-                        $"Data Process:\n" +
-                        $"> Start Time: {dbFunction.AddBracketStartEnd(clsSearch.ClassProcessStartTime)}\n" +
-                        $"> End Time:   {dbFunction.AddBracketStartEnd(clsSearch.ClassProcessEndTime)}\n" +
-                        $"> Duration: {dbFunction.AddBracketStartEnd(dbFunction.formatDuration(processDuration))}\n\n" +
-                        $"Export Process:\n" +
-                        $"> Start Time: {dbFunction.AddBracketStartEnd(clsSearch.ClassExportStartTime)}\n" +
-                        $"> End Time:   {dbFunction.AddBracketStartEnd(clsSearch.ClassExportEndTime)}\n" +
-                        $"> Duration: {dbFunction.AddBracketStartEnd(dbFunction.formatDuration(exportDuration))}\n\n" +
-                        $"Export complete.\nFile saved to:\n{finalPath}";
-
-                    MessageBox.Show(message, "Export Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    if (progress != null) progress.Stage("Finalizing workbook", "");
+                    workbookPart.Workbook.Save();
                 }
+
+                // ====================================================
+                // Export successful
+                // ====================================================
+                isValid = true;
+
+                Debug.WriteLine(
+                    "Excel export completed successfully."
+                );
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"An error occurred in Export to Excel: \nError: {ex.Message}");
-                MessageBox.Show($"An error occurred in Export to Excel: \nError: {ex.Message}",
-                    "Excel Export", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Debug.WriteLine(
+                    $"An error occurred in Export to Excel: " +
+                    $"\nError: {ex.Message}"
+                );
+
+                throw;
             }
             finally
             {
-                Cursor.Current = Cursors.Default;
+                exportTimer.Stop();
+                Debug.WriteLine($"Excel export total: {exportTimer.ElapsedMilliseconds} ms");
             }
+
+            return isValid;
         }
 
         private static Cell CreateTextCell(string text, uint styleIndex = 0)
@@ -423,160 +651,87 @@ namespace MIS.Function
             return new Stylesheet(fonts, fills, borders, cellFormats);
         }
 
-
-        private static void AutoSizeColumns(SheetData sheetData, Worksheet worksheet)
+        // Widths must precede SheetData in the worksheet XML.
+        private static Columns CalculateColumns(DataSet ds,
+            Dictionary<DataTable, List<DataColumn>> tableColumns,
+            bool isSummary, string[] reportHeader)
         {
+            int count = isSummary ? 2 : 0;
+            foreach (DataTable table in ds.Tables)
+                if (!isSummary || table.Rows.Count > 0)
+                    count = Math.Max(count, tableColumns[table].Count);
+
+            int[] lengths = new int[count];
+            foreach (string header in reportHeader)
+                lengths[1] = Math.Max(lengths[1], header.Length);
+
+            string previousBValue = "";
+            foreach (DataTable table in ds.Tables)
+            {
+                var included = tableColumns[table];
+                if (!isSummary)
+                    for (int i = 0; i < included.Count; i++)
+                        lengths[i] = Math.Max(lengths[i], SanitizeExcelText(included[i].ColumnName).Length);
+
+                foreach (DataRow row in table.Rows)
+                {
+                    for (int i = 0; i < included.Count; i++)
+                    {
+                        // Width is capped at 50; no further scan needed for saturated columns.
+                        if (lengths[i] >= 48) continue;
+                        string value = SanitizeExcelText(row[included[i].Ordinal]?.ToString() ?? "");
+                        if (isSummary && i == 1)
+                        {
+                            if (value == previousBValue && value != "") value = "-";
+                            else previousBValue = value;
+                        }
+                        lengths[i] = Math.Max(lengths[i], value.Length);
+                    }
+                }
+            }
+
             var columns = new Columns();
-
-            int maxCol = sheetData.Elements<Row>().Max(r => r.Elements<Cell>().Count());
-
-            for (int i = 0; i < maxCol; i++)
-            {
-                int columnIndex = i + 1;
-
-                var columnCells = sheetData.Elements<Row>()
-                    .Select(r => r.Elements<Cell>().ElementAtOrDefault(i));
-
-                int maxLength = columnCells
-                    .Where(c => c != null && c.CellValue != null)
-                    .Select(c => c.CellValue.Text?.Length ?? 0)
-                    .DefaultIfEmpty(10)
-                    .Max();
-
-                double width = Math.Min(maxLength + 2, 50);
-
-                // ✅ Force minimum width (good for month names in Summary)
-                if (width < 12)
-                    width = 12;
-
-                columns.Append(new Column()
+            for (int i = 0; i < count; i++)
+                columns.Append(new Column
                 {
-                    Min = (UInt32)columnIndex,
-                    Max = (UInt32)columnIndex,
-                    Width = width,
-                    CustomWidth = true
+                    Min = (uint)(i + 1),
+                    Max = (uint)(i + 1),
+                    Width = Math.Max(12, Math.Min(50, (double)lengths[i] + 2)),
+                    CustomWidth = true,
+                    Hidden = isSummary && i == 0
                 });
-            }
-
-            // Insert <Columns> before <SheetData>
-            var sheetDataElement = worksheet.Elements<SheetData>().FirstOrDefault();
-            if (sheetDataElement != null)
-            {
-                worksheet.InsertBefore(columns, sheetDataElement);
-            }
-            else
-            {
-                worksheet.Append(columns);
-            }
-        }
-
-
-        private static void AutoSizeAllWorksheets(WorkbookPart workbookPart, bool isAutoSizeCol)
-        {
-            foreach (var worksheetPart in workbookPart.WorksheetParts)
-            {
-                var sheet = workbookPart.Workbook.Descendants<Sheet>()
-                    .FirstOrDefault(s => s.Id == workbookPart.GetIdOfPart(worksheetPart));
-                if (sheet == null) continue;
-
-                var sheetData = worksheetPart.Worksheet.Elements<SheetData>().FirstOrDefault();
-                if (sheetData == null) continue;
-
-                // Always remove old <Columns>
-                worksheetPart.Worksheet.Elements<Columns>().ToList().ForEach(c => c.Remove());
-
-                if (isAutoSizeCol)
-                {
-                    // ✅ Auto-size all sheets based on cell values
-                    AutoSizeColumns(sheetData, worksheetPart.Worksheet);
-
-                    // Special case: Summary sheet hides col A
-                    if (sheet.Name == "Summary")
-                    {
-                        var cols = worksheetPart.Worksheet.Elements<Columns>().FirstOrDefault();
-                        if (cols == null)
-                        {
-                            cols = new Columns();
-                            worksheetPart.Worksheet.InsertAt(cols, 0);
-                        }
-
-                        var colA = cols.Elements<Column>().FirstOrDefault(c => c.Min == 1 && c.Max == 1);
-                        if (colA == null)
-                        {
-                            colA = new Column()
-                            {
-                                Min = 1,
-                                Max = 1,
-                                Hidden = true,
-                                CustomWidth = true
-                            };
-                            cols.Append(colA);
-                        }
-                        else
-                        {
-                            colA.Hidden = true;
-                            colA.CustomWidth = true;
-                        }
-                    }
-                }
-                else
-                {
-                    // 🚀 Fixed-width columns (faster than auto-size)
-                    var cols = new Columns();
-                    for (uint i = 1; i <= 50; i++)
-                    {
-                        cols.Append(new Column()
-                        {
-                            Min = i,
-                            Max = i,
-                            Width = 20,
-                            CustomWidth = true
-                        });
-                    }
-                    worksheetPart.Worksheet.InsertAt(cols, 0);
-                }
-
-                // ✅ Save worksheet changes
-                worksheetPart.Worksheet.Save();
-            }
+            return columns;
         }
 
         private static string CleanXmlString(string text)
         {
-            if (string.IsNullOrEmpty(text))
-                return "";
-
-            return new string(text.Where(ch => System.Xml.XmlConvert.IsXmlChar(ch)).ToArray());
+            return SanitizeExcelText(text);
         }
 
-        void WriteReportHeader(
-                                OpenXmlWriter writer,
-                                string pReportType,
-                                string pDateFrom,
-                                string pDateTo,
-                                string pDetailDateFrom,
-                                string pDetailDateTo,
-                                string pGeneratedBy,
-                                string pGeneratedOn,
-                                uint columnIndex)
+        private static string[] BuildReportHeader(string reportType,
+            string dateFrom, string dateTo, string detailDateFrom,
+            string detailDateTo, string generatedBy, string generatedOn)
         {
-            void WriteHeaderRow(string title, string value)
+            return new[]
+            {
+                SanitizeExcelText($"Report Type: {reportType}"),
+                SanitizeExcelText($"Summary Date Range: {detailDateFrom} - {detailDateTo}"),
+                SanitizeExcelText($"Daily Date Range: {dateFrom} - {dateTo}"),
+                SanitizeExcelText($"Generated By: {generatedBy}"),
+                SanitizeExcelText($"Generated On: {generatedOn}")
+            };
+        }
+
+        private static void WriteReportHeader(OpenXmlWriter writer,
+            string[] reportHeader, uint columnIndex)
+        {
+            foreach (string value in reportHeader)
             {
                 writer.WriteStartElement(new Row());
-
-                writer.WriteElement(CreateTextCell(title, columnIndex));       // Header
-                writer.WriteElement(CreateTextCell(value, columnIndex + 1));   // Value
-
+                writer.WriteElement(CreateTextCell("", columnIndex));
+                writer.WriteElement(CreateTextCell(value, columnIndex + 1));
                 writer.WriteEndElement();
             }
-
-            WriteHeaderRow("", $"Report Type: {pReportType}");
-            WriteHeaderRow("", $"Summary Date Range: {pDetailDateFrom} - {pDetailDateTo}");
-            WriteHeaderRow("", $"Daily Date Range: {pDateFrom} - {pDateTo}");
-            WriteHeaderRow("", $"Generated By: {pGeneratedBy}");
-            WriteHeaderRow("", $"Generated On: {pGeneratedOn}");
-
-            // Blank Row
             writer.WriteStartElement(new Row());
             writer.WriteEndElement();
         }
