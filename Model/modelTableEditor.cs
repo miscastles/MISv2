@@ -25,7 +25,7 @@ namespace MIS.Model
 
                 List<string> rTableList = new List<string>();
 
-                dbAPI.ExecuteAPI("GET", "View", "Table List", "", "Advance Detail", "", "ViewAdvanceDetail");
+                dbAPI.ExecuteAPI("GET", "View", "Dev-Tool Table-List", "", "Advance Detail", "", "ViewAdvanceDetail");
                 if (!clsGlobalVariables.isAPIResponseOK) return rTableList;
 
                 if (!dbAPI.isNoRecordFound())
@@ -50,7 +50,7 @@ namespace MIS.Model
 
                 List<string> rTableContents = new List<string>();
 
-                dbAPI.ExecuteAPI("GET", "View", "Table Rows", sTable + clsFunction.sPipe + iPage, "Advance Detail", "", "ViewAdvanceDetail");
+                dbAPI.ExecuteAPI("GET", "View", "Dev-Tool Table-Rows", sTable + clsFunction.sPipe + iPage, "Advance Detail", "", "ViewAdvanceDetail");
                 if (!clsGlobalVariables.isAPIResponseOK) return rTableContents;
 
                 if (!dbAPI.isNoRecordFound())
@@ -79,7 +79,7 @@ namespace MIS.Model
 
                 List<string> rFunctionList = new List<string>();
 
-                dbAPI.ExecuteAPI("GET", "View", "Function List", "", "Advance Detail", "", "ViewAdvanceDetail");
+                dbAPI.ExecuteAPI("GET", "View", "Dev-Tool Function-List", "", "Advance Detail", "", "ViewAdvanceDetail");
                 if (!clsGlobalVariables.isAPIResponseOK) return rFunctionList;
 
                 if (!dbAPI.isNoRecordFound())
@@ -153,7 +153,7 @@ namespace MIS.Model
 
                 List<string> rRoutineList = new List<string>();
 
-                dbAPI.ExecuteAPI("GET", "View", "Routine List", "", "Advance Detail", "", "ViewAdvanceDetail");
+                dbAPI.ExecuteAPI("GET", "View", "Dev-Tool Routine-List", "", "Advance Detail", "", "ViewAdvanceDetail");
                 if (!clsGlobalVariables.isAPIResponseOK) return rRoutineList;
 
                 if (!dbAPI.isNoRecordFound())

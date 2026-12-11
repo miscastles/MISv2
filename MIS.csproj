@@ -27,7 +27,7 @@
     <UpdatePeriodically>false</UpdatePeriodically>
     <UpdateRequired>false</UpdateRequired>
     <MapFileExtensions>true</MapFileExtensions>
-    <ApplicationRevision>77</ApplicationRevision>
+    <ApplicationRevision>79</ApplicationRevision>
     <ApplicationVersion>3.0.0.%2a</ApplicationVersion>
     <UseApplicationTrust>false</UseApplicationTrust>
     <CreateDesktopShortcut>true</CreateDesktopShortcut>
@@ -329,6 +329,7 @@
     <Compile Include="Controller\IDController.cs" />
     <Compile Include="Controller\ImportMasterController.cs" />
     <Compile Include="Controller\IRDetailController.cs" />
+    <Compile Include="Controller\modelServicingController.cs" />
     <Compile Include="Controller\MSPDetailController.cs" />
     <Compile Include="Controller\MSPMasterController.cs" />
     <Compile Include="Controller\ParticularController.cs" />
@@ -1119,6 +1120,7 @@
     </Compile>
     <Compile Include="Model\clsVendor.cs" />
     <Compile Include="Model\modelBankTemplateIRRow.cs" />
+    <Compile Include="Model\modelBase.cs" />
     <Compile Include="Model\modelDashboard.cs" />
     <Compile Include="Model\modelExcel.cs" />
     <Compile Include="Model\modelExpensesDetail.cs" />
@@ -1132,6 +1134,8 @@
     <Compile Include="Model\modelPrivacyMaster.cs" />
     <Compile Include="Model\modelSearch.cs" />
     <Compile Include="Model\modelSerialSearch.cs" />
+    <Compile Include="Model\modelServicing.cs" />
+    <Compile Include="Model\modelServicingSN.cs" />
     <Compile Include="Model\modelStock.cs" />
     <Compile Include="Model\modelTableEditor.cs" />
     <Compile Include="Model\modelZoning.cs" />

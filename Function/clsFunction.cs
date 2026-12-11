@@ -950,6 +950,20 @@ namespace MIS
             return sTemp;
         }
 
+        public static void SetNullStringsToEmpty(object model)
+        {
+            if (model == null) return;
+
+            foreach (var p in model.GetType().GetProperties())
+            {
+                if (p.PropertyType != typeof(string)) continue;
+                if (!p.CanRead || !p.CanWrite) continue;
+                if (p.GetValue(model) != null) continue;
+
+                p.SetValue(model, "");
+            }
+        }
+
         public int GetImportCSVRowIndex(DataGridView obj, ImportType iType)
         {
             int iColCount = 3;
