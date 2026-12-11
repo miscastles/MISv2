@@ -1,0 +1,43 @@
+CHANGELOG
+Date: December 11, 2026
+Developer: Raiden K. Fernando
+
+========================================================
+CHANGES
+
+=====================================================
+
+frmServiceJobOrder.cs
+> Removed dependency to ServiceController introduced new and optimized version "modelServicingController"
+> Removed api unecessary calls effectively reducing data load time 
+> Removed unused hidden designer items
+> Reduced unused hidden designer items size to optmize form speed
+
+frmTerminalFSR.cs
+> Removed dependency to ServiceController and introduced new and optmized version "modelServicingController"
+
+modelBase.cs, modelServicing, modelServicingSN
+> Introduced new classes and modelbase as a wrapper to clean code that uses null if string empty on model variables
+
+modelTableEditor.cs
+> Fixed issue where sp condition blocks dont match causing the table, routines, function fetches to not work
+
+========================================================
+FILES / MODULES AFFECTED
+========================================================
+
+- frmServiceJobOrder.cs
+- frmTerminalFSR.cs
+- modelBase.cs, modelServicing.cs, modelServicingSN
+- modelTableEditor.cs
+
+- Table List > Dev-Tool Table-List
+- Table Rows > Dev-Tool Table-Rows
+- Function List > Dev-Tool Function-List
+- Routine List > Dev-Tool Routine-List
+
+========================================================
+STATUS
+========================================================
+
+Completed / For Testing
