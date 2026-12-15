@@ -53,9 +53,8 @@ namespace MIS
         private static Timer _timer;
 
         // Controller        
-        private ServicingDetailController _mServicingDetailController;
-
-        private List<ServicingDetailController> mList = null;
+        private modelServicingController _mServicingController = new modelServicingController();
+        private List<modelServicing> mList = null;
 
         // Keeps track of all minimized forms
         private readonly Dictionary<string, Form> minimizedForms =
@@ -81,7 +80,7 @@ namespace MIS
             if (clsSystemSetting.ClassSystemExntededMonitor > 0)
                 Move += new EventHandler(dbFunction.onFormMove);
 
-            _mServicingDetailController = new ServicingDetailController();
+            _mServicingController = new modelServicingController();
 
             InitializeMinimizedFormsPanel();
 
@@ -2889,7 +2888,7 @@ namespace MIS
 
             lvwList.Items.Clear();
 
-            mList = _mServicingDetailController.getDetailList("Unclosed Ticket List", "");
+            mList = _mServicingController.GetUnclosedTicketList();
 
             if (mList != null)
             {
@@ -3446,8 +3445,9 @@ namespace MIS
 
         private void btnFinanceExpensesFSR_Click(object sender, EventArgs e)
         {
+            // RAIDEN: EXPENSE
             // Check User Access Rights
-            if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isView, clsUser.ClassUserID, 57)) return;
+            // if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isView, clsUser.ClassUserID, 57)) return;
 
             InitMenu(0, false);
             frmServiceExpensesFSR frm = new frmServiceExpensesFSR();

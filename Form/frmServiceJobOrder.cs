@@ -1756,6 +1756,7 @@ namespace MIS
                 CurSIMSN = dbFunction.CheckAndSetStringValue(txtCurSIMSN.Text),
                 CurDockID = dbFunction.CheckAndSetNumericValue(txtCurDockID.Text),
                 CurDockSN = dbFunction.CheckAndSetStringValue(txtCurDockSN.Text),
+                Counter = clsFunction.sZero,
                 RequestNo = dbFunction.CheckAndSetStringValue(txtRequestNo.Text),
                 ServiceDateTime = dbFunction.CheckAndSetStringValue(pReqInstallationDate + " " + pReqInstallationTime),
                 ServiceDate = dbFunction.CheckAndSetStringValue(pReqInstallationDate),

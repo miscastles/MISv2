@@ -1,0 +1,30 @@
+﻿CHANGELOG
+Date: December 15, 2026
+Developer: Raiden K. Fernando
+
+====================================================================================
+CHANGES
+====================================================================================
+
+frmMain.cs, frmMUpdateMerchantSN.cs, frmMUpdateRequestID.cs, frmMUpdateServiceStatus.cs, frmTerminalFSR.cs
+> Removed ServiceController dependency
+> Revised ServiceController use ( modelServicingController ) to decouple hardcoded variables from controller to actual models
+
+ucCurrentSNInfo.cs, ucFSRInfo.cs, ucMerchantDetail.cs, ucMerchantInfo.cs, ucMerchantRepInfo.cs, ucReplaceSNInfo, ucServiceInfo.cs, ucVendorRepInfo.cs
+> Removed ServiceController dependency
+
+====================================================================================
+FILES / MODULES AFFECTED
+====================================================================================
+
+- frmMain.cs
+- frmMUpdateMerchantSN.cs
+- frmMUpdateRequestID.cs
+- frmMUpdateServiceStatus.cs
+- frmTerminalFSR.cs
+
+====================================================================================
+STATUS
+====================================================================================
+
+Completed / For Testing

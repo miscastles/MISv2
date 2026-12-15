@@ -12,26 +12,12 @@ namespace MIS
         private clsFunction dbFunction;
 
         // Controller
-        private ServicingDetailController _mServicingDetailController;
-
-#if ENABLE_COMPOSITED
-                protected override CreateParams CreateParams
-                {
-                    get
-                    {
-                        CreateParams cp = base.CreateParams;
-                        cp.ExStyle |= 0x02000000;
-                        return cp;
-                    }
-                }
-#endif
+        private modelServicingController _mServicingController = new modelServicingController();
+        private modelServicing _mServicingDetailController = new modelServicing();
 
         public frmMUpdateServiceStatus()
         {
             InitializeComponent();
-
-            // Initialize the controller object
-            _mServicingDetailController = new ServicingDetailController();
         }
 
         private void btnMinimize_Click(object sender, EventArgs e)
@@ -68,11 +54,9 @@ namespace MIS
 
             modelSearch.HoldClear();
 
-            _mServicingDetailController = _mServicingDetailController.getServicingInfo(
-                $"{dbFunction.CheckAndSetNumericValue(clsSearch.ClassServiceNo.ToString())}{clsDefines.gPipe}" +
-                $"{dbFunction.CheckAndSetNumericValue(clsSearch.ClassIRIDNo.ToString())}");
+            _mServicingDetailController = _mServicingController.GetServicingAdditionalInfo(clsSearch.ClassServiceNo, clsSearch.ClassIRIDNo);
 
-            if (_mServicingDetailController == null || _mServicingDetailController.ServiceNo <= 0)
+            if (!_mServicingDetailController.isRecordExists)
             {
                 dbFunction.SetMessageBox("Servicing data not found.", clsDefines.FIELD_CHECK_MSG, clsFunction.IconType.iInformation);
                 return isValid;
