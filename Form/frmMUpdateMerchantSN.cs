@@ -19,19 +19,6 @@ namespace MIS
 
         // Controller
         private IRDetailController _mIRDetailController;
-        private ServicingDetailController _mServicingDetailController;
-
-#if ENABLE_COMPOSITED
-                protected override CreateParams CreateParams
-                {
-                    get
-                    {
-                        CreateParams cp = base.CreateParams;
-                        cp.ExStyle |= 0x02000000;
-                        return cp;
-                    }
-                }
-#endif
 
         public frmMUpdateMerchantSN()
         {
@@ -44,7 +31,6 @@ namespace MIS
 
             // Initialize the controller object
             _mIRDetailController = new IRDetailController();
-            _mServicingDetailController = new ServicingDetailController();
         }
 
         private void btnMinimize_Click(object sender, EventArgs e)
@@ -194,7 +180,6 @@ namespace MIS
                         txtTerminalModel.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 9);
                         txtTerminalStatus.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 5);
                         txtTerminalLocation.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 13);
-                        
                     }
                 }
                 

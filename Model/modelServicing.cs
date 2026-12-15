@@ -7,6 +7,7 @@ namespace MIS.Model
     {
         [JsonIgnore]
         public bool isRecordExists { get; set; }
+        public int TCount { get; set; }
 
         // Service
         public int ServiceNo { get; set; }

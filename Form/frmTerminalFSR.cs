@@ -33,7 +33,6 @@ namespace MIS
         private clsReportFunc dbReportFunc;
 
         // Controller
-        private ServicingDetailController _mServicingDetailController;
         private modelServicingController _mServicingController = new modelServicingController();
 
         private TypeController _mTypeController;
@@ -68,7 +67,6 @@ namespace MIS
             dbFunction.setDoubleBuffer(lvwRaw, true);
 
             // Initialize the controller object
-            _mServicingDetailController = new ServicingDetailController();
             _mTypeController = new TypeController();
             _mHelpDeskController = new HelpDeskController();
         }
@@ -4085,14 +4083,12 @@ namespace MIS
                 }
 
                 // fill additional info
-                ServicingDetailController data = _mServicingDetailController.getInfo(txtSearchServiceNo.Text + clsFunction.sPipe + txtIRIDNo.Text);
-                if (data != null)
-                {
-                    txtABillingType.Text = data.BillingType;
-                    txtSource.Text = txtASource.Text = data.Source;
-                    txtCategory.Text = txtACategory.Text = data.Category;
-                    txtSubCategory.Text = txtASubCategory.Text = data.SubCategory;
-                }
+                modelServicing rAdditional = _mServicingController.GetServicingAdditionalInfo(dbFunction.ParseIntegerValue(txtSearchServiceNo.Text), dbFunction.ParseIntegerValue(txtIRIDNo.Text));
+
+                txtABillingType.Text = rAdditional.BillingType;
+                txtSource.Text = txtASource.Text = rAdditional.Source;
+                txtCategory.Text = txtACategory.Text = rAdditional.Category;
+                txtSubCategory.Text = txtASubCategory.Text = rAdditional.SubCategory;
             }
         }
 
@@ -4107,11 +4103,6 @@ namespace MIS
 
             txtFSRDateTime.Text = sProcessDate + " " + sProcessTime;
             txtFSRDate.Text = sProcessDate;
-        }
-
-        private void panel28_Paint(object sender, PaintEventArgs e)
-        {
-
         }
 
         private void EnableDateTimeEntry(bool isEnable)

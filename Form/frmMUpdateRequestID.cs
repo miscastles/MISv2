@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Diagnostics;
 using MIS.Controller;
+using MIS.Model;
 
 namespace MIS
 {
@@ -18,26 +19,11 @@ namespace MIS
         private clsFunction dbFunction;
 
         // Controller
-        private ServicingDetailController _mServicingDetailController;
-
-#if ENABLE_COMPOSITED
-                protected override CreateParams CreateParams
-                {
-                    get
-                    {
-                        CreateParams cp = base.CreateParams;
-                        cp.ExStyle |= 0x02000000;
-                        return cp;
-                    }
-                }
-#endif
+        private modelServicingController _mServicingController = new modelServicingController();
 
         public frmMUpdateRequestID()
         {
             InitializeComponent();
-
-            // Initialize the controller object
-            _mServicingDetailController = new ServicingDetailController();
         }
 
         private void btnMinimize_Click(object sender, EventArgs e)
@@ -67,7 +53,7 @@ namespace MIS
                     break;
             }
         }
-        
+
         private void frmMUpdateRequestID_Load(object sender, EventArgs e)
         {
             Cursor.Current = Cursors.WaitCursor;
@@ -114,22 +100,17 @@ namespace MIS
                 return;
             }
 
-            // update
-            clsSearch.ClassAdvanceSearchValue = dbFunction.CheckAndSetNumericValue(txtServiceNo.Text) + clsFunction.sPipe +
-                dbFunction.CheckAndSetNumericValue(txtIRIDNo.Text) + clsFunction.sPipe +
-                dbFunction.CheckAndSetStringValue(txtNewRequestID.Text);
-
-            dbFunction.parseDelimitedString(clsSearch.ClassAdvanceSearchValue, clsDefines.gPipe, 1);
-
             // checks if request id of fsr and jo is 
             if (dbFunction.isValidID(txtFSRNo.Text))
             {
-                if (!_mServicingDetailController.IRNo.Equals(_mServicingDetailController.IRNo_fsr))
+                modelServicing rServicing = _mServicingController.GetServicingAdditionalInfo(dbFunction.ParseIntegerValue(txtServiceNo.Text), dbFunction.ParseIntegerValue(txtIRIDNo.Text));
+
+                if (!rServicing.IRNo.Equals(rServicing.IRNo_fsr))
                 {
                     dbFunction.SetMessageBox(
                         "Request ID mismatch detected." + "\n\n" +
-                        "Job Order Request ID: " + _mServicingDetailController.IRNo + "\n" +
-                        "FSR Request ID: " + _mServicingDetailController.IRNo_fsr + "\n" +
+                        "Job Order Request ID: " + rServicing.IRNo + "\n" +
+                        "FSR Request ID: " + rServicing.IRNo_fsr + "\n" +
                         "Please check before updating the Request ID.",
                         "Request ID mismatch",
                         clsFunction.IconType.iError);
@@ -138,17 +119,18 @@ namespace MIS
                 }
             }
 
-            dbAPI.ExecuteAPI("PUT", "Update", "Update Service RequestID", clsSearch.ClassAdvanceSearchValue , "", "", "UpdateCollectionDetail");
+            // update
+            clsSearch.ClassAdvanceSearchValue = dbFunction.CheckAndSetNumericValue(txtServiceNo.Text) + clsFunction.sPipe +
+                dbFunction.CheckAndSetNumericValue(txtIRIDNo.Text) + clsFunction.sPipe +
+                dbFunction.CheckAndSetStringValue(txtNewRequestID.Text);
+
+            dbFunction.parseDelimitedString(clsSearch.ClassAdvanceSearchValue, clsDefines.gPipe, 1);
+
+            dbAPI.ExecuteAPI("PUT", "Update", "Update Service RequestID", clsSearch.ClassAdvanceSearchValue, "", "", "UpdateCollectionDetail");
 
             dbFunction.SetMessageBox("Request ID update completed", clsDefines.FIELD_CHECK_MSG, clsFunction.IconType.iInformation);
 
             btnClear_Click(this, e);
-
-        }
-
-        private void btnSearchMerchant_Click(object sender, EventArgs e)
-        {
-
         }
 
         private void btnSearchService_Click(object sender, EventArgs e)
@@ -164,45 +146,43 @@ namespace MIS
                 Cursor.Current = Cursors.WaitCursor;
 
                 // fill additional info
-                _mServicingDetailController = _mServicingDetailController.getServicingInfo($"{dbFunction.CheckAndSetNumericValue(clsSearch.ClassServiceNo.ToString())}{clsDefines.gPipe}{dbFunction.CheckAndSetNumericValue(clsSearch.ClassIRIDNo.ToString())}");
+                modelServicing rServicing = _mServicingController.GetServicingAdditionalInfo(clsSearch.ClassServiceNo, clsSearch.ClassIRIDNo);
 
-                if (_mServicingDetailController != null)
+                if (rServicing.isRecordExists)
                 {
                     // fill control information
-                    txtJobType.Text = _mServicingDetailController.JobType.ToString();
-                    txtServiceNo.Text = _mServicingDetailController.ServiceNo.ToString();
-                    txtFSRNo.Text = _mServicingDetailController.FSRNo.ToString();
-                    txtIRIDNo.Text = _mServicingDetailController.IRIDNo.ToString();
-                    txtMerchantID.Text = _mServicingDetailController.MerchantID.ToString();
-                    txtJobTypeDesc.Text = _mServicingDetailController.ServiceJobTypeDescription;
-                    txtServiceStatus.Text = _mServicingDetailController.ServiceStatus.ToString();
+                    txtJobType.Text = rServicing.JobType.ToString();
+                    txtServiceNo.Text = rServicing.ServiceNo.ToString();
+                    txtFSRNo.Text = rServicing.FSRNo.ToString();
+                    txtIRIDNo.Text = rServicing.IRIDNo.ToString();
+                    txtMerchantID.Text = rServicing.MerchantID.ToString();
+                    txtJobTypeDesc.Text = rServicing.ServiceJobTypeDescription;
+                    txtServiceStatus.Text = rServicing.ServiceStatus.ToString();
 
-                    txtSearchIRNo.Text = txtCurrentRequestID.Text = _mServicingDetailController.IRNo;
+                    txtSearchIRNo.Text = txtCurrentRequestID.Text = rServicing.IRNo;
 
-                    ucMerchantInfo.loadData(_mServicingDetailController);
-                    ucServiceInfo.loadData(_mServicingDetailController);
-                    ucFSRInfo.loadData(_mServicingDetailController);
-                    ucCurrentSNInfo.loadData(_mServicingDetailController);
-                    ucReplaceSNInfo.loadData(_mServicingDetailController);
-                    ucMerchantRepInfo.loadData(_mServicingDetailController);
-                    ucVendorRepInfo.loadData(_mServicingDetailController);
+                    ucMerchantInfo.loadData(rServicing);
+                    ucServiceInfo.loadData(rServicing);
+                    ucFSRInfo.loadData(rServicing);
+                    ucCurrentSNInfo.loadData(rServicing);
+                    ucReplaceSNInfo.loadData(rServicing);
+                    ucMerchantRepInfo.loadData(rServicing);
+                    ucVendorRepInfo.loadData(rServicing);
 
                     btnSave.Enabled = true;
-
                     txtCurrentRequestID.ReadOnly = true;
-                    txtCurrentRequestID.BackColor = Color.FromArgb(192, 255, 255);
 
                     txtNewRequestID.ReadOnly = false;
                     txtNewRequestID.BackColor = Color.White;
 
-                    dbFunction.isValidRequestID(_mServicingDetailController.IRNo, _mServicingDetailController.IRNo_fsr);
+                    dbFunction.isValidRequestID(rServicing.IRNo, rServicing.IRNo_fsr);
 
                     // checks if jo has a an fsr
                     if (!dbFunction.isValidID(txtFSRNo.Text))
                     {
                         dbFunction.SetMessageBox(
                             "This Job Order has no FSR yet." + "\n\n" +
-                            "Service No.: " + _mServicingDetailController.ServiceNo.ToString() + "\n" +
+                            "Service No.: " + rServicing.ServiceNo.ToString() + "\n" +
                             "Request ID: " + txtSearchIRNo.Text,
                             "No FSR",
                             clsFunction.IconType.iInformation);
@@ -216,20 +196,23 @@ namespace MIS
                 {
                     dbFunction.SetMessageBox("No record found.", clsDefines.FIELD_CHECK_MSG, clsFunction.IconType.iInformation);
                 }
-                
+
                 Cursor.Current = Cursors.Default;
             }
         }
 
         private void btnNoRequestID_Click(object sender, EventArgs e)
-        {   
+        {
             if (!dbFunction.fPromptConfirmation("Are you sure to let the system generate REQUEST ID?")) return;
-            
-            if (txtJobTypeDesc.Text.Equals(clsGlobalVariables.STATUS_INSTALLATION_DESC))
-                dbAPI.GenerateID(true, txtNewRequestID, txtIRIDNo, "IR Detail", clsDefines.CONTROLID_PREFIX_IR);
-            else
-                dbAPI.GenerateID(true, txtNewRequestID, txtServiceNo, "Servicing Detail", clsDefines.CONTROLID_PREFIX_NO_REQUESTID);
 
+            if (txtJobTypeDesc.Text.Equals(clsGlobalVariables.STATUS_INSTALLATION_DESC))
+            {
+                dbAPI.GenerateID(true, txtNewRequestID, txtIRIDNo, "IR Detail", clsDefines.CONTROLID_PREFIX_IR);
+            }
+            else
+            {
+                dbAPI.GenerateID(true, txtNewRequestID, txtServiceNo, "Servicing Detail", clsDefines.CONTROLID_PREFIX_NO_REQUESTID);
+            }
         }
 
         private void getIRInfo()
@@ -242,7 +225,7 @@ namespace MIS
 
                 if (dbFunction.isValidDescription(json))
                 {
-                    txtRequestID.Text = dbAPI.GetValueFromJSONString(json, clsDefines.TAG_IRNO);                    
+                    txtRequestID.Text = dbAPI.GetValueFromJSONString(json, clsDefines.TAG_IRNO);
                 }
             }
         }

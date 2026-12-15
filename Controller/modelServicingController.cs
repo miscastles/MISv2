@@ -225,5 +225,23 @@ namespace MIS.Controller
             pServicing.AssignedSIMID = rSIMID;
             pServicing.AssignedSIMSN = rParts[2];
         }
+
+        public List<modelServicing> GetUnclosedTicketList()
+        {
+            List<modelServicing> rList = new List<modelServicing>();
+
+            dbAPI.ExecuteAPI("GET", "View", "Unclosed Ticket List", "", "Advance Detail", "", "ViewAdvanceDetail");
+
+            if (dbAPI.isNoRecordFound()) return rList;
+
+            for (int i = 0; i < clsArray.ID.Length; i++)
+            {
+                modelServicing rItem = JFunc.Deserialized<modelServicing>(clsArray.detail_info[i]);
+
+                if (rItem != null) rList.Add(rItem);
+            }
+
+            return rList;
+        }
     }
 }
