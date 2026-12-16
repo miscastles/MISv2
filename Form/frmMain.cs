@@ -3447,7 +3447,7 @@ namespace MIS
         {
             // RAIDEN: EXPENSE
             // Check User Access Rights
-            // if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isView, clsUser.ClassUserID, 57)) return;
+            if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isView, clsUser.ClassUserID, 57)) return;
 
             InitMenu(0, false);
             frmServiceExpensesFSR frm = new frmServiceExpensesFSR();
