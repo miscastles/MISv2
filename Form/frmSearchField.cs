@@ -42,7 +42,7 @@ namespace MIS
         private MSPMasterController _mMSPMasterController;
         private TypeController _mTypeController;
         private HelpDeskController _mHelpDeskController;
-        private ExpensesController _mExpensesController;
+        private modelExpensesController _mExpensesController;
 
         private bool isQRDeliverySearch;
         private IList<QRDeliveryHistoryItem> qrDeliveryRecords;
@@ -61,7 +61,7 @@ namespace MIS
             _mMSPMasterController = new MSPMasterController();
             _mTypeController = new TypeController();
             _mHelpDeskController = new HelpDeskController();
-            _mExpensesController = new ExpensesController();
+            _mExpensesController = new modelExpensesController();
         }
 
         public frmSearchField(IList<QRDeliveryHistoryItem> records) : this()
@@ -855,32 +855,34 @@ namespace MIS
 
                 case SearchType.iExpensesMaster:
 
-                    List<modelExpensesMaster> detailList = _mExpensesController.getDetailList<modelExpensesMaster>("Expenses Transaction Master", dbFunction.CheckAndSetStringValue(txtSearch.Text));
+                    List<modelExpensesMaster> detailList = _mExpensesController.GetMasterList(dbFunction.CheckAndSetStringValue(txtSearch.Text));
 
-                    if (detailList != null)
+                    foreach (modelExpensesMaster _mDetail in detailList)
                     {
-                        foreach (modelExpensesMaster _mDetail in detailList)
-                        {
-                            lineno++;
-                            ListViewItem item = new ListViewItem(lineno.ToString());
-                            item.SubItems.Add(_mDetail.ExpensesNo.ToString());
-                            item.SubItems.Add(_mDetail.FEID.ToString());
-                            item.SubItems.Add(_mDetail.ExpensesDate.ToString("MM-dd-yyyy"));
-                            item.SubItems.Add(_mDetail.ReferenceNo.ToString());
-                            item.SubItems.Add(_mDetail.FEName.ToString());
-                            item.SubItems.Add(_mDetail.TotalAmount.ToString("0.00"));
-                            item.SubItems.Add(_mDetail.Remarks.ToString());
-                            item.SubItems.Add(_mDetail.CreatedBy.ToString());
-                            item.SubItems.Add(_mDetail.CreatedDate.ToString("MM-dd-yyyy"));
+                        DateTime dExpensesDate;
+                        DateTime dCreatedDate;
 
-                            lvwSearch.Items.Add(item);
-                        }
+                        string pExpensesDate = DateTime.TryParse(_mDetail.ExpensesDate, out dExpensesDate) ? dExpensesDate.ToString("MM-dd-yyyy") : _mDetail.ExpensesDate;
+                        string pCreatedDate = DateTime.TryParse(_mDetail.CreatedDate, out dCreatedDate) ? dCreatedDate.ToString("MM-dd-yyyy") : _mDetail.CreatedDate;
 
-                        dbFunction.ListViewAlternateBackColor(lvwSearch);
+                        lineno++;
+                        ListViewItem item = new ListViewItem(lineno.ToString());
+                        item.SubItems.Add(_mDetail.ExpensesNo.ToString());
+                        item.SubItems.Add(_mDetail.FEID.ToString());
+                        item.SubItems.Add(pExpensesDate);
+                        item.SubItems.Add(_mDetail.ReferenceNo);
+                        item.SubItems.Add(_mDetail.FEName);
+                        item.SubItems.Add(_mDetail.TotalAmount.ToString("0.00"));
+                        item.SubItems.Add(_mDetail.Remarks);
+                        item.SubItems.Add(_mDetail.CreatedBy);
+                        item.SubItems.Add(pCreatedDate);
+
+                        lvwSearch.Items.Add(item);
                     }
 
-                    break;
+                    dbFunction.ListViewAlternateBackColor(lvwSearch);
 
+                    break;
             }
 
             lblSearchStatus.Text = lvwSearch.Items.Count.ToString() + " " + "record(s) found.";

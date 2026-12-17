@@ -7335,7 +7335,6 @@
             this.panel28.Name = "panel28";
             this.panel28.Size = new System.Drawing.Size(480, 74);
             this.panel28.TabIndex = 312;
-            this.panel28.Paint += new System.Windows.Forms.PaintEventHandler(this.panel28_Paint);
             // 
             // panel30
             // 

@@ -33,7 +33,6 @@ namespace MIS
         private int iAPIResponseCounter;
 
         // Controller
-        private ServicingDetailController _mServicingDetailController = new ServicingDetailController();
         private TypeController _mTypeController = new TypeController();
         private TerminalController _mTerminalController = new TerminalController();
 
@@ -8806,7 +8805,7 @@ namespace MIS
             if (isNoRecordFound() == false)
             {
                 obj.Items.Clear();
-                while (clsArray.MapID.Length > i)
+                while (clsArray.MapID.Length > i)   
                 {
                     // Add to List
                     iLineNo++;

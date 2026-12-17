@@ -2303,19 +2303,6 @@ namespace MIS
 
         private void btnRemoveExpenses_Click(object sender, EventArgs e)
         {
-            if (dbFunction.isValidAmount(txtTExpenses.Text))
-            {
-                if (MessageBox.Show("Expenses will be removed.\n" +
-                                    "\n\n",
-                                    "Continue?", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button1) == DialogResult.No)
-                {
-                    return;
-                }
-
-                frmServiceExpenses.ResetHoldExpenses();
-                txtTExpenses.Text = clsFunction.sDefaultAmount;
-            }
-
         }
 
         private void btnAddExpenses_Click(object sender, EventArgs e)
@@ -2326,13 +2313,6 @@ namespace MIS
 
         private void btnSearchExpenses_Click(object sender, EventArgs e)
         {
-            frmServiceExpenses frm = new frmServiceExpenses();
-            frm.ShowDialog();
-
-            if (frm.fSelected)
-            {
-                txtTExpenses.Text = frm.sTExpenses;
-            }
         }
 
         //private void SaveServiceExpenses()

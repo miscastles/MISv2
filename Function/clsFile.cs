@@ -46,6 +46,9 @@ namespace MIS
         public string sOCRDataPath = "C:\\CASTLESTECH_MIS\\OCRData\\";
         public string sDownloadExpensesFSRPath = "C:\\CASTLESTECH_MIS\\DOWNLOAD\\EXPENSES\\";
 
+        // Services
+        public string sOCRServicePath = "C:\\CASTLESTECH_MIS\\SERVICES\\";
+
         // Images
         public string pNoImage = "C:\\CASTLESTECH_MIS\\IMAGE\\NoImage.jpg";
 

@@ -671,7 +671,6 @@
             this.btnSearchMerchant.TabIndex = 168;
             this.btnSearchMerchant.TabStop = false;
             this.btnSearchMerchant.Zoom = 10;
-            this.btnSearchMerchant.Click += new System.EventHandler(this.btnSearchMerchant_Click);
             // 
             // txtSearchMerchantName
             // 

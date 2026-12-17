@@ -1,0 +1,52 @@
+﻿﻿CHANGELOG
+Date: December 17, 2026
+Developer: Raiden K. Fernando
+
+========================================================
+CHANGES
+========================================================
+
+clsAPI.cs
+
+ExpensesController.cs, modelExpenseController.cs, modelOCRController.cs
+> Removed Tessarct OCR replace it with a standalone cmd application called ocr-service
+> ocr-service is built with an LLM based OCR library "PADDLE-OCR"
+
+frmExpenseFSR.cs, frmServiceExpenses.cs, frmTerminalFSR.cs
+> Delete these files because they are unused
+> Removed frmServiceExpenses dependency from frmTerminalFSR.cs
+
+frmSearchField
+> Revised to use the new modelExpenseController
+
+clsFile.cs
+> Added new folder called SERVICES to hold standalone helper programs for MIS Backoffice
+
+frmImportIR.cs
+> Fixed issue regarding multi merchant ( multiple mid singular tid ) is not supported
+> Added MID in the Import IR Row parameters
+** > This change is aimed to support FIUU BANK
+
+========================================================
+CHANGES NOTES
+========================================================
+
+The changes in the frmImportIR.cs is aimed to support FIUU BANK
+Due to FIUU's diffirence in IR Importation i had to make a non one app change
+In the DB-FIUU i changed the behaviour and removed the IR IMPORT ROW -> case 5 ( TID check entirely )
+Because of this IR Active checking is also affected but because multiple MID's could have single TID's in this bank the change is not an issue because we would not need to check for any active IR
+The checking for already installed terminals in JO has also changed due to this i have added MID + TID checking instead of the previous TID only checking 
+
+========================================================
+FILES / MODULES AFFECTED
+========================================================
+
+spCheckRecordExists -> Check Preinstalled Terminal
+spGetInfoDetail -> Import IR Row ( LOGIC FIUU CHANGE ONLY )
+spGetInfoDetail -> Import IR Row ( ALL BANKS ADDED MID ONLY )
+
+========================================================
+STATUS
+========================================================
+
+Completed / For Testing
