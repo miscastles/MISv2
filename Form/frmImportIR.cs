@@ -2821,7 +2821,8 @@ namespace MIS
                                      $"{txtMerchantAddress.Text}{clsDefines.gPipe}" +
                                      $"{txtMerchantRegion.Text}{clsDefines.gPipe}" +   
                                      $"{txtMerchantProvince.Text}{clsDefines.gPipe}" + 
-                                     $"{txtIRTID.Text}";
+                                     $"{txtIRTID.Text}{clsDefines.gPipe} +" +
+                                     $"{txtIRMID.Text}";
 
                 string pJSON = dbAPI.getInfoDetailJSON("Search", "IR Import Row Check", pCheckValue);
 
@@ -4850,7 +4851,8 @@ namespace MIS
                                      $"{address}{clsDefines.gPipe}" +
                                      $"{area1}{clsDefines.gPipe}" +
                                      $"{city}{clsDefines.gPipe}" +
-                                     $"{tid}";
+                                     $"{tid}{clsDefines.gPipe}" +
+                                     $"{mid}";
                 /*
                  ERROR CODES
                  0 = ok
@@ -5171,7 +5173,8 @@ namespace MIS
                                          $"{txtMerchantAddress.Text}{clsDefines.gPipe}" +
                                          $"{txtMerchantRegion.Text}{clsDefines.gPipe}" +
                                          $"{txtMerchantProvince.Text}{clsDefines.gPipe}" +
-                                         $"{txtIRTID.Text}";
+                                         $"{txtIRTID.Text}{clsDefines.gPipe}" +
+                                         $"{txtIRMID.Text}";
 
                     string pJSON = dbAPI.getInfoDetailJSON("Search", "IR Import Row Check", pCheckValue);
                     if (string.IsNullOrWhiteSpace(pJSON))

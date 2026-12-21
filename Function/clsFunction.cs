@@ -7949,5 +7949,14 @@ namespace MIS
                 lvw.EndUpdate();
             }
         }
+
+        public void FillComboBox<T>(ComboBox obj, List<T> pList, string pDisplayMember, string pValueMember)
+        {
+            obj.DataSource = null;
+            obj.DisplayMember = pDisplayMember;
+            obj.ValueMember = pValueMember;
+            obj.DataSource = pList;
+            obj.SelectedIndex = -1;
+        }
     }
 }

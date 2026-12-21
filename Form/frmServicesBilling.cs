@@ -145,7 +145,7 @@ namespace MIS
         private async Task<DataTable> setBilling(string Value)
         {
             DisabledCtrl();
-            DataTable Dt = await setBillingPreviewByMonth(dgv_BillingRecords, Value);
+            DataTable Dt = await setBillingPreviewByMonth   (dgv_BillingRecords, Value);
             EnabledCtrl();
 
             return Dt;

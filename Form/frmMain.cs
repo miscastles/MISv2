@@ -2526,8 +2526,7 @@ namespace MIS
             if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isView, clsUser.ClassUserID, 56)) return;
 
             InitMenu(0, false);
-            frmServicesBilling frm = new frmServicesBilling();
-            frm.Text = "BILLING";
+            frmServiceBilling frm = new frmServiceBilling();
             frm.WindowState = FormWindowState.Normal;
 
             RegisterForm(frm);
