@@ -2946,7 +2946,7 @@ namespace MIS
 
                 resizePanelTicket(mList.Count);
             }
-        }
+        }   
 
         private void lvwList_DoubleClick(object sender, EventArgs e)
         {
@@ -3701,13 +3701,13 @@ namespace MIS
 
         private void btnTableEditor_Click(object sender, EventArgs e)
         {
-            /*
+            
             if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isView, clsUser.ClassUserID, 59)) return;
             if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isDelete, clsUser.ClassUserID, 59)) return;
             if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isPrint, clsUser.ClassUserID, 59)) return;
             if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isUpdate, clsUser.ClassUserID, 59)) return;
             if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isAdd, clsUser.ClassUserID, 59)) return;
-            */
+            
 
             InitMenu(0, false);
             frmTableEditor frm = new frmTableEditor();
