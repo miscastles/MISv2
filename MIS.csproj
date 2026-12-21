@@ -351,6 +351,7 @@
     <Compile Include="Controller\ImportMasterController.cs" />
     <Compile Include="Controller\IRDetailController.cs" />
     <Compile Include="Controller\modelOCRController.cs" />
+    <Compile Include="Controller\modelServiceBillingController.cs" />
     <Compile Include="Controller\modelServicingController.cs" />
     <Compile Include="Controller\MSPDetailController.cs" />
     <Compile Include="Controller\MSPMasterController.cs" />
@@ -503,6 +504,12 @@
     </Compile>
     <Compile Include="Form\frmGenericInput.Designer.cs">
       <DependentUpon>frmGenericInput.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Form\frmServiceBilling.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Form\frmServiceBilling.Designer.cs">
+      <DependentUpon>frmServiceBilling.cs</DependentUpon>
     </Compile>
     <Compile Include="Form\frmSSerialNo.cs">
       <SubType>Form</SubType>
@@ -1144,6 +1151,7 @@
     <Compile Include="Model\modelPrivacyMaster.cs" />
     <Compile Include="Model\modelSearch.cs" />
     <Compile Include="Model\modelSerialSearch.cs" />
+    <Compile Include="Model\modelServiceBilling.cs" />
     <Compile Include="Model\modelServicing.cs" />
     <Compile Include="Model\modelServicingSN.cs" />
     <Compile Include="Model\modelStock.cs" />
@@ -1821,6 +1829,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Form\frmRegionDetail.resx">
       <DependentUpon>frmRegionDetail.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Form\frmServiceBilling.resx">
+      <DependentUpon>frmServiceBilling.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Form\frmServiceCall.resx">
       <DependentUpon>frmServiceCall.cs</DependentUpon>
