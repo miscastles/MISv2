@@ -1408,8 +1408,8 @@ namespace MIS
                     sRowSQL = "";
                     sRowSQL = "('" + (txtFEID.Text.Length > 0 ? txtFEID.Text : "0") + "'," +
                     sRowSQL + sRowSQL + "'" + (txtMBatchNo.Text.Length > 0 ? txtMBatchNo.Text : "0") + "'," +
-                    sRowSQL + sRowSQL + "'" + StrClean(dbFunction.CheckAndSetStringValue(txtSIMSN.Text)) + "'," +
-                    sRowSQL + sRowSQL + "'" + StrClean(dbFunction.CheckAndSetStringValue(txtSIMSN.Text)) + "'," +
+                    sRowSQL + sRowSQL + "'" + StrClean(dbFunction.CheckAndSetStringValue(txtSIMSN.Text)).Trim() + "'," +
+                    sRowSQL + sRowSQL + "'" + StrClean(dbFunction.CheckAndSetStringValue(txtSIMSN.Text)).Trim() + "'," +
                     sRowSQL + sRowSQL + "'" + clsSearch.ClassCarrierID + "'," +
                     sRowSQL + sRowSQL + "'" + cboMCarrier.Text + "'," +
                     sRowSQL + sRowSQL + "'" + cboMAllocation.Text + "'," +
@@ -2135,19 +2135,13 @@ namespace MIS
                     txtMRemarks.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 9);
 
                     // -----------------------------------------------------------------------------
-                    // Date 
+                    // Date
                     // -----------------------------------------------------------------------------
-                    string pTemp = "";
-                    pTemp = dbFunction.GetDateFromParse(dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 12), clsFunction.sValueDateFormat, clsFunction.sDateDefaultFormat);
-                    dteMDeliveryDate.Value = DateTime.Parse(pTemp);
-
-                    pTemp = dbFunction.GetDateFromParse(dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 13), clsFunction.sValueDateFormat, clsFunction.sDateDefaultFormat);
-                    dteMReceiveDate.Value = DateTime.Parse(pTemp);
-
-                    pTemp = dbFunction.GetDateFromParse(dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 14), clsFunction.sValueDateFormat, clsFunction.sDateDefaultFormat);
-                    dteMReleaseDate.Value = DateTime.Parse(pTemp);
+                    dbFunction.SetDatePickerValue(dteMDeliveryDate, dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 12));
+                    dbFunction.SetDatePickerValue(dteMReceiveDate, dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 13));
+                    dbFunction.SetDatePickerValue(dteMReleaseDate, dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 14));
                     // -----------------------------------------------------------------------------
-                    // Date 
+                    // Date
                     // -----------------------------------------------------------------------------
 
                     txtServiceNo.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 10);
@@ -2933,6 +2927,10 @@ namespace MIS
                     }
 
                     dbFunction.ListViewAlternateBackColor(lvwHistoryList);
+                }
+                else
+                {
+                    dbFunction.SetMessageBox($"SIM [{txtSIMSN.Text}] has no installation history." + "\n\n" + "No successful installation found", "Service history", clsFunction.IconType.iInformation);
                 }
             }
             

@@ -215,47 +215,6 @@ namespace MIS.AppMainActivity
             }
         }
 
-        private void getReportDetails(CrystalReportViewer rptViewer, ReportClass rptFile, string rptfileName, DataTable Dt)
-        {
-            string reportFullPath = Path.Combine("C:\\CASTLESTECH_MIS\\REPORTS\\", rptfileName);
-            Debug.WriteLine($"\nRerport Path: {reportFullPath}");
-
-            if (!File.Exists(reportFullPath))
-            {
-                MessageBox.Show($"\nReport Path [{reportFullPath}] \nFile not found!");
-                return;
-            }
-
-            try
-            {
-                //DataSet Ds = GetReportDetails();
-
-                // Check Result
-                if (Dt == null)
-                {
-                    MessageBox.Show("Invalid Report Details. Check parameters", "Report could not be created", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
-                }
-
-                // Process Report
-                rptFile.Load(reportFullPath);
-                rptFile.SetDataSource(Dt);
-
-                // Init Objects
-                InitializedObjects(rptFile);
-
-                // Load Report
-                rptViewer.ReportSource = rptFile;
-                rptViewer.ToolPanelView = ToolPanelViewType.None; // hide toggle tree view
-
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"{ex.Message}\n[{reportFullPath}]", "Report could not be created", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-        }
-
         // Set details and generate report
         private static void GenerateReport(string searchBy, string searchValue, string Sql, ReportClass reportDocs, CrystalReportViewer rptViewer)
         {

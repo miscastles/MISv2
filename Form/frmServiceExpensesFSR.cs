@@ -21,7 +21,6 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Web.Services.Description;
 using System.Windows.Forms;
-using System.Globalization;
 using static MIS.AppData.ConstData.Api;
 using static MIS.Function.AppUtilities;
 
@@ -32,14 +31,12 @@ namespace MIS
         private clsAPI dbAPI;
         private clsFunction dbFunction;
         private clsFile dbFile;
-        private clsReceiptImageProcessor dbReceiptImageProcessor;
         private string pExpenseFTPHost = $"{clsGlobalVariables.strFTPURL}/{clsGlobalVariables.strFTPUploadPath}/expenses/{clsSearch.ClassBankCode}";
 
         // Controller
-        private ServicingDetailController _mServicingDetailController;
-        private IRDetailController _mIRDetailController;
-        private ZoningController _mZoningController;
-        private ExpensesController _mExpensesController;
+        private modelServicingController _mServicingController;
+        private modelExpensesController _mExpensesController;
+        private modelOCRController _mOCRController;
 
         private bool fEdit = false;
 
@@ -54,11 +51,9 @@ namespace MIS
             dbFunction.setDoubleBuffer(lvwServiceList, true);
             dbFunction.setDoubleBuffer(lvwReceiptList, true);
 
-            // Initialize the controller object
-            _mServicingDetailController = new ServicingDetailController();
-            _mIRDetailController = new IRDetailController();
-            _mZoningController = new ZoningController();
-            _mExpensesController = new ExpensesController();
+            _mServicingController = new modelServicingController();
+            _mExpensesController = new modelExpensesController();
+            _mOCRController = new modelOCRController();
         }
 
         private void btnExit_Click(object sender, EventArgs e)
@@ -87,7 +82,6 @@ namespace MIS
 
             dbAPI = new clsAPI();
             dbFunction = new clsFunction();
-            dbReceiptImageProcessor = new clsReceiptImageProcessor();
             dbFile = new clsFile();
 
             lblHeader.Text = dbFunction.getSystemEnvironmentLabel($"{formName}");
@@ -277,7 +271,7 @@ namespace MIS
                 // -------------------------------------------------
                 // update syncID -> Expenses Trans Detail
                 // -------------------------------------------------               
-                List<modelExpensesDetail> detailList = _mExpensesController.getDetailList<modelExpensesDetail>("Expense Reference List", txtExpenseReferenceNo.Text);
+                List<modelExpensesDetail> detailList = _mExpensesController.GetDetailList(txtExpenseReferenceNo.Text);
                 if (detailList != null)
                 {
                     foreach (modelExpensesDetail _mDetail in detailList)
@@ -372,10 +366,9 @@ namespace MIS
                     dbFunction.ClearListViewItems(lvwServiceList);
                     dbFunction.ClearListViewItems(lvwReceiptList);
 
-                    // search expenses master info
-                    modelExpensesMaster model = _mExpensesController.geMastertInfo(clsSearch.ClassExpensesNo);
+                    modelExpensesMaster model = _mExpensesController.GetMasterInfo(clsSearch.ClassExpensesNo);
 
-                    if (model != null)
+                    if (model.isRecordExists)
                     {
                         clsSearch.ClassServiceNo = model.ServiceNo;
                         clsSearch.ClassIRIDNo = model.IRIDNo;
@@ -496,9 +489,9 @@ namespace MIS
         {
             if (dbFunction.isValidID(txtExpensesNo.Text))
             {
-                modelExpensesMaster model = _mExpensesController.geMastertInfo(int.Parse(txtExpensesNo.Text));
+                modelExpensesMaster model = _mExpensesController.GetMasterInfo(dbFunction.ParseIntegerValue(txtExpensesNo.Text));
 
-                if (model != null)
+                if (model.isRecordExists)
                 {
                     txtExpenseReferenceNo.Text = model.ReferenceNo;
                     txtCreatedDate.Text = model.CreatedBy;
@@ -721,27 +714,20 @@ namespace MIS
 
             try
             {
-                // -------------------------------------------------------------
-                // Fill additional info
-                // -------------------------------------------------------------
-                _mServicingDetailController = _mServicingDetailController.getServicingInfo($"{pServiceNo}{clsDefines.gPipe}{pIRIDNo}");
+                modelServicing rServicing = _mServicingController.GetServicingAdditionalInfo(dbFunction.ParseIntegerValue(pServiceNo), dbFunction.ParseIntegerValue(pIRIDNo));
 
-                ServiceNo = $"{_mServicingDetailController.ServiceNo}";
-                JobType = $"{_mServicingDetailController.JobType}";
-                IRIDNo = $"{_mServicingDetailController.IRIDNo}";
-                RequestID = $"{_mServicingDetailController.IRNo}";
-                Merchant = $"{_mServicingDetailController.MerchantName}";
-                TID = $"{_mServicingDetailController.TID}";
-                MID = $"{_mServicingDetailController.MID}";
-                JobTypeDescription = $"{_mServicingDetailController.ServiceJobTypeDescription}";
-                ActionMade = $"{_mServicingDetailController.ActionMade}".Trim();
-                FEName = $"{_mServicingDetailController.FEName}";
-                MerchantID = $"{_mServicingDetailController.MerchantID}";
+                ServiceNo = $"{rServicing.ServiceNo}";
+                JobType = $"{rServicing.JobType}";
+                IRIDNo = $"{rServicing.IRIDNo}";
+                RequestID = $"{rServicing.IRNo}";
+                Merchant = $"{rServicing.MerchantName}";
+                TID = $"{rServicing.TID}";
+                MID = $"{rServicing.MID}";
+                JobTypeDescription = $"{rServicing.ServiceJobTypeDescription}";
+                ActionMade = $"{rServicing.ActionMade}".Trim();
+                FEName = $"{rServicing.FEName}";
+                MerchantID = $"{rServicing.MerchantID}";
 
-                // -------------------------------------------------------------
-                // Validate Action Made
-                // Only SUCCESS or NEGATIVE can be added
-                // -------------------------------------------------------------
                 if (!dbFunction.isValidDescription(ActionMade))
                 {
                     dbFunction.SetMessageBox(
@@ -755,9 +741,6 @@ namespace MIS
                     return;
                 }
 
-                // -------------------------------------------------------------
-                // Validate Field Engineer
-                // -------------------------------------------------------------
                 if (!dbFunction.isValidDescription(FEName))
                 {
                     dbFunction.SetMessageBox(
@@ -783,9 +766,7 @@ namespace MIS
                     return;
                 }
 
-                if (!txtFEName.Text.Trim().Equals(
-                        FEName.Trim(),
-                        StringComparison.OrdinalIgnoreCase))
+                if (!txtFEName.Text.Trim().Equals(FEName.Trim(), StringComparison.OrdinalIgnoreCase))
                 {
                     dbFunction.SetMessageBox(
                         $"Service #{ServiceNo} cannot be added.\n\n" +
@@ -800,10 +781,6 @@ namespace MIS
                     return;
                 }
 
-
-                // -------------------------------------------------------------
-                // Prevent duplicate Service #
-                // -------------------------------------------------------------
                 foreach (ListViewItem item in lvwServiceList.Items)
                 {
                     string existingServiceNo = item.SubItems[1].Text;
@@ -820,13 +797,9 @@ namespace MIS
                     }
                 }
 
-                // -------------------------------------------------------------
-                // Add Service to ListView
-                // -------------------------------------------------------------
                 int lineNo = lvwServiceList.Items.Count + 1;
 
-                ListViewItem lvi =
-                    new ListViewItem(lineNo.ToString());
+                ListViewItem lvi = new ListViewItem(lineNo.ToString());
 
                 lvi.SubItems.Add(ServiceNo);
                 lvi.SubItems.Add(IRIDNo);
@@ -972,7 +945,6 @@ namespace MIS
 
         private void btnGenerateReport_Click(object sender, EventArgs e)
         {
-            // Reference No
             if (!dbFunction.isValidDescription(txtExpenseReferenceNo.Text))
             {
                 dbFunction.SetMessageBox("Reference number must not be blank.", clsDefines.FIELD_CHECK_MSG, clsFunction.IconType.iWarning);
@@ -1058,7 +1030,6 @@ namespace MIS
             dbFunction.GetIDFromFile("Expense List", cboExpenseType.Text);
             clsSearch.ClassExpensesID = clsSearch.ClassOutFileID;
 
-            // populate model
             modelExpensesDetail model = new modelExpensesDetail();
             model.ExpensesID = clsSearch.ClassExpensesID;
             model.ExpensesType = cboExpenseType.Text;
@@ -1074,21 +1045,17 @@ namespace MIS
             addExpensesToExpensesList(model);
 
             txtTotalExpenses.Text = $"{ComputeTotalAmount(lvwExpenseList, 6)}";
-
-            // clear entry
+            
             initExpensesEntry();
-
         }
 
         private void addExpensesToExpensesList(modelExpensesDetail pModel)
         {
             if (pModel == null)
+            {
                 return;
+            }
 
-
-            // -------------------------------------------------------------
-            // Prevent exact duplicate expense entry
-            // -------------------------------------------------------------
             foreach (ListViewItem item in lvwExpenseList.Items)
             {
                 string existingExpensesID = item.SubItems[1].Text.Trim();
@@ -1101,17 +1068,12 @@ namespace MIS
                 string existingMerchant = item.SubItems[8].Text.Trim();
                 string existingReceiptFileName = item.SubItems[9].Text.Trim();
 
-                // ---------------------------------------------------------
-                // Compare values
-                // ---------------------------------------------------------
-                bool sameExpensesID =
-                    existingExpensesID.Equals(
+                bool sameExpensesID = existingExpensesID.Equals(
                         pModel.ExpensesID.ToString(),
                         StringComparison.OrdinalIgnoreCase
                     );
 
-                bool sameExpensesDate =
-                    existingExpensesDate.Equals(
+                bool sameExpensesDate = existingExpensesDate.Equals(
                         pModel.ExpensesDate?.Trim(),
                         StringComparison.OrdinalIgnoreCase
                     );
@@ -1125,31 +1087,23 @@ namespace MIS
                     out existingAmountValue
                 );
 
-                bool sameAmount =
-                    existingAmountValue == pModel.Amount;
-
-                bool sameRemarks =
-                    existingRemarks.Equals(
+                bool sameAmount = existingAmountValue == pModel.Amount;
+                bool sameRemarks = existingRemarks.Equals(
                         pModel.Remarks?.Trim() ?? "",
                         StringComparison.OrdinalIgnoreCase
                     );
 
-                bool sameMerchant =
-                    existingMerchant.Equals(
+                bool sameMerchant = existingMerchant.Equals(
                         pModel.Merchant?.Trim() ?? "",
                         StringComparison.OrdinalIgnoreCase
                     );
 
-                bool sameReceiptFileName =
-                    existingReceiptFileName.Equals(
+                bool sameReceiptFileName = existingReceiptFileName.Equals(
                         pModel.Merchant?.Trim() ?? "",
                         StringComparison.OrdinalIgnoreCase
                     );
 
 
-                // ---------------------------------------------------------
-                // Exact duplicate
-                // ---------------------------------------------------------
                 if (sameExpensesID &&
                     sameExpensesDate &&
                     sameAmount &&
@@ -1172,48 +1126,22 @@ namespace MIS
                 }
             }
 
-
-            // -------------------------------------------------------------
-            // Add Expenses to ListView
-            // -------------------------------------------------------------
             int iLineNo = lvwExpenseList.Items.Count + 1;
 
-            ListViewItem lvi = new ListViewItem(iLineNo.ToString());
+            ListViewItem lvw = new ListViewItem(iLineNo.ToString());
 
+            lvw.SubItems.Add(pModel.ExpensesID.ToString());
+            lvw.SubItems.Add(pModel.ExpensesType ?? "");
+            lvw.SubItems.Add(pModel.ExpensesDate ?? "");
+            lvw.SubItems.Add(pModel.LocationFrom ?? "");
+            lvw.SubItems.Add(pModel.LocationTo ?? "");
+            lvw.SubItems.Add(pModel.Amount.ToString());
+            lvw.SubItems.Add(pModel.Remarks ?? "");
+            lvw.SubItems.Add(pModel.Merchant ?? "");
+            lvw.SubItems.Add(pModel.ReceiptFileName ?? "");
+            lvw.Tag = pModel;
 
-            // ExpensesID
-            lvi.SubItems.Add(pModel.ExpensesID.ToString());
-
-            // Expenses Type
-            lvi.SubItems.Add(pModel.ExpensesType ?? "");
-
-            // Expenses Date
-            lvi.SubItems.Add(pModel.ExpensesDate ?? "");
-
-            // Location From
-            lvi.SubItems.Add(pModel.LocationFrom ?? "");
-
-            // Location To
-            lvi.SubItems.Add(pModel.LocationTo ?? "");
-
-            // Amount
-            lvi.SubItems.Add(pModel.Amount.ToString());
-
-            // Remarks
-            lvi.SubItems.Add(pModel.Remarks ?? "");
-
-            // Merchant
-            lvi.SubItems.Add(pModel.Merchant ?? "");
-
-            // Receipt FileName
-            lvi.SubItems.Add(pModel.ReceiptFileName ?? "");
-
-            // -------------------------------------------------------------
-            // Store model for Edit / Save / Delete
-            // -------------------------------------------------------------
-            lvi.Tag = pModel;
-
-            lvwExpenseList.Items.Add(lvi);
+            lvwExpenseList.Items.Add(lvw);
         }
 
         private void btnServiceRemove_Click(object sender, EventArgs e)
@@ -1236,54 +1164,34 @@ namespace MIS
         private void btnExpenseRemove_Click(object sender, EventArgs e)
         {
             dbFunction.removeItemListView(lvwExpenseList, false);
-
             txtTotalExpenses.Text = $"{ComputeTotalAmount(lvwExpenseList, 6)}";
-        }
-
-        private void btnExpenseClearAll_Click(object sender, EventArgs e)
-        {
-            dbFunction.ClearListViewItems(lvwExpenseList);
-
-            initExpensesEntry();
-
-            txtTotalExpenses.Text = $"{ComputeTotalAmount(lvwExpenseList, 6)}";
-            txtTotalExpenses.Text = "0.00";
-            cboExpenseType.Focus();
         }
 
         private void lvwExpenseList_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (lvwExpenseList.SelectedItems.Count == 0)
+            {
                 return;
+            }
 
             ListViewItem item = lvwExpenseList.SelectedItems[0];
 
             if (item.Tag == null)
+            {
                 return;
+            }
 
             modelExpensesDetail modelDetail = item.Tag as modelExpensesDetail;
 
             if (modelDetail == null)
+            {
                 return;
+            }
 
-
-            // -------------------------------------------------------------
-            // Load selected expense to entry fields
-            // -------------------------------------------------------------
-
-            // Expense Type
             cboExpenseType.Text = modelDetail.ExpensesType ?? "";
-
-            // Expense Amount
             txtExpenseAmount.Text = modelDetail.Amount.ToString();
-
-            // Remarks
             txtExpensesRemarks.Text = modelDetail.Remarks ?? "";
-
-            // Location From
             txtLocationFrom.Text = modelDetail.LocationFrom;
-
-            // Location To
             txtLocationTo.Text = modelDetail.LocationTo;
         }
 
@@ -1392,7 +1300,6 @@ namespace MIS
             using (OpenFileDialog openFile = new OpenFileDialog())
             {
                 openFile.Title = "Select Receipt Images";
-
                 openFile.Filter =
                     "Image Files (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg|" +
                     "PNG Images (*.png)|*.png|" +
@@ -1465,23 +1372,22 @@ namespace MIS
                             );
                         }
 
-                        // Select the last added receipt - preview
                         lvwReceiptList.SelectedItems.Clear();
                         item.Selected = true;
                         item.Focused = true;
                         item.EnsureVisible();
                         lvwReceiptList_SelectedIndexChanged(this, e);
 
+                        promptReceiptResult(item);
                     }
+
                 }
                 finally
                 {
                     Cursor.Current = Cursors.Default;
                 }
 
-                // Compute Amount
                 txtTotalReceptAmount.Text = $"{ComputeTotalAmount(lvwReceiptList, 2)}";
-
                 dbFunction.RefreshCountListView(txtTReceiptCount, lvwReceiptList);                
             }
 
@@ -1490,10 +1396,18 @@ namespace MIS
 
         private void btnReceiptEdit_Click(object sender, EventArgs e)
         {
-            if (dbFunction.isValidCount(lvwReceiptList.Items.Count))
+            if (lvwReceiptList.SelectedItems.Count == 0)
             {
-                EditReceipt(lvwReceiptList);
+                dbFunction.SetMessageBox(
+                    "Please select a receipt to edit.",
+                    "Receipt",
+                    clsFunction.IconType.iInformation
+                );
+
+                return;
             }
+
+            editReceipt(lvwReceiptList.SelectedItems[0]);
         }
 
         private void btnReceiptDelete_Click(object sender, EventArgs e)
@@ -1512,7 +1426,6 @@ namespace MIS
             cboExpenseType.SelectedIndex = 0;
             txtExpenseAmount.Text = "0.00";
             txtExpensesRemarks.Text = "";
-            chkExpensensRemarks.Checked = false;
 
             InitDate();
 
@@ -1536,19 +1449,6 @@ namespace MIS
                 btnSearchServiceNos.Enabled = true;
                 dbFunction.SetButtonIconImage(btnSearchServiceNos);
 
-            }
-        }
-
-        private void chkExpensensRemarks_CheckedChanged(object sender, EventArgs e)
-        {
-            if (chkExpensensRemarks.Checked)
-            {
-                txtExpensesRemarks.Text = "N/A";
-            }
-            else
-            {
-                txtExpensesRemarks.Text = "";
-                txtExpensesRemarks.Focus();
             }
         }
 
@@ -1582,17 +1482,10 @@ namespace MIS
                 ["ReceiptDate"] = "0000-00-00"
             };
 
-            string pOCRText = dbReceiptImageProcessor.ExtractText(pImagePath);
+            modelOCR rOCR = _mOCRController.GetOCRResult(pImagePath);
 
-            decimal? dReceiptAmount = dbReceiptImageProcessor.ExtractTransactionAmount(pOCRText);
-
-            string pReceiptDate = dbReceiptImageProcessor.ExtractTransactionDate(pOCRText);
-
-            // Default Amount = 0 if OCR cannot extract amount
-            pOCRResult["Amount"] = dReceiptAmount ?? 0;
-
-            // Default Date = 0000-00-00 if OCR cannot extract date
-            pOCRResult["ReceiptDate"] = string.IsNullOrWhiteSpace(pReceiptDate) ? "0000-00-00" : pReceiptDate;
+            pOCRResult["Amount"] = rOCR.Amount ?? 0;
+            pOCRResult["ReceiptDate"] = string.IsNullOrWhiteSpace(rOCR.ReceiptDate) ? "0000-00-00" : rOCR.ReceiptDate;
 
             return pOCRResult;
         }
@@ -1611,11 +1504,7 @@ namespace MIS
 
             try
             {
-                pbReceiptPreview.Image = dbReceiptImageProcessor.CreatePreview(
-                    item.Tag.ToString(),
-                    ReceiptPreviewMode.Original
-                );
-
+                pbReceiptPreview.Image = _mOCRController.GetPreview(item.Tag.ToString());
                 pbReceiptPreview.SizeMode = PictureBoxSizeMode.Zoom;
             }
             finally
@@ -1906,42 +1795,17 @@ namespace MIS
 
             ListViewItem item = lvwReceiptList.SelectedItems[0];
 
-            // =========================================
-            // RECEIPT DATE
-            // =========================================
-            string pDate = item.SubItems[3].Text.Trim();
+            setExpenseEntryFromReceipt(item);
 
-            DateTime dDate;
-
-            if (DateTime.TryParse(pDate, out dDate))
-            {
-                dtExpenseDate.Value = dDate;
-            }
-
-            // =========================================
-            // RECEIPT AMOUNT
-            // =========================================
-            string pAmount = item.SubItems[2].Text.Trim();
-
-            decimal dAmount;
-
-            if (decimal.TryParse(
-                pAmount,
-                NumberStyles.Number,
-                CultureInfo.InvariantCulture,
-                out dAmount))
-            {
-                txtExpenseAmount.Text = dAmount.ToString("0.00");
-            }
-            else
-            {
-                txtExpenseAmount.Text = "0.00";
-            }
-
-            // generate filename
-            int selectedIndex = lvwReceiptList.SelectedIndices[0] + 1;
-
-            txtReceiptFileName.Text = genFileName(txtExpenseReferenceNo.Text,dbFunction.getCurrentDate(),selectedIndex);
+            dbFunction.SetMessageBox(
+                "Receipt details copied to the expense entry.\n\n" +
+                "Amount: " + txtExpenseAmount.Text + "\n" +
+                "Date: " + dtExpenseDate.Value.ToString("MM-dd-yyyy") + "\n" +
+                "Receipt: " + txtReceiptFileName.Text + "\n\n" +
+                "Complete the expense type, remarks and merchant, then add the expense.",
+                clsDefines.CONFIRMATION_MSG,
+                clsFunction.IconType.iInformation
+            );
         }
 
         private void fillMerchant()
@@ -2029,54 +1893,133 @@ namespace MIS
             Cursor.Current = Cursors.Default;
         }
 
-        private void EditReceipt(ListView listView)
+        private bool editReceipt(ListViewItem item)
         {
-            if (listView.SelectedItems.Count == 0)
-            {
-                MessageBox.Show(
-                    "Please select a receipt to edit.",
-                    "Receipt",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+            DateTime dReceiptDate;
+            decimal dReceiptAmount;
 
-                return;
+            if (!DateTime.TryParse(item.SubItems[3].Text, out dReceiptDate))
+            {
+                dReceiptDate = DateTime.Today;
             }
 
-            ListViewItem item = listView.SelectedItems[0];
+            decimal.TryParse(item.SubItems[2].Text.Replace(",", ""), NumberStyles.Number, CultureInfo.InvariantCulture, out dReceiptAmount);
 
-            DateTime receiptDate;
-            decimal receiptAmount;
-
-            Debug.WriteLine($"Receipt Amount: [{item.SubItems[2].Text}]");
-            Debug.WriteLine($"Receipt Date: [{item.SubItems[3].Text}]");
-
-            if (!DateTime.TryParse(item.SubItems[3].Text, out receiptDate))
-            {
-                receiptDate = DateTime.Today;
-            }
-
-            decimal.TryParse(
-                item.SubItems[2].Text.Replace(",", ""),
-                out receiptAmount);
-
-            using (frmGenericInput frm =
-                new frmGenericInput(receiptDate, receiptAmount))
+            using (frmGenericInput frm = new frmGenericInput(dReceiptDate, dReceiptAmount))
             {
                 frm.DialogTitle = "Edit Receipt";
                 frm.DateLabel = "Receipt Date";
                 frm.AmountLabel = "Receipt Amount";
 
-                if (frm.ShowDialog(this) == DialogResult.OK)
-                {
-                    // Update selected ListView row
-                    item.SubItems[2].Text =
-                        frm.AmountValue.ToString("###0.00");
-                    
-                    item.SubItems[3].Text =
-                        frm.DateValue.ToString("MM/dd/yyyy");
+                if (frm.ShowDialog(this) != DialogResult.OK) return false;
 
-                    
-                }
+                item.SubItems[2].Text = frm.AmountValue.ToString("0.00");
+                item.SubItems[3].Text = frm.DateValue.ToString("MM-dd-yyyy");
+            }
+
+            txtTotalReceptAmount.Text = $"{ComputeTotalAmount(lvwReceiptList, 2)}";
+
+            displayList();
+
+            return true;
+        }
+
+        private void setExpenseEntryFromReceipt(ListViewItem item)
+        {
+            DateTime dDate;
+            decimal dAmount;
+
+            if (DateTime.TryParse(item.SubItems[3].Text.Trim(), out dDate))
+            {
+                dtExpenseDate.Value = dDate;
+            }
+
+            decimal.TryParse(item.SubItems[2].Text.Trim(), NumberStyles.Number, CultureInfo.InvariantCulture, out dAmount);
+
+            txtExpenseAmount.Text = dAmount.ToString("0.00");
+            txtReceiptFileName.Text = genFileName(txtExpenseReferenceNo.Text, dbFunction.getCurrentDate(), item.Index + 1);
+        }
+
+        private void promptReceiptResult(ListViewItem item)
+        {
+            string pFileName = item.SubItems[1].Text;
+            string pAmount = item.SubItems[2].Text;
+            string pDate = item.SubItems[3].Text;
+
+            bool fAmountRead = dbFunction.isValidAmount(pAmount);
+            bool fDateRead = dbFunction.isValidDescription(pDate) && pDate != "0000-00-00";
+
+            if (!fAmountRead && !fDateRead)
+            {
+                dbFunction.SetMessageBox(
+                    "The receipt could not be read.\n\n" +
+                    "Receipt: " + pFileName + "\n\n" +
+                    "Please enter the amount and date.",
+                    "Receipt",
+                    clsFunction.IconType.iWarning
+                );
+
+                if (editReceipt(item)) setExpenseEntryFromReceipt(item);
+
+                return;
+            }
+
+            bool fUseValues = dbFunction.fPromptConfirmation(
+                "Receipt read.\n\n" +
+                "Receipt: " + pFileName + "\n" +
+                "Amount: " + (fAmountRead ? pAmount : "not detected") + "\n" +
+                "Date: " + (fDateRead ? pDate : "not detected") + "\n\n" +
+                "Are these values correct?\n\n" +
+                "Yes - use them for the expense entry.\n" +
+                "No - correct them first.");
+
+            if (!fUseValues && !editReceipt(item)) return;
+
+            setExpenseEntryFromReceipt(item);
+        }
+
+        private void pbReceiptPreview_DoubleClick(object sender, EventArgs e)
+        {
+            if (!isValidReceiptPreview()) return;
+
+            ListViewItem item = lvwReceiptList.SelectedItems[0];
+
+            string pReceiptSource = item.Tag.ToString();
+            bool fLocalFile = File.Exists(pReceiptSource);
+
+            JObject imageData = new JObject
+            {
+                ["FileName"] = item.SubItems[1].Text,
+                ["Amount"] = item.SubItems[2].Text,
+                ["ReceiptDate"] = item.SubItems[3].Text,
+                ["FTPFileName"] = fLocalFile ? clsDefines.gNull : pReceiptSource,
+                ["IsUploaded"] = !fLocalFile
+            };
+
+            string pImageURL = pReceiptSource;
+
+            if (!fLocalFile)
+            {
+                pImageURL =
+                    dbAPI.getAPISSLEnable() +
+                    clsGlobalVariables.strAPIServerIPAddress.TrimEnd('/') + "/" +
+                    clsGlobalVariables.strAPIFolder.Trim('/', '\\') + "/" +
+                    clsGlobalVariables.strFTPUploadPath.Trim('/', '\\') + "/expenses/" +
+                    clsSearch.ClassBankCode.ToLowerInvariant() + "/" +
+                    Uri.EscapeDataString(pReceiptSource);
+            }
+
+            using (frmImagePreview frm = new frmImagePreview(imageData.ToString(), pImageURL))
+            {
+                frm.ShowDialog(this);
+            }
+
+            bool isValidReceiptPreview()
+            {
+                if (lvwReceiptList.SelectedItems.Count == 0) return false;
+                if (lvwReceiptList.SelectedItems[0].Tag == null) return false;
+
+                return true;
             }
         }
     }

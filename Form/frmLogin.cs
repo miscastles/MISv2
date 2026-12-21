@@ -26,6 +26,9 @@ namespace MIS
         private clsINI dbINI;
         private clsFile dbFile;
 
+        private Color defaultFormBackColor;
+        private Color defaultPanelLeftBackColor;
+
         public bool IsSwitchBankMode { get; set; } = false;
 
         protected override CreateParams CreateParams
@@ -41,6 +44,9 @@ namespace MIS
         public frmLogin()
         {
             InitializeComponent();
+
+            defaultFormBackColor = this.BackColor;
+            defaultPanelLeftBackColor = pnlLeft.BackColor;
             //AdminRelauncher();
         }
 
@@ -81,23 +87,34 @@ namespace MIS
             // Create app required folder
             dbFile.CreateAppRequiredFolder();
 
-            dbFunction.updateSytemDateFormat();
+            dbFunction.updateSytemDateFormat()  ;
             
             fillBankSelection(); // load bank list
-            
+
             // Reload switch bank from frmMain
             if (AppSession.BankCode != null)
             {
                 cboBank.Text = AppSession.BankName;
                 btnOK.Focus();
             }
-            
+            else
+            {
+                loadRememberMe();
+            }
+
             Cursor.Current = Cursors.Default;
         }
 
         private void frmLogin_Activated(object sender, EventArgs e)
         {
-            cboBank.Focus();
+            if (chkboxRememberMe.Checked && txtUserName.Text.Length > 0)
+            {
+                txtPassword.Focus();
+            }
+            else
+            {
+                cboBank.Focus();
+            }
         }
         private void InitTextBox()
         {
@@ -227,6 +244,7 @@ namespace MIS
                     AppSession.BankName = clsSearch.ClassBankDisplayName;
                     AppSession.Username = txtUserName.Text;
                     AppSession.Password = txtPassword.Text;
+                    saveRememberMe();
 
                     string message = "Welcome to " + clsSystemSetting.ClassApplicationName
                                                      + "\n\n" + clsUser.ClassUserFullName.Trim()
@@ -300,21 +318,6 @@ namespace MIS
         private void btnMinimize_Click(object sender, EventArgs e)
         {
             this.WindowState = FormWindowState.Minimized;
-        }
-
-        private void chkShow_CheckedChanged(object sender, EventArgs e)
-        {
-            switch (chkShow.Checked)
-            {
-                case true:
-                    txtPassword.UseSystemPasswordChar = false;
-                    chkShow.Text = "Hide";
-                    break;
-                case false:
-                    txtPassword.UseSystemPasswordChar = true;
-                    chkShow.Text = "Show";
-                    break;
-            }
         }
 
         private void txtUserName_KeyDown(object sender, KeyEventArgs e)
@@ -445,7 +448,7 @@ namespace MIS
             frmChangePassword frm = new frmChangePassword();
             frm.ShowDialog();
         }
-        
+
         private void cboBank_SelectedIndexChanged(object sender, EventArgs e)
         {
             imgBankLogo.Visible = false;
@@ -459,10 +462,14 @@ namespace MIS
 
                 imgBankLogo.Visible = true;
                 dbFunction.InitBankLogo(imgBankLogo);
-
-                lblAPIDetail.Text = dbFunction.GetURLDetail();
             }
-                
+            else
+            {
+                pnlLeft.BackColor = defaultPanelLeftBackColor;
+                this.BackColor = defaultFormBackColor;
+            }
+
+            lblAPIDetail.Text = dbFunction.GetURLDetail();
         }
 
         private void getBankInfo()
@@ -695,5 +702,51 @@ namespace MIS
 
         }
 
+        private void btnShowPassword_Click(object sender, EventArgs e)
+        {
+            txtPassword.UseSystemPasswordChar = !txtPassword.UseSystemPasswordChar;
+        }
+
+        private void loadRememberMe()
+        {
+            dbINI.InitUserSetting();
+
+            chkboxRememberMe.Checked = dbINI.Read("_RememberMe", "RememberMe") == "1";
+
+            if (!chkboxRememberMe.Checked) return;
+
+            string sBankCode = dbINI.Read("_BankCode", "BankCode");
+            string sUserName = dbINI.Read("_UserName", "UserName");
+
+            List<clsBank> banks = cboBank.DataSource as List<clsBank>;
+
+            if (banks != null && banks.Any(b => b.Code == sBankCode))
+                cboBank.SelectedValue = sBankCode;
+
+            txtUserName.Text = sUserName;
+        }
+
+        private void saveRememberMe()
+        {
+            dbINI.InitUserSetting();
+
+            if (chkboxRememberMe.Checked)
+            {
+                dbINI.Write("_RememberMe", "RememberMe", "1");
+                dbINI.Write("_BankCode", "BankCode", clsSearch.ClassBankCode);
+                dbINI.Write("_UserName", "UserName", txtUserName.Text);
+            }
+            else
+            {
+                dbINI.Write("_RememberMe", "RememberMe", "0");
+                dbINI.Write("_BankCode", "BankCode", "");
+                dbINI.Write("_UserName", "UserName", "");
+            }
+        }
+
+        private void chkboxShowPassword_CheckedChanged(object sender, EventArgs e)
+        {
+            txtPassword.UseSystemPasswordChar = !chkboxShowPassword.Checked;
+        }
     }
 }

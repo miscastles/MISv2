@@ -411,5 +411,11 @@ namespace MIS
             clsSystemSetting.ClassSystemEnvironment = this.Read("_Environment", "Environment");
 
         }
+
+        public void InitUserSetting()
+        {
+            string FullPath = dbFile.sSettingPath + "UserSetting.ini";
+            this.INIFile(FullPath);
+        }
     }
 }

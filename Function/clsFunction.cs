@@ -1,4 +1,5 @@
-﻿using Microsoft.Win32;
+﻿using Google.Protobuf.WellKnownTypes;
+using Microsoft.Win32;
 using MIS.Enums;
 using MIS.Model;
 using Newtonsoft.Json;
@@ -155,6 +156,9 @@ namespace MIS
         public static int isNotActive = 0;
         public static int isActive = 1;
 
+        // fetching connection
+        public bool vConnectionFailed = false;
+
         private clsFile dbFile = new clsFile();
 
         private Dictionary<int, TabPage> hiddenTabs = new Dictionary<int, TabPage>();
@@ -163,7 +167,7 @@ namespace MIS
         {
             iClientID, iClientName,
             iMerchantID, iMerchantName, iMerchantAddress,
-            iFEID, iFEName,          
+            iFEID, iFEName,
             iSPID, iSPName,
             iEMPID,
             iParticularID,
@@ -946,6 +950,20 @@ namespace MIS
             return sTemp;
         }
 
+        public static void SetNullStringsToEmpty(object model)
+        {
+            if (model == null) return;
+
+            foreach (var p in model.GetType().GetProperties())
+            {
+                if (p.PropertyType != typeof(string)) continue;
+                if (!p.CanRead || !p.CanWrite) continue;
+                if (p.GetValue(model) != null) continue;
+
+                p.SetValue(model, "");
+            }
+        }
+
         public int GetImportCSVRowIndex(DataGridView obj, ImportType iType)
         {
             int iColCount = 3;
@@ -1176,7 +1194,8 @@ namespace MIS
 
             return sTime;
         }
-        public void ImportToDummyDataGrid(DataGridView obj, string sSheetName, string sPathFileName)
+
+        public void ImportToDummyDataGrid(DataGridView obj, string sSheetName, string sPathFileName, bool isNormalizeDate = false)   // ← NEW parameter
         {
             try
             {
@@ -1215,9 +1234,16 @@ namespace MIS
                         DataRow dr = dt.NewRow();
                         for (int col = 1; col <= colCount; col++)
                         {
-                            string rawValue = worksheet.Cells[row, col].Text?.Trim() ?? "";
+                            var cell = worksheet.Cells[row, col];
+                            string rawValue;
 
-                            //dr[col - 1] = worksheet.Cells[row, col].Text;
+                            // ← NEW: a real Excel date (no time) is always passed on as yyyy/MM/dd,
+                            //   whatever the cell's display format or the PC's date setting
+                            if (isNormalizeDate && cell.Value is DateTime dtCell && dtCell.TimeOfDay == TimeSpan.Zero)
+                                rawValue = dtCell.ToString("yyyy/MM/dd", CultureInfo.InvariantCulture);
+                            else
+                                rawValue = cell.Text?.Trim() ?? "";
+
                             dr[col - 1] = StrClean(rawValue);
                         }
                         dt.Rows.Add(dr);
@@ -1232,7 +1258,6 @@ namespace MIS
                 SetMessageBox($"Excel Import Error:\n\n{ex.Message}", "Error", IconType.iError);
             }
         }
-
 
         public string GetDateFromParse(string sDateTime, string sDateFormat, string sOutDateFormat)
         {
@@ -1506,7 +1531,7 @@ namespace MIS
 
             func(obj.Controls);
         }
-        
+
         public void InitDateTimePicker(string format, Control parent)
         {
             foreach (Control ctrl in parent.Controls)
@@ -1556,7 +1581,7 @@ namespace MIS
             {
                 SetMessageBox($"Exceptional error {ex.Message}", "ClearDataGrid", IconType.iError);
             }
-            
+
 
             //if (obj.RowCount > 0)
             //{
@@ -1631,7 +1656,7 @@ namespace MIS
             {
                 SetMessageBox($"Unable to generate report:\n\n{ex.Message}", "ProcessReport", IconType.iError);
             }
-            
+
         }
 
         public string FormatDate(string sFromFormat, string sToFormat, string sDate)
@@ -1855,6 +1880,7 @@ namespace MIS
 
             return sTemp;
         }
+
         public string CheckAndSetNumericValue(string sValue)
         {
             string sTemp = "";
@@ -1879,6 +1905,13 @@ namespace MIS
             return iValue;
         }
 
+        public int ParseIntegerValue(string sValue)
+        {
+            int iResult;
+            int.TryParse((sValue ?? "").Trim(), out iResult);
+            return iResult;
+        }
+
         public string AddSingleQuote(string sValue)
         {
             string sTemp = "";
@@ -1892,7 +1925,7 @@ namespace MIS
 
             return sTemp;
         }
-        
+
         public string CheckAndSetDatePickerValueToDate(DateTimePicker obj)
         {
             string sTemp = sDateFormat;
@@ -4420,7 +4453,7 @@ namespace MIS
             else if (pDescription.Equals(clsGlobalVariables.STATUS_HOLD_DESC))
                 color = Color.FromArgb(77, 77, 77);
             else if (pDescription.Equals(clsGlobalVariables.STATUS_CANCEL_DESC))
-                color = Color.FromArgb(128, 0, 0);  
+                color = Color.FromArgb(128, 0, 0);
             else
                 color = Color.FromArgb(0, 0, 0);
 
@@ -4551,6 +4584,8 @@ namespace MIS
             int iLineNo = 0;
             string sHint = "";
             bool isOutput = false;
+
+            vConnectionFailed = false;
 
             Debug.WriteLine("--isValidDataGridValue--");
             Debug.WriteLine("pFileName=" + pFileName);
@@ -4838,7 +4873,7 @@ namespace MIS
 
                         if (!isValidDate)
                         {
-                            sRequestDate = clsDefines.DEV_DATE;                            
+                            sRequestDate = clsDefines.DEV_DATE;
                         }
 
                         sFormattedDate = requestDate.ToString("yyyy-MM-dd");
@@ -4879,11 +4914,22 @@ namespace MIS
                         string sRequestDate = dataGridView.Rows[i].Cells[iRequestDate].Value.ToString();
                         string sMerchantName = dataGridView.Rows[i].Cells[iDBAName].Value.ToString();
 
-                        if (!dbAPI.isRecordExist("Search", "IRNo Check", sIRNo))
+                        clsGlobalVariables.sAPIResponseCode = "";
+                        clsGlobalVariables.isAPIResponseOK = false;
+
+                        bool fOldSuppress = clsAPI.SuppressErrorPrompts;
+                        clsAPI.SuppressErrorPrompts = true;
+                        bool fExist = dbAPI.isRecordExist("Search", "IRNo Check", sIRNo);
+                        clsAPI.SuppressErrorPrompts = fOldSuppress;
+
+                        // RAIDEN: NO ANSWER FROM THE SERVER, STOP THE CHECK, DO NOT TREAT AS "ALREADY EXIST"
+                        if (!clsGlobalVariables.isAPIResponseOK)
                         {
-                            // do nothing...
+                            vConnectionFailed = true;
+                            break;
                         }
-                        else
+
+                        if (fExist)
                         {
                             isValid = false;
                             sTemp += "> Line# : " + iLineNo + Environment.NewLine +
@@ -4920,7 +4966,7 @@ namespace MIS
                             isValid = false;
                             sTemp += "> Line# : " + iLineNo + Environment.NewLine +
                                      "> Merchant Name : " + sMerchantName + Environment.NewLine +
-                                     "> Region : " + sRegion + Environment.NewLine +                                     
+                                     "> Region : " + sRegion + Environment.NewLine +
                                      sSingleLineSeparator + Environment.NewLine;
                         }
 
@@ -4956,15 +5002,15 @@ namespace MIS
                         }
                         else
                         {
-                            isValid = false;                        
+                            isValid = false;
                             sTemp += "> Line# : " + iLineNo + Environment.NewLine +
                                      "> Merchant Name : " + sMerchantName + Environment.NewLine +
                                      "> TID : " + sTID + Environment.NewLine +
                                      "> MID : " + sMID + Environment.NewLine +
-                                     "> Request ID : " + sIRNo + Environment.NewLine +                                     
+                                     "> Request ID : " + sIRNo + Environment.NewLine +
                                      sSingleLineSeparator + Environment.NewLine;
                         }
-                        
+
                     }
 
                     sHint = $"Invalid request id prefix found.{Environment.NewLine}Valid prefix are [{clsSystemSetting.ClassSystemIRNoPrefix}]";
@@ -4985,7 +5031,7 @@ namespace MIS
 
                         string pJSONString = dbAPI.getInfoDetailJSON("Search", "Merchant Basic Info 2", $"{sTID}{clsDefines.gPipe}{sMID}{clsDefines.gPipe}{sMerchantName}");
                         parseDelimitedString(pJSONString, clsDefines.gComma, 0);
-                        
+
                         if (isValidID(dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_RegionType)))
                         {
                             // do nothing
@@ -5014,7 +5060,7 @@ namespace MIS
                             sTemp += "> Line# : " + iLineNo + Environment.NewLine +
                                      "> Request ID : " + sIRNo + Environment.NewLine +
                                      "> Merchant Name : " + sMerchantName + Environment.NewLine +
-                                     "> TID : " + sTID + Environment.NewLine + 
+                                     "> TID : " + sTID + Environment.NewLine +
                                      "> MID : " + sMID + Environment.NewLine +
                                      "> Region : " + sRegion + Environment.NewLine +
                                      "> Province : " + sProvince + Environment.NewLine + Environment.NewLine +
@@ -5122,7 +5168,7 @@ namespace MIS
                                      "*Address mismatch!" + Environment.NewLine +
                                      sSingleLineSeparator + Environment.NewLine;
                         }
-                        
+
                     }
                     sHint = "Merchant name, address, region and province mismatch on the server." + Environment.NewLine +
                             "Update record using import data.";
@@ -5164,6 +5210,44 @@ namespace MIS
 
                     sHint = $"Invalid request type found.{Environment.NewLine}Valid request type are [{clsSystemSetting.ClassSystemValidRequestType}]";
                     break;
+                case 9:
+                    for (i = 0; i < dataGridView.RowCount; i++)
+                    {
+                        iLineNo++;
+
+                        int iIRNo = GetMapColumnIndex(clsDefines.IR_REQUEST_ID);
+                        int iDBAName = GetMapColumnIndex(clsDefines.IR_MERCHANT_NAME);
+                        int iRequestDate = GetMapColumnIndex(clsDefines.IR_REQUEST_DATE);
+                        int iInstDate = GetMapColumnIndex(clsDefines.IR_TARGET_INSTALLATION_DATE);
+
+                        string sIRNo = dataGridView.Rows[i].Cells[iIRNo].Value.ToString();
+                        string sMerchantName = dataGridView.Rows[i].Cells[iDBAName].Value.ToString();
+                        string sRequestDate = dataGridView.Rows[i].Cells[iRequestDate].Value.ToString().Trim();
+                        string sInstDate = dataGridView.Rows[i].Cells[iInstDate].Value.ToString().Trim();
+
+                        string[] importDateFormats = { "yyyy/M/d", "yyyy-M-d" };
+
+                        bool isValidRequestDate = DateTime.TryParseExact(sRequestDate, importDateFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
+                        bool isValidInstDate = DateTime.TryParseExact(sInstDate, importDateFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
+
+                        if (isValidRequestDate && isValidInstDate)
+                        {
+                            // do nothing
+                        }
+                        else
+                        {
+                            isValid = false;
+                            sTemp += "> Line# : " + iLineNo + Environment.NewLine +
+                                     "> Merchant Name : " + sMerchantName + Environment.NewLine +
+                                     "> Request ID : " + sIRNo + Environment.NewLine +
+                                     "> Request Date : " + sRequestDate + Environment.NewLine +
+                                     "> Target Installation Date : " + sInstDate + Environment.NewLine +
+                                     sSingleLineSeparator + Environment.NewLine;
+                        }
+                    }
+
+                    sHint = "Invalid date found." + Environment.NewLine + "Date must be in yyyy/MM/dd format, time is not allowed.";
+                    break;
                 default:
                     break;
             }
@@ -5179,6 +5263,11 @@ namespace MIS
                 frmPromptMessage frm = new frmPromptMessage();
                 frm.ShowDialog();
 
+            }
+            if (vConnectionFailed)
+            {
+                Cursor.Current = Cursors.Default;
+                return false;
             }
 
             if (isBypass)
@@ -5484,7 +5573,7 @@ namespace MIS
             //clsSearch.ClassisAppVersion = true;
 
             Debug.WriteLine("--isValidVersion--");
-            Debug.WriteLine("isDeployed="+ isDeployed);
+            Debug.WriteLine("isDeployed=" + isDeployed);
             Debug.WriteLine("isDeployed=" + clsSearch.ClassisAppVersion);
 
             if (isDeployed && clsSearch.ClassisAppVersion)
@@ -5498,7 +5587,7 @@ namespace MIS
 
                 if (!sLocalVersion.Equals(clsSystemSetting.ClassSystemPublishVersion))
                 {
-                    MessageBox.Show("A new version of " + AddBracketStartEnd(clsSystemSetting.ClassApplicationName) + " is now available." + "\n" + "Please update to continue using this application." + 
+                    MessageBox.Show("A new version of " + AddBracketStartEnd(clsSystemSetting.ClassApplicationName) + " is now available." + "\n" + "Please update to continue using this application." +
                         "\n\n" +
                         "Version details below:" + "\n" +
                         " > Bank: " + clsSearch.ClassBankName + "\n" +
@@ -5529,7 +5618,7 @@ namespace MIS
             else
                 obj.BackColor = Color.Orange;
         }
-        
+
         public static async Task LoadImageFromURLAsync(string pURL, string pRemotePath, PictureBox obj,
                                                int index, string pServiceNo, bool isSignature)
         {
@@ -5673,7 +5762,7 @@ namespace MIS
 
             pOutput = (isSecured ? "https" : "http") + "://" + hostEntry.HostName;
 
-            Debug.WriteLine("convertIpToHostName, pOutput="+ pOutput);
+            Debug.WriteLine("convertIpToHostName, pOutput=" + pOutput);
 
             return pOutput;
         }
@@ -6160,7 +6249,7 @@ namespace MIS
                 return string.Empty;
             }
         }
-        
+
         public bool isValidLen(string sValue)
         {
             bool fValid = true;
@@ -6334,12 +6423,12 @@ namespace MIS
         public bool isValidDescriptionEntry(string sValue, string sMessage)
         {
             bool fValid = false;
-            
+
             if (isValidDescription(sValue))
             {
                 fValid = true;
             }
-            
+
             if (!fValid)
             {
                 SetMessageBox(sMessage, "Warning", IconType.iExclamation);
@@ -6366,7 +6455,7 @@ namespace MIS
 
             // Keep track of columns to display
             var visibleColumns = new List<int>();
-            
+
             // Add columns dynamically, skipping those in exclusion lists
             foreach (DataColumn column in table.Columns)
             {
@@ -6453,7 +6542,7 @@ namespace MIS
 
             if (iResult > 0)
                 fValid = false;
-            
+
             return fValid;
         }
 
@@ -6887,7 +6976,7 @@ namespace MIS
         public string getFSRMode(int pMobileID, int pFSRNo, int pServiceNo)
         {
             string output = "";
-            
+
             if (pFSRNo > 0)
             {
                 output = (pMobileID > 0 ? clsDefines.DIGITAL_FSR : clsDefines.MANUAL_FSR);
@@ -6990,7 +7079,7 @@ namespace MIS
                 }
             }
         }
-        
+
         public void applyOuterColorOverlay(Label label, Color overlayColor, int thickness = 2)
         {
             label.Paint -= Label_PaintWithOverlay;
@@ -7208,7 +7297,7 @@ namespace MIS
 
             Clipboard.SetText(sb.ToString());
         }
-        
+
         public void CopyGridToClipboard(DataGridView grid, bool includeHeaders = true)
         {
             if (grid == null || grid.Rows.Count == 0)
@@ -7256,7 +7345,7 @@ namespace MIS
                 MessageBox.Show("File is currently open or in use.");
                 isValid = false;
             }
-            
+
             return isValid;
         }
 
@@ -7431,7 +7520,7 @@ namespace MIS
             {
                 fValid = false;
             }
-            
+
             return fValid;
         }
 
@@ -7589,7 +7678,7 @@ namespace MIS
             return List;
         }
 
-        public void SetProgressBar(ProgressBar progressBar,int current,int total)
+        public void SetProgressBar(ProgressBar progressBar, int current, int total)
         {
             if (total <= 0)
             {
@@ -7662,6 +7751,212 @@ namespace MIS
             bitmap.Save(fullPath, ImageFormat.Png);
         }
 
-    }
+        public string ParseCheckboxValue(bool isChecked)
+        {
+            return CheckAndSetNumericValue(isChecked ? sOne : sZero);
+        }
 
+        public void SetCheckboxesValue(bool isChecked, params CheckBox[] checkBoxes)
+        {
+            Debug.WriteLine("--SetCheckBox--");
+            Debug.WriteLine("isChecked=" + isChecked);
+
+            if (checkBoxes == null || checkBoxes.Length == 0)
+            {
+                Debug.WriteLine("No checkbox passed.");
+                return;
+            }
+
+            foreach (CheckBox chk in checkBoxes)
+            {
+                if (chk != null)
+                {
+                    if (isChecked)
+                    {
+                        chk.Checked = true;
+                    }
+                    else
+                    {
+                        chk.Checked = false;
+                    }
+
+                    Debug.WriteLine(chk.Name + ".Checked=" + chk.Checked);
+                }
+            }
+        }
+
+        public void SetCheckboxesState(bool isEnable, params CheckBox[] checkBoxes)
+        {
+            Debug.WriteLine("--SetCheckboxesState--");
+            Debug.WriteLine("isEnable=" + isEnable);
+
+            if (checkBoxes == null || checkBoxes.Length == 0)
+            {
+                Debug.WriteLine("No checkbox passed.");
+                return;
+            }
+
+            foreach (CheckBox chk in checkBoxes)
+            {
+                if (chk != null)
+                {
+                    chk.Enabled = isEnable;
+                    chk.Checked = isEnable;
+
+                    Debug.WriteLine(chk.Name + ".Enabled=" + chk.Enabled + ", " + chk.Name + ".Checked=" + chk.Checked);
+                }
+            }
+        }
+
+        public bool CheckPathExtensionMatch(string path, string extension)
+        {
+            bool isMatch = false;
+
+            try
+            {
+                if (string.IsNullOrWhiteSpace(path))
+                {
+                    SetMessageBox("File path is empty.", "Invalid file", clsFunction.IconType.iError);
+                    return false;
+                }
+
+                if (!extension.StartsWith("."))
+                {
+                    extension = "." + extension;
+                }
+
+                string sExtension = Path.GetExtension(path);
+
+                isMatch = string.Equals(sExtension, extension, StringComparison.OrdinalIgnoreCase);
+
+                if (!isMatch)
+                {
+                    SetMessageBox(path + " is not a valid " + extension + " file.", "Invalid file type", clsFunction.IconType.iError);
+                }
+
+                return isMatch;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("CheckPathExtensionMatch error: " + ex.Message);
+                return false;
+            }
+        }
+
+        public void SetDatePickerValue(DateTimePicker picker, string rawDate)
+        {
+            if (DateTime.TryParse(rawDate, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out DateTime parsedDate))
+            {
+                Debug.WriteLine($"Date time: {picker.Name}: [{rawDate}]");
+                picker.Value = parsedDate;
+            }
+            else
+            {
+                Debug.WriteLine($"Invalid date for: {picker.Name}: [{rawDate}]");
+            }
+        }
+
+        public string toStringAndTrim(object value)
+        {
+            return (value?.ToString() ?? "").Trim();
+        }
+
+        public void SetNumericOnly(TextBox txt)
+        {
+            if (txt == null) return;
+            txt.KeyPress += (s, e) =>
+            {
+                if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+                    e.Handled = true;
+            };
+
+            txt.TextChanged += (s, e) =>
+            {
+                string digits = new string(txt.Text.Where(char.IsDigit).ToArray());
+
+                if (digits != txt.Text)
+                {
+                    int removed = txt.Text.Length - digits.Length;
+                    int pos = Math.Max(0, txt.SelectionStart - removed);
+
+                    txt.Text = digits;
+                    txt.SelectionStart = Math.Min(pos, digits.Length);
+                }
+            };
+        }
+
+        public List<string> GetListViewContents(ListView lvw, int colIndex)
+        {
+            List<string> contents = new List<string>();
+
+            foreach (ListViewItem item in lvw.Items)
+            {
+                contents.Add(item.SubItems[colIndex].Text.Trim());
+            }
+
+            return contents;
+        }
+
+        public bool fConfirmPopup(string pMessage)
+        {
+            using (frmPopUp frm = new frmPopUp(pMessage))
+            {
+                frm.ShowDialog(Form.ActiveForm);
+                return frm.isProceed;
+            }
+        }
+
+        public void FillSerialNoSearchTypes(ComboBox obj)
+        {
+            string[] ret = { "TERMINALSN", "SIMSN" };
+
+            obj.Items.Clear();
+            obj.Items.AddRange(ret);
+
+            if (obj.Items.Count > 0)
+                obj.SelectedIndex = 0;
+        }
+
+        public void FillSerialNoSearchAlgorithim(ComboBox obj)
+        {
+            string[] ret = { "CONTAINS", "EXACT", "STARTS WITH", "ENDS WITH" };
+
+            obj.Items.Clear();
+            obj.Items.AddRange(ret);
+
+            if (obj.Items.Count > 0)
+                obj.SelectedIndex = 0;
+        }
+
+        public void FillListView(ListView lvw, List<ListViewItem> items, bool isAlternate = true)
+        {
+            if (isAlternate)
+            {
+                for (int i = 0; i < items.Count; i++)
+                {
+                    items[i].BackColor = (i % 2 == 0) ? AlternateBackColor1 : AlternateBackColor2;
+                }
+            }
+
+            lvw.BeginUpdate();
+            try
+            {
+                lvw.Items.Clear();
+                lvw.Items.AddRange(items.ToArray());
+            }
+            finally
+            {
+                lvw.EndUpdate();
+            }
+        }
+
+        public void FillComboBox<T>(ComboBox obj, List<T> pList, string pDisplayMember, string pValueMember)
+        {
+            obj.DataSource = null;
+            obj.DisplayMember = pDisplayMember;
+            obj.ValueMember = pValueMember;
+            obj.DataSource = pList;
+            obj.SelectedIndex = -1;
+        }
+    }
 }

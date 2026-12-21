@@ -1,13 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Drawing;
-using System.Data;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using MIS.Controller;
+﻿using System.Windows.Forms;
+using MIS.Model;
 
 namespace MIS.ControlObject
 {
@@ -15,20 +7,14 @@ namespace MIS.ControlObject
     {
         private clsFunction dbFunction;
 
-        // Controller
-        private ServicingDetailController _mServicingDetailController;
-
         public ucMerchantRepInfo()
         {
             InitializeComponent();
 
             dbFunction = new clsFunction();
-
-            // Initialize the controller object
-            _mServicingDetailController = new ServicingDetailController();
         }
 
-        public void loadData(ServicingDetailController model)
+        public void loadData(modelServicing model)
         {
             dbFunction.ClearTextBox(this);
 

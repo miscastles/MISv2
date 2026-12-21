@@ -1,0 +1,22 @@
+﻿CHANGELOG
+Date: October 13, 2026
+Developer: Nikko Delos Reyes
+
+========================================================
+CHANGES
+
+=====================================================
+
+1. Added additional checking for oldTerminalID and oldSIMID to prevent actual CURRENT SN being updated to AVAILABLE instead of actual oldTerminalID and oldSIMID
+
+========================================================
+FILES / MODULES AFFECTED
+========================================================
+
+- frmServiceJobOrder.cs
+
+========================================================
+STATUS
+========================================================
+
+Completed / For Testing

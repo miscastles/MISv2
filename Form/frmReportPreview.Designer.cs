@@ -29,7 +29,6 @@
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(frmReportViewer));
-            this.myViewer = new CrystalDecisions.Windows.Forms.CrystalReportViewer();
             this.lvwList = new System.Windows.Forms.ListView();
             this.lblRecordCount = new System.Windows.Forms.Label();
             this.btnExport = new Bunifu.Framework.UI.BunifuFlatButton();
@@ -42,25 +41,15 @@
             this.ucStatusDisplay = new MIS.ControlObject.ucDisplayStatus();
             this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
             this.pnlHeader = new System.Windows.Forms.Panel();
-            this.panel1 = new System.Windows.Forms.Panel();
             this.panel2 = new System.Windows.Forms.Panel();
+            this.panel1 = new System.Windows.Forms.Panel();
             ((System.ComponentModel.ISupportInitialize)(this.btnSearch)).BeginInit();
             this.pnlFooter.SuspendLayout();
             this.tableLayoutPanel1.SuspendLayout();
             this.pnlHeader.SuspendLayout();
-            this.panel1.SuspendLayout();
             this.panel2.SuspendLayout();
+            this.panel1.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // myViewer
-            // 
-            this.myViewer.ActiveViewIndex = -1;
-            this.myViewer.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.myViewer.Cursor = System.Windows.Forms.Cursors.Default;
-            this.myViewer.Location = new System.Drawing.Point(8, 14);
-            this.myViewer.Name = "myViewer";
-            this.myViewer.Size = new System.Drawing.Size(277, 138);
-            this.myViewer.TabIndex = 0;
             // 
             // lvwList
             // 
@@ -284,16 +273,6 @@
             this.pnlHeader.Size = new System.Drawing.Size(1370, 38);
             this.pnlHeader.TabIndex = 452;
             // 
-            // panel1
-            // 
-            this.panel1.Controls.Add(this.lvwList);
-            this.panel1.Controls.Add(this.myViewer);
-            this.panel1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panel1.Location = new System.Drawing.Point(3, 47);
-            this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(1370, 789);
-            this.panel1.TabIndex = 453;
-            // 
             // panel2
             // 
             this.panel2.Controls.Add(this.btnExport);
@@ -304,6 +283,15 @@
             this.panel2.Name = "panel2";
             this.panel2.Size = new System.Drawing.Size(567, 36);
             this.panel2.TabIndex = 313;
+            // 
+            // panel1
+            // 
+            this.panel1.Controls.Add(this.lvwList);
+            this.panel1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panel1.Location = new System.Drawing.Point(3, 47);
+            this.panel1.Name = "panel1";
+            this.panel1.Size = new System.Drawing.Size(1370, 789);
+            this.panel1.TabIndex = 453;
             // 
             // frmReportViewer
             // 
@@ -317,15 +305,15 @@
             this.Text = "Report Preview";
             this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Activated += new System.EventHandler(this.frmReportViewer_Activated);
-            this.Load += new System.EventHandler(this.frmReportViewer_Load);
+            this.Shown += new System.EventHandler(this.frmReportViewer_Load);
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.frmReportViewer_KeyDown);
             ((System.ComponentModel.ISupportInitialize)(this.btnSearch)).EndInit();
             this.pnlFooter.ResumeLayout(false);
             this.tableLayoutPanel1.ResumeLayout(false);
             this.pnlHeader.ResumeLayout(false);
             this.pnlHeader.PerformLayout();
-            this.panel1.ResumeLayout(false);
             this.panel2.ResumeLayout(false);
+            this.panel1.ResumeLayout(false);
             this.ResumeLayout(false);
 
         }

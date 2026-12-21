@@ -78,6 +78,14 @@ namespace MIS
         public const string IR_WECHAT_MID = "Wechat MID";
         public const string IR_DETAIL_INFO = "detail_info";
 
+        // IR Defined Error Codes
+        public const int IR_CHECK_OK = 0;
+        public const int IR_CHECK_IRNO_DUPLICATE = 1;
+        public const int IR_CHECK_REQUEST_TYPE = 2;
+        public const int IR_CHECK_ZONING_CITY = 3;
+        public const int IR_CHECK_ZONING_MATCH = 4;
+        public const int IR_CHECK_TID = 5;
+
         // IR, profile_info
         public const string IR_DCC_PROFILE_INFO = "DCC (Yes/No)";
         public const string IR_INSTALLMENT_PROFILE_INFO = "Installment (Yes/No)";
@@ -152,7 +160,6 @@ namespace MIS
         public const string TAG_ContactEmail = "ContactEmail";
         public const string TAG_Mobile = "Mobile";
         public const string TAG_TelNo = "TelNo";
-        
 
         // Mobile
         public const string TAG_MobileID = "MobileID";
@@ -605,6 +612,7 @@ namespace MIS
         public const string TAG_HD_RequestDate = "RequestDate";
         public const string TAG_HD_Requestor = "Requestor";
         public const string TAG_HD_JobType = "JobType";
+        public const string TAG_HD_Project = "isProject";
 
         // Helpdesk Status
         public const string TAG_HD_Resolved = "RESOLVED";
@@ -676,6 +684,7 @@ namespace MIS
 
 
         public const string GetID_Info = "GetID Info";
+        public const string GetID_Info_Address = "GetID Info Address";
         public const string GetDesc_Info = "GetDesc Info";
 
         public const string SearchBy_Particular = "Particular";
@@ -758,6 +767,7 @@ namespace MIS
         public const string TAG_Area = "Area";
         public const string TAG_CityMunicipal = "CityMunicipal";
         public const string TAG_Cluster = "Cluster";
+        public const string TAG_ZipCode = "ZipCode";
 
         public const string TAG_ZAliasID = "AliasID";
         public const string TAG_ZAliasName = "AliasName";
@@ -792,6 +802,5 @@ namespace MIS
         public const string TAG_ReceiptAmountList = "ReceiptAmountList";
         public const string TAG_DetailID = "DetailID";
         public const string TAG_ExpensesReferenceNo = "ExpensesReferenceNo";
-
     }
 }

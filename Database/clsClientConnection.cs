@@ -299,6 +299,45 @@ namespace MIS
             return rtnDs;
         }
 
+        // UI-independent retrieval for the preview progress dialog.
+        public DataSet RetrievePreviewData(string statementType, string searchBy, string searchValue,
+            string procedure, MIS.Function.clsExportProgress progress)
+        {
+            Debug.WriteLine("--RetrievePreviewData--");
+            Debug.WriteLine($"statementType={statementType}");
+            Debug.WriteLine($"searchBy={searchBy}");
+            Debug.WriteLine($"searchValue={searchValue}");
+            Debug.WriteLine($"procedure={procedure}");
+
+            var result = new DataSet();
+            using (var connection = new MySqlConnection(connectionString))
+            {
+                progress.Stage("Connecting to database...", procedure);
+                connection.Open();
+                progress.Stage("Executing stored procedure / retrieving records...", procedure);
+                using (var adapter = new MySqlDataAdapter(procedure, connection))
+                {
+                    adapter.SelectCommand.CommandType = CommandType.StoredProcedure;
+                    adapter.SelectCommand.Parameters.Add("@p_StatementType", MySqlDbType.VarChar).Value = statementType;
+                    adapter.SelectCommand.Parameters.Add("@p_SearchBy", MySqlDbType.VarChar).Value = searchBy;
+                    adapter.SelectCommand.Parameters.Add("@p_SearchValue", MySqlDbType.VarChar).Value = searchValue;
+                    adapter.SelectCommand.CommandTimeout = int.Parse(clsGlobalVariables.strTimeOut);
+                    adapter.Fill(result);
+                }
+            }
+            return result;
+        }
+
+        // Must be called on the UI thread, after the worker has completed.
+        public void ApplyPreviewData(DataSet result, ListView lvw)
+        {
+            if (result.Tables.Count == 0) return;
+            clsGlobalVariables.globalDataSet = result;
+            clsGlobalVariables.globalDataTable = result.Tables[0];
+            string excludeFilePath = dbFile.sRespFullPath + "respExcludeExportColumn.json";
+            dbFunction.populateListViewFromDataSet(lvw, result, excludeFilePath);
+        }
+
         public DataSet getStoredProcedureDateSet(string StatementType, string SearchBy, string SearchValue, string StoreProcedureName)
         {
             DataSet rtnDs = new DataSet();

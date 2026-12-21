@@ -2739,5 +2739,19 @@ namespace MIS
             get { return _BankKey; }
             set { _BankKey = value; }
         }
+
+        public static string _ServiceTag;
+        public static string ClassServiceTag
+        {
+            get { return _ServiceTag; }
+            set { _ServiceTag = value; }
+        }
+
+        public static bool _Project;
+        public static bool ClassProject
+        {
+            get { return _Project; }
+            set { _Project = value; }
+        }
     }
 }

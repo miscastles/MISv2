@@ -20,7 +20,6 @@ namespace MIS
 
     public partial class frmServiceJobOrder : Form
     {
-
         public static bool fAutoLoadData = false;
         public static bool fModify = false;
         public static bool fCompleted = false;
@@ -32,9 +31,11 @@ namespace MIS
         private clsReportFunc dbReportFunc;
 
         // Controller
-        private ServicingDetailController _mServicingDetailController;
         private HelpDeskController _mHelpDeskController;
         private IDController _mIDController;
+
+        private modelServicingController _mServicingController = new modelServicingController();
+        private modelServicing ServicingController = new modelServicing();
 
         private bool fEdit = false;
         public static string sHeader = "";
@@ -43,6 +44,7 @@ namespace MIS
         public static clsFunction.CheckType iCheckType;
 
         private static bool isDispatch;
+
         private static int iStatus;
         private static string sStatusDesc;
 
@@ -55,8 +57,6 @@ namespace MIS
         private bool fRescheduleTicket = false;
         private string gScheduleDate = "";
         private string gAttemptDate = "";
-        private string gLastAttemptTATStatus = "";
-        private string gNewScheduleTATStatus = "";
 
         private string formName = "JOB ORDER";
 
@@ -84,7 +84,6 @@ namespace MIS
             dbFunction.setDoubleBuffer(lvwRaw, true);
 
             // Initialize the controller object
-            _mServicingDetailController = new ServicingDetailController();
             _mHelpDeskController = new HelpDeskController();
             _mIDController = new IDController();
         }
@@ -157,7 +156,7 @@ namespace MIS
             dbAPI.FillComboBoxTypeByGroup(cboSubCategory, (int)GroupType.SubCategoryType);
             dbAPI.FillComboBoxTypeByGroup(cboShipMethod, (int)GroupType.DeploymentMethod);
 
-            // Zoning Loolup            
+            // Zoning Lookup            
             getZoningInfo();
 
             ComboBoxDefaultSelect();
@@ -185,9 +184,7 @@ namespace MIS
             btnSearchAssistNo.Enabled = false;
             dbFunction.SetButtonIconImage(btnSearchAssistNo);
 
-            //setMainTab();
-
-            btnCancelJO.Enabled = btnRefreshSN.Enabled = false;
+            btnCancelJO.Enabled = false;
 
             if (fAutoLoadData)
             {
@@ -212,7 +209,7 @@ namespace MIS
         {
             this.Close();
         }
-        
+
         private void FillMerchantTextBox()
         {
             string profile_info = "";
@@ -220,8 +217,8 @@ namespace MIS
             string profile_config_info = "";
 
             Debug.WriteLine("--FillMerchantTextBox--");
-            Debug.WriteLine("fEdit="+ fEdit);
-            Debug.WriteLine("txtMerchantID.Text="+ txtMerchantID.Text);
+            Debug.WriteLine("fEdit=" + fEdit);
+            Debug.WriteLine("txtMerchantID.Text=" + txtMerchantID.Text);
             Debug.WriteLine("txtIRIDNo.Text=" + txtIRIDNo.Text);
             Debug.WriteLine("txtSearchServiceNo.Text=" + txtSearchServiceNo.Text);
 
@@ -250,145 +247,79 @@ namespace MIS
             txtFUAppVersion.Text =
             txtFUAppCRC.Text =
             txtCustomerContactNo.Text =
-            txtCustomerEmail.Text = 
+            txtCustomerEmail.Text =
             txtIRStatusDescription.Text =
             txtRequestor.Text =
             clsFunction.sNull;
 
             if (dbFunction.isValidID(txtMerchantID.Text))
             {
-                /*
-                if (!fEdit)
+                modelServicing rMerchant = _mServicingController.GetMerchantDetail(
+                    int.Parse(dbFunction.CheckAndSetNumericValue(txtMerchantID.Text)),
+                    int.Parse(dbFunction.CheckAndSetNumericValue(txtIRIDNo.Text)));
+
+                if (rMerchant.isRecordExists)
                 {
-                    dbAPI.ExecuteAPI("GET", "Search", "Merchant Info", txtMerchantID.Text + clsFunction.sPipe + txtIRIDNo.Text, "Get Info Detail", "", "GetInfoDetail");
+                    txtMerchantID.Text = rMerchant.MerchantID.ToString();
+                    txtMerchantName.Text = txtSearchMerchantName.Text = rMerchant.MerchantName;
+                    txtMerchantAddress.Text = rMerchant.Address;
+                    txtMerchantProvince.Text = rMerchant.Province;
+                    txtMerchantRegion.Text = rMerchant.Region;
+                    txtMerchantCity.Text = rMerchant.Province;
+                    txtMerchantContactPerson.Text = rMerchant.ContactPerson;
+                    txtMerchantTelNo.Text = rMerchant.TelNo;
+                    txtMerchantMobileNo.Text = rMerchant.Mobile;
+                    txtMerchantEmail.Text = rMerchant.MerchantEmail;
+                    txtIRTID.Text = rMerchant.TID;
+                    txtIRMID.Text = rMerchant.MID;
+                    txtMerchantPrimaryNum.Text = rMerchant.PrimaryNum;
+                    txtMerchantSecondaryNum.Text = rMerchant.SecondaryNum;
+                    txtAppVersion.Text = txtFUAppVersion.Text = rMerchant.AppVersion;
+                    txtAppCRC.Text = txtFUAppCRC.Text = rMerchant.AppCRC;
+                    txtIRIDNo.Text = rMerchant.IRIDNo.ToString();
+                    txtSearchIRNo.Text = rMerchant.IRNo;
+                    txtIRRequestDate.Text = rMerchant.IRDate;
+                    txtIRInstallationDate.Text = rMerchant.InstallationDate;
 
-                    Debug.WriteLine("--GET [Merchant Info]--");
-                    dbFunction.parseDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 0);
-                }                    
-                else
-                {
-                    dbAPI.ExecuteAPI("GET", "Search", "Service Merchant Info", txtSearchServiceNo.Text, "Get Info Detail", "", "GetInfoDetail");
-
-                    Debug.WriteLine("--GET [Service Merchant Info]--");
-                    dbFunction.parseDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 0);
-                } 
-                */
-
-                dbAPI.ExecuteAPI("GET", "Search", "Merchant Info", txtMerchantID.Text + clsFunction.sPipe + txtIRIDNo.Text, "Get Info Detail", "", "GetInfoDetail");
-
-                Debug.WriteLine("--GET [Merchant Info]--");
-                dbFunction.parseDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 0);
-
-                if (dbAPI.isNoRecordFound() == false)
-                {
-                    txtMerchantID.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 0);
-                    txtMerchantName.Text = txtSearchMerchantName.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 1);
-                    txtMerchantAddress.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 2);
-                    txtMerchantProvince.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 3);
-                    txtMerchantRegion.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 4);
-                    txtMerchantCity.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 3);
-                    txtMerchantContactPerson.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 6);
-                    txtMerchantTelNo.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 7);
-                    txtMerchantMobileNo.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 8);
-                    txtMerchantEmail.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 9);
-                    txtIRTID.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 10);
-                    txtIRMID.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 11);
-                    txtMerchantPrimaryNum.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 12);
-                    txtMerchantSecondaryNum.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 13);
-                    txtAppVersion.Text = txtFUAppVersion.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 14);
-                    txtAppCRC.Text = txtFUAppCRC.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 15);
-                    txtIRIDNo.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 16);
-                    txtSearchIRNo.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 17);
-                    txtIRRequestDate.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 18);
-                    txtIRInstallationDate.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 19);
-
-                    //txtRMInstruction.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 21);
-                    
-                    txtCustomerName.Text = txtMerchantContactPerson.Text;                  
+                    txtCustomerName.Text = txtMerchantContactPerson.Text;
                     txtCustomerContactNo.Text = txtMerchantMobileNo.Text;
                     txtCustomerEmail.Text = txtMerchantEmail.Text;
 
-                    /*
-                    // get json data
-                    if (!fEdit) // [Merchant Info]
-                    {
-                        profile_info = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 29);
-                        rawdata_info = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 30);
-                        profile_config_info = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 34);
-                    }
-                    else       // [Service Merchant Info] 
-                    {
-                        profile_info = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 26);
-                        rawdata_info = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 27);
-                        profile_config_info = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 28);
-                    }
-                    */
+                    profile_info = rMerchant.ProfileInfo;
+                    rawdata_info = rMerchant.RawDataInfo;
+                    profile_config_info = rMerchant.ProfileConfigInfo;
 
-                    profile_info = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 29);
-                    rawdata_info = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 30);
-                    profile_config_info = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 34);
+                    // RAIDEN
+                    txtRMInstruction.Text = (!fEdit && txtSearchSTJobTypeDescription.Text.Equals(clsGlobalVariables.JOB_TYPE_INSTALLATION_DESC))
+                        ? rMerchant.SpecialInstruction
+                        : clsFunction.sNull;
 
-                    /*
-                    if (!fEdit)
-                    {
-                        if (cboSearchServiceType.SelectedItem.ToString().Equals(clsGlobalVariables.STATUS_INSTALLATION_DESC))
-                            txtRMInstruction.Text = dbFunction.getJSONTagValue(rawdata_info, clsDefines.IR_RM_INSTRUCTION, clsDefines.ROOTKEY_RAWDATA_INFO, clsDefines.NESTED_OBJECT_VALUES);
-                        else
-                            txtRMInstruction.Text = "";
-                    }
-                    else
-                    {
-                        txtRMInstruction.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 21);
-                    }
-                    */
-
-                    txtRMInstruction.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 21);
-
-                    /*
-                    if (!fEdit)
-                    {
-                        txtRemarks.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 28);
-                        txtIRStatusDescription.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 32);
-                        
-                        txtRequestor.Text = dbFunction.getJSONTagValue(rawdata_info, clsDefines.IR_REQUESTOR, clsDefines.ROOTKEY_RAWDATA_INFO, clsDefines.NESTED_OBJECT_VALUES);
-                        txtVendor.Text = dbFunction.getJSONTagValue(rawdata_info, clsDefines.IR_VENDOR, clsDefines.ROOTKEY_RAWDATA_INFO, clsDefines.NESTED_OBJECT_VALUES);
-
-                    }
-                    else
-                    {
-                        txtIRStatusDescription.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 23);
-                        txtVendor.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 24);
-                        txtRequestor.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 25);
-                        
-                    }
-                    */
-
-                    txtRemarks.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 28);
-                    txtIRStatusDescription.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 32);
+                    txtRemarks.Text = rMerchant.IRRemarks;
+                    txtIRStatusDescription.Text = rMerchant.IRStatusDescription;
 
                     txtRequestor.Text = dbFunction.getJSONTagValue(rawdata_info, clsDefines.IR_REQUESTOR, clsDefines.ROOTKEY_RAWDATA_INFO, clsDefines.NESTED_OBJECT_VALUES);
                     txtVendor.Text = dbFunction.getJSONTagValue(rawdata_info, clsDefines.IR_VENDOR, clsDefines.ROOTKEY_RAWDATA_INFO, clsDefines.NESTED_OBJECT_VALUES);
 
                     // Zoning
-                    /*
-                    if (!fEdit) // [Merchant Info]
-                        txtZoneID.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 36);
-                    else        // [Service Merchant Info]                   
-                        txtZoneID.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 29);
-                    */
-                    txtZoneID.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 36);
+                    txtZoneID.Text = rMerchant.ZoneID.ToString();
 
                     // rawdata_info
                     if (dbFunction.isValidDescription(rawdata_info))
+                    {
                         dbFunction.populateListViewFromJsonString(lvwRaw, rawdata_info, clsDefines.ROOTKEY_RAWDATA_INFO, clsDefines.NESTED_OBJECT_VALUES);
+                    }
 
                     // profile_info
                     if (dbFunction.isValidDescription(profile_info))
+                    {
                         dbFunction.populateListViewFromJsonString(lvwProfile1, profile_info, clsDefines.ROOTKEY_PROFILE_INFO, clsDefines.gNull);
+                    }
 
                     // profile_config_info
                     if (dbFunction.isValidDescription(profile_config_info))
+                    {
                         dbFunction.populateListViewFromJsonString(lvwProfile2, profile_config_info, clsDefines.ROOTKEY_PROFILE_CONFIG_INFO, clsDefines.NESTED_OBJECT_VALUES);
+                    }
 
                     if (dbFunction.isValidDescription(rawdata_info))
                     {
@@ -396,6 +327,7 @@ namespace MIS
                         txtRequestType.Text = dbFunction.getJSONTagValue(rawdata_info, clsDefines.IR_REQUEST_TYPE, clsDefines.ROOTKEY_RAWDATA_INFO, clsDefines.NESTED_OBJECT_VALUES);
                         txtConnectionType.Text = dbFunction.getJSONTagValue(rawdata_info, clsDefines.IR_POS_CONNECTION_TYPE, clsDefines.ROOTKEY_RAWDATA_INFO, clsDefines.NESTED_OBJECT_VALUES);
                     }
+
                     // set dteServiceReqDate / Sechedule date
                     if (!txtIRInstallationDate.Text.Equals(clsDefines.DEV_DATE) && cboSearchServiceType.SelectedItem.ToString().Equals(clsGlobalVariables.STATUS_INSTALLATION_DESC))
                     {
@@ -404,18 +336,14 @@ namespace MIS
                     }
 
                     // Assigned SN
-                    dbAPI.ExecuteAPI("GET", "Search", "Merchant Current Terminal SN", dbFunction.CheckAndSetNumericValue(txtIRIDNo.Text), "Get Info Detail", "", "GetInfoDetail");
-                    txtAssignedTerminalID.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 1);
-                    txtAssignedTerminalSN.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 2);
-
-                    dbAPI.ExecuteAPI("GET", "Search", "Merchant Current SIM SN", dbFunction.CheckAndSetNumericValue(txtIRIDNo.Text), "Get Info Detail", "", "GetInfoDetail");
-                    txtAssignedSIMID.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 1);
-                    txtAssignedSIMSN.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 2);
-
+                    txtAssignedTerminalID.Text = rMerchant.AssignedTerminalID.ToString();
+                    txtAssignedTerminalSN.Text = rMerchant.AssignedTerminalSN;
+                    txtAssignedSIMID.Text = rMerchant.AssignedSIMID.ToString();
+                    txtAssignedSIMSN.Text = rMerchant.AssignedSIMSN;
                 }
             }
-          
         }
+
         private void FillClientTextBox()
         {
             Debug.WriteLine("--FillClientTextBox--");
@@ -423,7 +351,7 @@ namespace MIS
             Debug.WriteLine("txtClientID.Text=" + txtClientID.Text);
 
             txtClientName.Text =
-            txtClientAddress.Text =         
+            txtClientAddress.Text =
             txtClientContactPerson.Text =
             txtClientTelNo.Text =
             txtClientMobileNo.Text =
@@ -431,19 +359,18 @@ namespace MIS
 
             if (dbFunction.isValidID(txtMerchantID.Text))
             {
-                dbAPI.ExecuteAPI("GET", "Search", "Client Info", txtClientID.Text, "Get Info Detail", "", "GetInfoDetail");
+                modelServicing rClient = _mServicingController.GetClientDetail(int.Parse(dbFunction.CheckAndSetNumericValue(txtClientID.Text)));
 
-                if (dbAPI.isNoRecordFound() == false)
+                if (rClient.isRecordExists)
                 {
-                    txtClientID.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 0);
-                    txtClientName.Text = clsSearch.ClassClientName = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 1);
-                    txtClientAddress.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 2);
-                    txtClientContactPerson.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 6);
-                    txtClientTelNo.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 7);
-                    txtClientMobileNo.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 8);
-                    txtClientEmail.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 9);
-                    txtClientCode.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 11);
-
+                    txtClientID.Text = rClient.ClientID.ToString();
+                    txtClientName.Text = clsSearch.ClassClientName = rClient.ClientName;
+                    txtClientAddress.Text = rClient.ClientAddress;
+                    txtClientContactPerson.Text = rClient.ClientContactPerson;
+                    txtClientTelNo.Text = rClient.ClientTelNo;
+                    txtClientMobileNo.Text = rClient.ClientMobile;
+                    txtClientEmail.Text = rClient.ClientEmail;
+                    txtClientCode.Text = rClient.ClientCode;
                 }
             }
         }
@@ -730,22 +657,29 @@ namespace MIS
             }
         }
         */
-        
+
         private void PKTextBoxReadOnly(bool fReadOnly)
-        {          
+        {
+            // ReadOnly
             txtCustomerName.ReadOnly = fReadOnly;
             txtCustomerPosition.ReadOnly = fReadOnly;
             txtCustomerContactNo.ReadOnly = fReadOnly;
             txtCustomerEmail.ReadOnly = fReadOnly;
-
             txtFUAppVersion.ReadOnly = fReadOnly;
             txtFUAppCRC.ReadOnly = fReadOnly;
-
             txtRemarks.ReadOnly = !fReadOnly;
-            //txtEntryRequestID.ReadOnly = txtEntryReferenceNo.ReadOnly = fReadOnly;
-            
+
+            // Enable
+            txtCustomerName.Enabled = !fReadOnly;
+            txtCustomerPosition.Enabled = !fReadOnly;
+            txtCustomerContactNo.Enabled = !fReadOnly;
+            txtCustomerEmail.Enabled = !fReadOnly;
+            txtFUAppVersion.Enabled = !fReadOnly;
+            txtFUAppCRC.Enabled = !fReadOnly;
+            txtRemarks.Enabled = !fReadOnly;
+
             if (!fReadOnly)
-            {              
+            {
                 txtCustomerName.BackColor = clsFunction.EntryBackColor;
                 txtCustomerPosition.BackColor = clsFunction.EntryBackColor;
                 txtCustomerContactNo.BackColor = clsFunction.EntryBackColor;
@@ -754,21 +688,20 @@ namespace MIS
                 txtFUAppVersion.BackColor = clsFunction.EntryBackColor;
                 txtFUAppCRC.BackColor = clsFunction.EntryBackColor;
 
-                txtRemarks.BackColor = clsFunction.EntryBackColor;              
-                //txtEntryRequestID.BackColor = txtEntryReferenceNo.BackColor = clsFunction.EntryBackColor;             
+                txtRemarks.BackColor = clsFunction.EntryBackColor;
+
             }
         }
+
         private void InitButton()
         {
             if (fEdit)
             {
                 btnAdd.Enabled = false;
-                btnSave.Enabled = true;
             }
             else
             {
                 btnAdd.Enabled = true;
-                btnSave.Enabled = false;
             }
         }
 
@@ -847,9 +780,7 @@ namespace MIS
             //gbReplacement.Enabled = false;
             
             btnDispatchJO.Enabled = false;
-            btnDeleteJO.Enabled = false;
             btnServiceSearch.Enabled = false;            
-            btnTASearch.Enabled = false;
             btnRefreshService.Enabled = false;
             btnUpdateServiceDate.Enabled = false;
             btnUpdateMerchRep.Enabled = false;
@@ -874,7 +805,7 @@ namespace MIS
             InitCreatedDateTime();
             InitCount();
 
-            initDispatch(false);
+            dbFunction.SetCheckboxesValue(false, chkDispatch, chkProject);
 
             btnSendEmail.Enabled = false;
             
@@ -900,9 +831,7 @@ namespace MIS
             btnSearchAssistNo.Enabled = false;
             dbFunction.SetButtonIconImage(btnSearchAssistNo);
 
-            //setMainTab();
-
-            btnPreviewSvcHistory.Enabled = btnCancelJO.Enabled = btnRefreshSN.Enabled = btnOverrideUpdate.Enabled = false;
+            btnPreviewSvcHistory.Enabled = btnCancelJO.Enabled = btnOverrideUpdate.Enabled = false;
 
             ComboBoxDefaultSelect();
             AdditionalComBoBoxUnlock(false);            
@@ -941,7 +870,6 @@ namespace MIS
             fEdit = false;
             fModify = false;
             btnAdd.Enabled = false;
-            btnSave.Enabled = true;
             btnServiceSearch.Enabled = false;            
             cboSearchServiceType.Enabled = true;
 
@@ -1110,7 +1038,7 @@ namespace MIS
                                  (isTerminalChanged ? "\nPrevious terminal SN status will change to AVAILABLE." : "") +
                                 (isSIMChanged ? "\nPrevious SIM SN status will change to AVAILABLE." : "") +
                                 (chkDispatch.Checked ? "\nService request and SN's will be DISPATCH." : "\nService request and SN's will be set to ALLOCATED.") +
-                                (chkEmail.Checked && chkDispatch.Checked ? "\nVendor representative will be notified via EMAIL." : "")
+                                (chkDispatch.Checked ? "\nVendor representative will be notified via EMAIL." : "")
                                 ,
                                 (fDispatch ? "Confirm dispatch" : "Confirm save"), MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button1) == DialogResult.No)
             {
@@ -1809,7 +1737,7 @@ namespace MIS
             clsSearch.ClassJobTypeSubDescription = txtSearchSTDescription.Text;
 
             //sDateTime = SCDateTime.ToString("yyyy-MM-dd H:mm:ss");
-            
+
             // Create Group Details - ROCKY BANTOLO
             var data = new
             {
@@ -1828,7 +1756,7 @@ namespace MIS
                 CurSIMSN = dbFunction.CheckAndSetStringValue(txtCurSIMSN.Text),
                 CurDockID = dbFunction.CheckAndSetNumericValue(txtCurDockID.Text),
                 CurDockSN = dbFunction.CheckAndSetStringValue(txtCurDockSN.Text),
-                Counter = dbFunction.CheckAndSetStringValue(txtCounter.Text),
+                Counter = clsFunction.sZero,
                 RequestNo = dbFunction.CheckAndSetStringValue(txtRequestNo.Text),
                 ServiceDateTime = dbFunction.CheckAndSetStringValue(pReqInstallationDate + " " + pReqInstallationTime),
                 ServiceDate = dbFunction.CheckAndSetStringValue(pReqInstallationDate),
@@ -1855,7 +1783,7 @@ namespace MIS
                 ReferenceNo = dbFunction.CheckAndSetStringValue(txtEntryReferenceNo.Text),
                 RegionID = dbFunction.CheckAndSetNumericValue(txtRegionID.Text),
                 RegionType = dbFunction.CheckAndSetNumericValue(txtRegionType.Text),
-                Billable = dbFunction.CheckAndSetNumericValue(chkBillable.Checked ? "1" : "0"),
+                Billable = dbFunction.ParseCheckboxValue(chkBillable.Checked),
                 Primary = dbFunction.CheckAndSetNumericValue(lvwList.Items.Count > 0 ? "0" : "1"),
                 AppVersion = dbFunction.CheckAndSetStringValue(txtFUAppVersion.Text),
                 AppCRC = dbFunction.CheckAndSetStringValue(txtFUAppCRC.Text),
@@ -1877,6 +1805,7 @@ namespace MIS
                 Vendor = dbFunction.CheckAndSetStringValue(txtVendor.Text),
                 Requestor = dbFunction.CheckAndSetStringValue(txtRequestor.Text),
                 BillimgTypeID = clsSearch.ClassBillingTypeID,
+                Project = dbFunction.ParseCheckboxValue(chkProject.Checked)
             };
 
             sSQL = IFormat.Insert(data);
@@ -2086,6 +2015,9 @@ namespace MIS
 
             if (!dbAPI.isNoRecordFound())
             {
+                // RAIDEN rZoning = returnzoning list
+                Dictionary<string, string> rZoning = new Dictionary<string, string>();
+
                 while (clsArray.ServiceNo.Length > i)
                 {
                     iLineNo++;
@@ -2145,7 +2077,15 @@ namespace MIS
                     // get zoning info
                     if (dbFunction.isValidID(clsArray.ZoneID[i]))
                     {
-                        string pJSONStringZoning = dbAPI.getInfoDetailJSON("Search", "Zoning Detail", $"{clsArray.ZoneID[i]}");
+                        string pZoneID = clsArray.ZoneID[i].ToString();
+                        string pJSONStringZoning;
+
+                        if (!rZoning.TryGetValue(pZoneID, out pJSONStringZoning))
+                        {
+                            pJSONStringZoning = dbAPI.getInfoDetailJSON("Search", "Zoning Detail", pZoneID);
+                            rZoning[pZoneID] = pJSONStringZoning;
+                        }
+
                         if (dbFunction.isValidDescription(pJSONStringZoning))
                         {
                             item.SubItems.Add(dbAPI.GetValueFromJSONString(pJSONStringZoning, clsDefines.TAG_Zone));
@@ -2167,7 +2107,7 @@ namespace MIS
                     // App Version/CRC
                     item.SubItems.Add(dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_AppVersion));
                     item.SubItems.Add(dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_AppCRC));
-
+                    
                     lvwList.Items.Add(item);
 
                     i++;
@@ -2348,7 +2288,17 @@ namespace MIS
             int oldSIMID = 0;
 
             Debug.WriteLine("--btnDispatch_Click--");
-            Debug.WriteLine("fEdit="+fEdit);
+            Debug.WriteLine("fEdit=" + fEdit);
+
+            dbFile.WriteAPILog(0, "JO Saving->" + $"Bank:{clsSearch.ClassBankName}");
+            dbFile.WriteAPILog(0, "" + $"fEdit:{fEdit}");
+            dbFile.WriteAPILog(0, "" + $"ServiceNo:{txtSearchServiceNo.Text}");
+            dbFile.WriteAPILog(0, "" + $"IRIDNo:{txtIRIDNo.Text}");
+            dbFile.WriteAPILog(0, "" + $"IRNo:{txtEntryRequestID.Text}");
+            dbFile.WriteAPILog(0, "" + $"MerchantID:{txtMerchantID.Text}");
+            dbFile.WriteAPILog(0, "" + $"MerchantName:{txtMerchantName.Text}");
+            dbFile.WriteAPILog(0, "" + $"TID:{txtIRTID.Text}");
+            dbFile.WriteAPILog(0, "" + $"MID:{txtIRMID.Text}");
 
             try
             {
@@ -2387,11 +2337,7 @@ namespace MIS
 
                     //if (!CheckDateFromTo(dteRequest, dteSchedule)) return;
 
-                    if (!dbFunction.checkDateFromTo(DateTime.Parse(dteReqInstallationDate.Value.ToShortDateString()), DateTime.Parse(dteServiceReqDate.Value.ToShortDateString())))
-                    {
-                        dbFunction.SetMessageBox("Request date must not greater than Schedule date", clsDefines.FIELD_CHECK_MSG, clsFunction.IconType.iError);
-                        return;
-                    }
+                    if (!validateRequestScheduleDate(dteReqInstallationDate.Value.Date, dteServiceReqDate.Value.Date)) return;
 
                     // eFSR Date Compare
                     //if (dteReqInstallationDate.Value > dteServiceReqDate.Value)
@@ -2701,7 +2647,16 @@ namespace MIS
                             replaceSIMID = int.Parse(txtRepSIMID.Text);
                         }
 
+                        // previous (only a previous REPLACE SN; never the merchant's current SN)
+                        if (dbFunction.isValidID(txtOldTerminalID.Text) && !txtOldTerminalID.Text.Equals(txtCurTerminalID.Text))
+                        {
+                            oldTerminalID = int.Parse(txtOldTerminalID.Text);
+                        }
 
+                        if (dbFunction.isValidID(txtOldSIMID.Text) && !txtOldSIMID.Text.Equals(txtCurSIMID.Text))
+                        {
+                            oldSIMID = int.Parse(txtOldSIMID.Text);
+                        }
                     }                    
                     else
                     {
@@ -2799,7 +2754,7 @@ namespace MIS
                     Debug.WriteLine("sTemp=" + sTemp);
                     dbFunction.parseDelimitedString(sTemp, clsDefines.gPipe, 1);
 
-                    Debug.WriteLine("clsSearch.ClassAdvanceSearchValue=" + clsSearch.ClassAdvanceSearchValue);                    
+                    Debug.WriteLine("clsSearch.ClassAdvanceSearchValue=" + clsSearch.ClassAdvanceSearchValue);
 
                     clsSearch.ClassAdvanceSearchValue =
                         clsSearch.ClassAdvanceSearchValue + sTemp + clsFunction.sPipe +
@@ -2817,7 +2772,12 @@ namespace MIS
                         dbFunction.CheckAndSetStringValue(txtDispatcher.Text) + clsFunction.sPipe +
                         dbFunction.CheckAndSetStringValue(txtVendor.Text + clsFunction.sPipe +
                         dbFunction.CheckAndSetStringValue(txtRequestor.Text)) + clsFunction.sPipe +
-                        clsSearch.ClassBillingTypeID;
+                        clsSearch.ClassBillingTypeID + clsFunction.sPipe +
+                        dbFunction.ParseCheckboxValue(chkProject.Checked) + clsFunction.sPipe +
+                        
+                        // helpdesk
+                        dbFunction.CheckAndSetNumericValue(txtAssistNo.Text) + clsFunction.sPipe +
+                        dbFunction.CheckAndSetNumericValue(txtProblemNo.Text);
 
                     Debug.WriteLine("Final ->clsSearch.ClassAdvanceSearchValue=" + clsSearch.ClassAdvanceSearchValue);
 
@@ -2839,19 +2799,21 @@ namespace MIS
                 }
                 else
                 {
-                    if (dbFunction.isValidID(txtAssistNo.Text) && dbFunction.isValidDescription(txtProcessedBy.Text))
+                    // if helpdesk
+                    if (!fEdit && dbFunction.isValidID(txtAssistNo.Text) && dbFunction.isValidDescription(txtProcessedBy.Text))
                     {
-                        getProcessedByInfo();
+                            int pParticularID = clsSearch.ClassCurrentParticularID;
+                            string pParticularName = clsSearch.ClassCurrentParticularName;
 
-                        dbAPI.saveServicingActivityEnd(ActivityType.JobOrders, int.Parse(dbFunction.CheckAndSetNumericValue(txtSearchServiceNo.Text)),
-                            clsSearch.ClassCurrentParticularID, clsSearch.ClassCurrentParticularName);
-
+                            dbAPI.saveServicingActivityEnd(ActivityType.JobOrders, int.Parse(dbFunction.CheckAndSetNumericValue(txtSearchServiceNo.Text)), pParticularID, pParticularName);
                     }
+
                     else
                     {
                         if (dbFunction.isValidID(txtCurTerminalID.Text) && !dbFunction.isValidID(txtFEID.Text))
-                            dbAPI.saveServicingActivityEnd(ActivityType.TerminalPrep, int.Parse(dbFunction.CheckAndSetNumericValue(txtSearchServiceNo.Text)),
-                                clsSearch.ClassCurrentParticularID, clsSearch.ClassCurrentParticularName);
+                        {
+                            dbAPI.saveServicingActivityEnd(ActivityType.TerminalPrep, int.Parse(dbFunction.CheckAndSetNumericValue(txtSearchServiceNo.Text)), clsSearch.ClassCurrentParticularID, clsSearch.ClassCurrentParticularName);
+                        }
                     }                    
                 }
 
@@ -2864,18 +2826,9 @@ namespace MIS
 
                 Cursor.Current = Cursors.Default;
 
-                if (chkEmail.Checked && chkDispatch.Checked)
+                if (chkDispatch.Checked)
                 {
                     EmailNotification((fEdit ? "UPDATED: " : ""));
-                }
-
-                if (chkFSR.Checked)
-                {
-                    if (dbFunction.isValidID(txtSearchServiceNo.Text))
-                        dbAPI.PreviewFSR(txtSearchIRNo.Text, txtRequestNo.Text, txtMerchantName.Text, txtIRTID.Text, txtIRMID.Text, sHeader,
-                            int.Parse(dbFunction.CheckAndSetNumericValue(txtSearchServiceNo.Text)),
-                            int.Parse(dbFunction.CheckAndSetNumericValue(txtSearchFSRNo.Text)),
-                            int.Parse(dbFunction.CheckAndSetNumericValue(txtIRIDNo.Text)), true); // Preview FSR Report
                 }
 
                 // save changes
@@ -2890,16 +2843,17 @@ namespace MIS
                 dbAPI.BulkUpdateStockMovementDetail(lvwRepStockDetail, int.Parse(dbFunction.CheckAndSetNumericValue(txtClientID.Text)), isDispatch);
 
                 // check if already dispatch
+                // check if already dispatch
                 if (!txtDispatchBy.Text.Equals(clsSearch.ClassCurrentParticularName) && dbFunction.isValidDescription(txtDispatchBy.Text) && fEdit)
                 {
                     string message =
-                                    "Current Processed By: " +
-                                    dbFunction.AddBracketStartEnd(clsSearch.ClassCurrentParticularName) +
+                                    "Job Order has been saved." +
                                     "\n\n" +
-                                    "New Dispatcher: " +
+                                    "This job order was previously dispatched by: " +
                                     dbFunction.AddBracketStartEnd(txtDispatchBy.Text) +
                                     "\n\n" +
-                                    "Do you want to overwrite?";
+                                    "Do you want to replace the dispatch information with the current user " +
+                                    dbFunction.AddBracketStartEnd(clsSearch.ClassCurrentParticularName) + "?";
 
                     if (!dbFunction.fPromptConfirmation(message))
                     {
@@ -2957,7 +2911,7 @@ namespace MIS
                     "Region >" + txtZRegion.Text + "\n" +
                     "City/Municipal >" + txtZCityMunicipal.Text +
                     "\n\n" +
-                   (chkEmail.Checked && chkDispatch.Checked ? "Service request emailed to vendor representative." : "")
+                   (chkDispatch.Checked ? "Service request emailed to vendor representative." : "")
                   , (fEdit ? "Job order updated" : "Job order saved") + (chkDispatch.Checked ? " & Dispatched" : ""), clsFunction.IconType.iInformation);
 
                 btnClear_Click(this, e);
@@ -3257,194 +3211,84 @@ namespace MIS
             }
 
         }
-       
+
         private void btnCancelJO_Click(object sender, EventArgs e)
         {
-            bool isConfirm = false;
-
-            // Check Application Version
-            //if (!dbAPI.isValidSystemVersion()) return;
-
-            //if (!dbAPI.isValidCancelService(txtSearchServiceNo.Text, txtSearchFSRNo.Text)) return;
-
-            // Admin Login requirement
             if (!dbAPI.isPromptAdminLogIn()) return;
 
-            // Check User Access Rights
             if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isDelete, clsUser.ClassUserID, 25)) return;
-
-            // Check User Access Rights
             if (!dbAPI.isValidUserAccess(clsAPI.UserFunctionType.isDelete, clsUser.ClassUserID, 26)) return;
 
             if (dbFunction.isValidID(txtSearchServiceNo.Text) && dbFunction.isValidID(txtIRIDNo.Text))
             {
+                string sJobType = txtSearchSTJobTypeDescription.Text;
+
+                if ((sJobType.Equals(clsGlobalVariables.JOB_TYPE_INSTALLATION_DESC) ||
+                     sJobType.Equals(clsGlobalVariables.JOB_TYPE_REPLACEMENT_DESC) ||
+                     sJobType.Equals(clsGlobalVariables.JOB_TYPE_PULLOUT_DESC)) &&
+                    (dbFunction.isValidID(txtSearchFSRNo.Text) || txtServiceJobTypeStatusDesc.Text.Equals(clsDefines.SERVICE_STATUS_COMPLETED)))
+                {
+                    dbFunction.SetMessageBox("Unable to delete [" + sJobType + "] service." + "\n" +
+                                             "An FSR already exists for this service." + "\n\n" +
+                                             clsDefines.CONTACT_ADMIN_MESSAGE,
+                                             clsDefines.FIELD_CHECK_MSG, clsFunction.IconType.iError);
+                    return;
+                }
+
+                string sMessage = "";
+
                 if (txtServiceJobTypeStatusDesc.Text.Equals(clsDefines.SERVICE_STATUS_COMPLETED))
                 {
-                    if ((txtSearchSTJobTypeDescription.Text.Equals(clsGlobalVariables.JOB_TYPE_INSTALLATION_DESC)) ||
-                        (txtSearchSTJobTypeDescription.Text.Equals(clsGlobalVariables.JOB_TYPE_REPLACEMENT_DESC)) ||
-                        (txtSearchSTJobTypeDescription.Text.Equals(clsGlobalVariables.JOB_TYPE_PULLOUT_DESC)))
-                    {
-                        dbFunction.SetMessageBox("Unable to delete completed service for\n[INSTALLATION/REPLACEMENT/PULL-OUT]" + "\n\n" + clsDefines.CONTACT_ADMIN_MESSAGE, clsDefines.FIELD_CHECK_MSG, clsFunction.IconType.iError);
-                        return;
-                    }
-                    else
-                    {
-                        if (!dbFunction.fPromptConfirmation("!!IMPORTANT!!" + "\n" +
-                        "This service is already COMPLETED" + "\n\n" +
-                        "Do you still want to cancel service?"))
-                            return;
-                    }
+                    sMessage += "IMPORTANT" + "\n" +
+                                "This service is already COMPLETED." + "\n\n";
                 }
-                
-                if (MessageBox.Show("Are you sure to cancel " + cboSearchServiceType.Text + " service" + " for \n" + txtMerchantName.Text + "." + 
-                    "\n\n" +                   
-                    "Warning:\nData will permanently deleted.", "Confirm?", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No)
-                    isConfirm = false;
-                else
-                    isConfirm = true;
 
-                if (isConfirm)
+                sMessage += "Are you sure you want to delete this service?" + "\n\n" +
+                            "Merchant     : " + txtMerchantName.Text + "\n\n" +
+                            "Service Type : " + cboSearchServiceType.Text + "\n" +
+                            "Service No.  : " + txtSearchServiceNo.Text + "\n" +
+                            "FSR No.      : " + (txtServiceJobTypeStatusDesc.Text.Equals(clsDefines.SERVICE_STATUS_COMPLETED) ? txtSearchFSRNo.Text : "-") + "\n" +
+                            "Request No.  : " + txtSearchIRNo.Text + "\n\n" +
+                            "Job Type     : " + sJobType + "\n" +
+                            "Status       : " + txtServiceJobTypeStatusDesc.Text + "\n\n" +
+                            "Proceeding will:" + "\n" +
+                            (txtServiceJobTypeStatusDesc.Text.Equals(clsDefines.SERVICE_STATUS_COMPLETED) ? "- Delete this service and its FSR" : "- Delete this service") + 
+                            "\n\n" +
+                            "WARNING: Data will be permanently deleted and this action will be audited.";
+
+                if (sJobType.Equals(clsGlobalVariables.JOB_TYPE_INSTALLATION_DESC))
                 {
-                    Cursor.Current = Cursors.WaitCursor;
-
-                    if (txtSearchSTJobTypeDescription.Text.Equals(clsGlobalVariables.JOB_TYPE_INSTALLATION_DESC))
-                    {
-                        clsSearch.ClassAdvanceSearchValue = txtSearchSTJobTypeDescription.Text + clsFunction.sPipe +
-                                                    txtSearchServiceNo.Text + clsFunction.sPipe +
-                                                    txtIRIDNo.Text + clsFunction.sPipe +
-                                                    dbFunction.CheckAndSetNumericValue(txtClientID.Text) + clsFunction.sPipe +
-                                                    dbFunction.CheckAndSetNumericValue(txtCurTerminalID.Text) + clsFunction.sPipe +
-                                                    dbFunction.CheckAndSetNumericValue(txtCurSIMID.Text);
-                    }
-                    else if (txtSearchSTJobTypeDescription.Text.Equals(clsGlobalVariables.JOB_TYPE_REPLACEMENT_DESC))
-                    {
-                        clsSearch.ClassAdvanceSearchValue = txtSearchSTJobTypeDescription.Text + clsFunction.sPipe +
-                                                    txtSearchServiceNo.Text + clsFunction.sPipe +
-                                                    txtIRIDNo.Text + clsFunction.sPipe +
-                                                    dbFunction.CheckAndSetNumericValue(txtClientID.Text) + clsFunction.sPipe +
-                                                    dbFunction.CheckAndSetNumericValue(txtRepTerminalID.Text) + clsFunction.sPipe +
-                                                    dbFunction.CheckAndSetNumericValue(txtRepSIMID.Text);
-                    }
-                    else
-                    {
-                        clsSearch.ClassAdvanceSearchValue = txtSearchSTJobTypeDescription.Text + clsFunction.sPipe +
-                                                    txtSearchServiceNo.Text + clsFunction.sPipe +
-                                                    txtIRIDNo.Text + clsFunction.sPipe +
-                                                    dbFunction.CheckAndSetNumericValue(txtClientID.Text) + clsFunction.sPipe +
-                                                    clsFunction.sZero + clsFunction.sPipe +
-                                                    clsFunction.sZero;
-                    }
-
-                    Debug.WriteLine("Cancel Service->Value=" + clsSearch.ClassAdvanceSearchValue);
-                    dbAPI.ExecuteAPI("PUT", "Update", "Cancel Service", clsSearch.ClassAdvanceSearchValue, "", "", "UpdateCollectionDetail");
-
-                    Cursor.Current = Cursors.Default;
-
-                    dbFunction.SetMessageBox("Service cancelled complete.", "Service cancelled", clsFunction.IconType.iInformation);
-
-                    btnClear_Click(this, e);
+                    sMessage += "- Return the terminal and SIM to AVAILABLE (STOCK ROOM)" + "\n";
                 }
-            
-            }
-
-            /*
-            if (dbFunction.isValidID(txtSearchServiceNo.Text))
-            {
-                if (!dbFunction.isValidEntry(clsFunction.CheckType.iReason, txtReasonID.Text)) return;
-                
-                if (txtServiceJobTypeStatusDesc.Text.Equals(clsGlobalVariables.JOB_TYPE_STATUS_COMPLETED_DESC))
+                else if (sJobType.Equals(clsGlobalVariables.JOB_TYPE_REPLACEMENT_DESC))
                 {
-                    dbFunction.SetMessageBox("Unable to cancel service that already completed.", "Service cancel", clsFunction.IconType.iExclamation);
+                    sMessage += "- Return the replacement terminal and SIM to AVAILABLE (STOCK ROOM)" + "\n";
                 }
-                else
+                else if (sJobType.Equals(clsGlobalVariables.JOB_TYPE_PULLOUT_DESC))
                 {
-                    if (MessageBox.Show("Are you sure to cancel service?" + "\n\n" +
-                        "Client:" + txtClientName.Text + "\n" +
-                        "Merchant:" + txtMerchantName.Text + "\n" +
-                        "Field Engineer:" + txtFEName.Text + "\n" +
-                        clsFunction.sLineSeparator + "\n" +
-                        "IR No:" + txtRequestNo.Text + "\n" +
-                        "IR Reference No.:" + txtReferenceNo.Text + "\n" +
-                        "IR Date:" + txtIRInstallationDate.Text + "\n" +
-                        "IR Processed By:" + txtIRProcessedBy.Text + "\n" +
-                        clsFunction.sLineSeparator + "\n" +
-                        "Service Job Type:" + txtServiceJobType.Text + "\n" +
-                        "Service Date:" + txtServiceDate.Text + "\n" +                        
-                        "Service Request No.:" + txtServiceRequestID.Text + "\n" +                        
-                        clsFunction.sLineSeparator + "\n" +
-                        "Current SN's Details" + "\n" +
-                        clsFunction.sLineSeparator + "\n" +
-                        "Terminal SN:" + txtCurTerminalSN.Text + "\n" +
-                        " > Type:" + txtCurTerminalType.Text + "\n" +
-                        " > Model:" + txtCurTerminalModel.Text + "\n" +
-                        " > Brand:" + txtCurTerminalBrand.Text + "\n" +
-                        "SIM SN:" + txtCurSIMSN.Text + "\n" +
-                        " > Carrier:" + txtCurSIMCarrier.Text + "\n" +
-                        "Dock SN:" + txtCurDockSN.Text + "\n" +
-                        clsFunction.sLineSeparator + "\n" +
-                        "Replace With SN's Details" + "\n" +
-                        clsFunction.sLineSeparator + "\n" +
-                        "Terminal SN:" + txtRepTerminalSN.Text + "\n" +
-                        " > Type:" + txtRepTerminalType.Text + "\n" +
-                        " > Model:" + txtRepTerminalModel.Text + "\n" +
-                        " > Brand:" + txtRepTerminalBrand.Text + "\n" +
-                        "SIM SN:" + txtRepSIMSN.Text + "\n" +
-                        " > Carrier:" + txtRepSIMCarrier.Text + "\n" +
-                        "Dock SN:" + txtRepDockSN.Text + "\n" +
-                        clsFunction.sLineSeparator + "\n" +
-                        "Reason:" + txtReasonDescription.Text + "\n" +
-                        "Remarks:" + txtRemarks.Text,
-                        "Service cancellation", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No)
-                    {
-                        return;
-                    }
-
-                    // Servicing Cancelled
-                    clsSearch.ClassAdvanceSearchValue = txtSearchServiceNo.Text + clsFunction.sPipe +
-                                                        clsFunction.sOne + clsFunction.sPipe +
-                                                        clsGlobalVariables.STATUS_CANCELLED + clsFunction.sPipe +
-                                                        clsGlobalVariables.STATUS_CANCELLED_DESC + clsFunction.sPipe +
-                                                        clsGlobalVariables.JOB_TYPE_STATUS_CANCELLED_DESC;
-                    Debug.WriteLine("clsSearch.ClassAdvanceSearchValue=" + clsSearch.ClassAdvanceSearchValue);
-
-                    dbAPI.ExecuteAPI("PUT", "Update", "Update Servicing Cancelled", clsSearch.ClassAdvanceSearchValue, "", "", "UpdateCollectionDetail");
-
-
-                    // Update FillUp
-                    clsSearch.ClassSearchValue = txtSearchServiceNo.Text + clsFunction.sPipe +
-                                                 txtCustomerName.Text + clsFunction.sPipe +
-                                                 txtCustomerContactNo.Text + clsFunction.sPipe +
-                                                 txtRemarks.Text + clsFunction.sPipe +
-                                                 txtReferenceNo.Text + clsFunction.sPipe +
-                                                 dbFunction.CheckAndSetNumericValue(txtReasonID.Text) + clsFunction.sPipe +
-                                                 dbFunction.CheckAndSetNumericValue(txtFEID.Text) + clsFunction.sPipe +
-                                                 txtFEName.Text;
-
-                    Debug.WriteLine("clsSearch.ClassSearchValue=" + clsSearch.ClassSearchValue);
-
-                    dbAPI.ExecuteAPI("PUT", "Update", "Update Servicing FillUp", clsSearch.ClassSearchValue, "", "", "UpdateCollectionDetail");
-
-                    // Update Modified By
-                    clsSearch.ClassSearchValue = "Servicing" + clsFunction.sPipe +
-                                                    txtSearchServiceNo.Text + clsFunction.sPipe +
-                                                    clsUser.ClassModifiedBy + clsFunction.sPipe +
-                                                    clsUser.ClassModifiedDateTime;
-
-                    Debug.WriteLine("UpdateModifiedBy::clsSearch.ClassSearchValue=" + clsSearch.ClassSearchValue);
-
-                    dbAPI.ExecuteAPI("PUT", "Update", "Update Modified By", clsSearch.ClassSearchValue, "", "", "UpdateCollectionDetail");
-
-                    dbFunction.SetMessageBox("Service cancelled complete.", "Service cancel", clsFunction.IconType.iInformation);
-
-                    btnClear_Click(this, e);
-
+                    sMessage += "- Terminal stays with the merchant" + "\n";
                 }
+
+                if (!dbFunction.fConfirmPopup(sMessage))
+                {
+                    return;
+                }
+
+                Cursor.Current = Cursors.WaitCursor;
+
+                clsSearch.ClassAdvanceSearchValue = sJobType + clsFunction.sPipe +
+                                                    txtSearchServiceNo.Text + clsFunction.sPipe +
+                                                    txtIRIDNo.Text;
+
+                Debug.WriteLine("Cancel Service->Value=" + clsSearch.ClassAdvanceSearchValue);
+                dbAPI.ExecuteAPI("PUT", "Update", "Cancel Service", clsSearch.ClassAdvanceSearchValue, "", "", "UpdateCollectionDetail");
+
+                Cursor.Current = Cursors.Default;
+
+                dbFunction.SetMessageBox("Service deletion complete.", "Service deleted", clsFunction.IconType.iInformation);
+
+                btnClear_Click(this, e);
             }
-            else
-            {
-                dbFunction.SetMessageBox("No service record to be cancelled.", "Service cancel", clsFunction.IconType.iExclamation);
-            }
-            */
         }
 
         private void UpdateButton(bool isClear)
@@ -3513,15 +3357,6 @@ namespace MIS
             if (!dbFunction.isValidEntry(clsFunction.CheckType.iMerchantName, txtMerchantName.Text)) return;
             
             dbReportFunc.ViewServiceHistoryDetail(11);
-        }
-
-        private void btnClearService_Click(object sender, EventArgs e)
-        {
-            lvwList.Enabled = true;
-            fSelected = false;
-          
-            //lblSubHeader.Text = "SERVICE REQUEST";
-            UpdateButton(true);
         }
 
         private void tabPage1_Click(object sender, EventArgs e)
@@ -4452,7 +4287,6 @@ namespace MIS
                     InitCount();
 
                     btnAdd.Enabled = false;
-                    btnSave.Enabled = true;
 
                     // Load Information
                     txtMerchantID.Text = clsSearch.ClassParticularID.ToString();
@@ -4535,7 +4369,6 @@ namespace MIS
                     {
                         btnDispatchJO.Enabled = false;
                         btnAdd.Enabled = false;
-                        btnSave.Enabled = false;
                         return;
                     }
 
@@ -4633,30 +4466,6 @@ namespace MIS
             }
         }
 
-        private void btnSearchClient_Click(object sender, EventArgs e)
-        {
-            if (!dbFunction.isValidEntry(clsFunction.CheckType.iMerchantID, txtMerchantID.Text)) return;
-
-            frmSearchField.iSearchType = frmSearchField.SearchType.iClient;
-            frmSearchField.sHeader = "CLIENT";
-            frmSearchField.isCheckBoxes = false;
-            frmSearchField frm = new frmSearchField();
-            frm.ShowDialog();
-
-            if (frmSearchField.fSelected)
-            {
-                // Load Information
-                txtClientID.Text = clsSearch.ClassParticularID.ToString();
-                txtClientName.Text = clsSearch.ClassParticularName;
-
-                FillClientTextBox();
-
-                //txtClientName.BackColor = clsFunction.MKBackColor;
-
-                txtEntryReferenceNo.Focus();
-            }
-        }
-
         private void SetMKTextBoxBackColor()
         {
             txtMerchantName.BackColor = txtClientName.BackColor = txtFEName.BackColor = txtCurTerminalSN.BackColor = txtCurSIMSN.BackColor = txtRepTerminalSN.BackColor = txtRepSIMSN.BackColor = txtRequestID1.BackColor = txtServiceType1.BackColor = lblMainStatus.BackColor = txtDispatcher.BackColor = clsFunction.MKBackColor;
@@ -4720,7 +4529,7 @@ namespace MIS
                 btnSearchMerchant.Enabled = false;
                 btnSearchService.Enabled = true;
                 
-                btnSearchClient.Enabled = btnRemoveClient.Enabled = btnSearchFE.Enabled = btnRemoveFE.Enabled = 
+                btnSearchFE.Enabled = btnRemoveFE.Enabled = 
                     btnSearchCurTerminal.Enabled = btnRemoveCurTerminal.Enabled = btnSearchCurSIM.Enabled = btnRemoveCurSIM.Enabled =
                     btnSearchRepTerminal.Enabled = btnSearchRepSIM.Enabled = btnRemoveRepTerminal.Enabled = btnRemoveRepSIM.Enabled = 
                     btnSearchStock.Enabled = btnRemoveStock.Enabled = btnSearchDispatcher.Enabled = btnRemoveDispatcher.Enabled =  false;
@@ -4729,7 +4538,7 @@ namespace MIS
             }
             else
             {
-                btnSearchClient.Enabled = btnRemoveClient.Enabled = btnSearchFE.Enabled = btnRemoveFE.Enabled = btnSearchDispatcher.Enabled = btnRemoveDispatcher.Enabled = true;
+                btnSearchFE.Enabled = btnRemoveFE.Enabled = btnSearchDispatcher.Enabled = btnRemoveDispatcher.Enabled = true;
                 
                 btnSearchCurTerminal.Enabled = 
                 btnRemoveCurTerminal.Enabled = btnSearchCurSIM.Enabled = btnRemoveCurSIM.Enabled =
@@ -4771,7 +4580,7 @@ namespace MIS
 
                 if (txtServiceJobTypeStatusDesc.Text.Equals(clsDefines.SERVICE_STATUS_COMPLETED))
                 {
-                    btnSearchClient.Enabled = btnRemoveClient.Enabled = btnSearchFE.Enabled = btnRemoveFE.Enabled =
+                    btnSearchFE.Enabled = btnRemoveFE.Enabled =
                     btnSearchCurTerminal.Enabled = btnRemoveCurTerminal.Enabled = btnSearchCurSIM.Enabled = btnRemoveCurSIM.Enabled =
                     btnSearchRepTerminal.Enabled = btnSearchRepSIM.Enabled = btnRemoveRepTerminal.Enabled = btnRemoveRepSIM.Enabled =
                     btnSearchStock.Enabled = btnRemoveStock.Enabled = btnSearchDispatcher.Enabled = btnRemoveDispatcher.Enabled = false;
@@ -4781,7 +4590,6 @@ namespace MIS
             Debug.WriteLine("->>>Local isEdit=" + isEdit);
 
             // Search button
-            dbFunction.SetButtonIconImage(btnSearchClient);
             dbFunction.SetButtonIconImage(btnSearchFE);
             dbFunction.SetButtonIconImage(btnSearchDispatcher);
             dbFunction.SetButtonIconImage(btnSearchCurTerminal);
@@ -4791,7 +4599,6 @@ namespace MIS
             dbFunction.SetButtonIconImage(btnSearchStock);
 
             // Remove button
-            dbFunction.SetButtonIconImage(btnRemoveClient);
             dbFunction.SetButtonIconImage(btnRemoveFE);
             dbFunction.SetButtonIconImage(btnRemoveDispatcher);
             dbFunction.SetButtonIconImage(btnRemoveCurTerminal);
@@ -4854,21 +4661,31 @@ namespace MIS
                 txtRepSIMLocation.Text = clsFunction.sNull;
         }
 
-        private void btnSearchService_Click(object sender, EventArgs e)
+        private bool isServiceLoaded()
         {
-            if (fAutoLoadData)
+            return ServicingController.isRecordExists && ServicingController.ServiceNo.ToString() == dbFunction.CheckAndSetNumericValue(txtSearchServiceNo.Text);
+        }
+
+        private void btnSearchService_Click(object sender, EventArgs e) 
+        {
+            void InitClick()
             {
-                frmSearchField.fSelected = true;
+                if (fAutoLoadData)
+                {
+                    frmSearchField.fSelected = true;
+                }
+                else
+                {
+                    frmSearchField.iSearchType = frmSearchField.SearchType.iService;
+                    frmSearchField.sHeader = "SEARCH SERVICE";
+                    frmSearchField.isCheckBoxes = false;
+                    frmSearchField frm = new frmSearchField();
+                    frm.ShowDialog();
+                }
             }
-            else
-            {
-                frmSearchField.iSearchType = frmSearchField.SearchType.iService;
-                frmSearchField.sHeader = "SEARCH SERVICE";
-                frmSearchField.isCheckBoxes = false;
-                frmSearchField frm = new frmSearchField();
-                frm.ShowDialog();
-            }
-            
+
+            InitClick();
+
             if (frmSearchField.fSelected)
             {
                 try
@@ -4903,11 +4720,8 @@ namespace MIS
                     txtServiceStatusDescription.Text = clsSearch.ClassServiceStatusDescription;
 
                     FillMerchantTextBox();
-
                     FillClientTextBox();
-
                     FillFETextBox();
-
                     FiillServicingInfo();
 
                     // Helpdesk
@@ -4915,10 +4729,11 @@ namespace MIS
                     HelpDeskController data = _mHelpDeskController.getInfo(clsSearch.ProblemNo);
 
                     if (data != null && dbFunction.isValidID(txtProblemNo.Text))
+                    {
                         FilldHelpdeskInfo(int.Parse(txtAssistNo.Text), int.Parse(txtProblemNo.Text), data);
+                    }
 
                     FillFEContactInfoTextBox();
-
                     FillDispatcherContactInfoTextBox();
 
                     FillServicingSNInfo();
@@ -5014,8 +4829,6 @@ namespace MIS
                     pHoldEntryReferenceNo = StrClean(txtEntryReferenceNo.Text);
 
                     setFSRMode();
-
-                    //checkCancelJOButton();
 
                     btnCancelJO.Enabled = true;
 
@@ -5137,309 +4950,211 @@ namespace MIS
 
             if (dbFunction.isValidID(txtSearchServiceNo.Text))
             {
-                dbAPI.ExecuteAPI("GET", "Search", "Servicing Info", txtSearchServiceNo.Text, "Get Info Detail", "", "GetInfoDetail");
+                modelServicing rServicing = _mServicingController.GetServicingDetails(int.Parse(dbFunction.CheckAndSetNumericValue(txtSearchServiceNo.Text)));
 
-                // parse delimited
-                Debug.WriteLine("--GET [Servicing Info]--");
-                dbFunction.parseDelimitedString(clsSearch.ClassOutParamValue, clsDefines.gPipe, 0);
-
-                if (dbAPI.isNoRecordFound() == false)
+                if (rServicing.isRecordExists)
                 {
-                    //txtServiceNo.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 0);
-                    //txtServiceCode.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 1);
-                    txtServiceRequestNo.Text = txtRequestNo.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 2);
-                    txtServiceReferenceNo.Text = txtEntryReferenceNo.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 3);
+                    txtServiceRequestNo.Text = txtRequestNo.Text = rServicing.RequestNo;
+                    txtServiceReferenceNo.Text = txtEntryReferenceNo.Text = rServicing.ReferenceNo;
 
-                    txtProcessedBy.Text = txtDispatcher.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 6);                    
-                    txtProcessedDate.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 7);
+                    txtProcessedBy.Text = txtDispatcher.Text = rServicing.ProcessedBy;
+                    txtProcessedDate.Text = rServicing.ProcessedDate;
 
-                    lblCreatedDate.Text = "CREATED DATE: " + dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 7);
-                    txtServiceRequestDate.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 21);
-                    txtSearchServiceDate.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 23);
-                    //txtServiceRequestDate.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 5);
-                    //txtProcessedBy.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 6);
-                    //txtProcessedDate.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 7);
-                    //txtModifiedDate.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 8);
-                    //txtModifiedDate.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 9);
-                    //txtDispatchBy.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 10);
-                    //txtDispatchDate.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 11);
+                    lblCreatedDate.Text = "CREATED DATE: " + rServicing.ProcessedDate;
+                    txtServiceRequestDate.Text = rServicing.ServiceReqDate;
+                    txtSearchServiceDate.Text = rServicing.ReqInstallationDate;
 
-                    txtServiceJobType.Text = txtSearchSTJobType.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 12);
-                    
-                    txtSearchSTJobTypeDescription.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 13);
+                    txtServiceJobType.Text = txtSearchSTJobType.Text = rServicing.JobType.ToString();
+                    txtSearchSTJobTypeDescription.Text = rServicing.JobTypeDescription;
+                    txtServiceJobTypeStatusDesc.Text = rServicing.JobTypeStatusDescription;
 
-                    txtServiceJobTypeStatusDesc.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 14);
+                    txtRemarks.Text = rServicing.Remarks;
+                    txtFUAppVersion.Text = rServicing.AppVersion;
+                    txtFUAppCRC.Text = rServicing.AppCRC;
 
-                    txtRemarks.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 15);
-                    txtFUAppVersion.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 16);
-                    txtFUAppCRC.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 17);
+                    txtServiceJobTypeDesc.Text = txtSearchSTServiceJobTypeDescription.Text = rServicing.ServiceJobTypeDescription;
 
-                    //txtServiceStatusDescription.Text = txtSearchSTStatusDescription.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 14);
+                    txtServiceStatus.Text = txtSearchSTStatus.Text = rServicing.ServiceStatus.ToString();
+                    txtServiceStatusDescription.Text = txtSearchSTStatusDescription.Text = rServicing.ServiceStatusDescription;
 
-                    txtServiceJobTypeDesc.Text = txtSearchSTServiceJobTypeDescription.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 18);
+                    dteReqInstallationDate.Value = DateTime.Parse(rServicing.ScheduleDate);
+                    dteReqTime.Value = DateTime.Parse(rServicing.ServiceReqTime);
 
-                    
-                    //txtSearchSTStatusDescription.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 18);
+                    txtCreatedDate.Text = rServicing.CreatedDate;
+                    txtCreatedTime.Text = rServicing.CreatedTime;
 
-                    txtServiceStatus.Text = txtSearchSTStatus.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 19);
-                    txtServiceStatusDescription.Text = txtSearchSTStatusDescription.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 35);
+                    int pDispatchChkStatus = rServicing.ServiceStatus;
+                    chkDispatch.Checked = !(pDispatchChkStatus.Equals(clsGlobalVariables.STATUS_ALLOCATED) || pDispatchChkStatus.Equals(clsGlobalVariables.JOB_TYPE_HOLD) || pDispatchChkStatus.Equals(clsGlobalVariables.JOB_TYPE_CANCEL));
 
-                    //txtServiceJobTypeStatusDesc.Text = txtSearchSTServiceJobTypeDescription.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 20);
+                    txtSearchFSRNo.Text = rServicing.FSRNo.ToString();
 
-                    dteReqInstallationDate.Value = DateTime.Parse(dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 26));
-                    dteReqTime.Value = DateTime.Parse(dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 22));
+                    dteServiceReqDate.Value = DateTime.Parse(rServicing.ServiceReqDate);
 
-                    // Created
-                    txtCreatedDate.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 39);
-                    txtCreatedTime.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 40);
+                    txtProbReported.Text = rServicing.ProblemReported;
+                    txtRMInstruction.Text = rServicing.RMInstruction;
 
-                    // Check dispatch
-                    if (int.Parse(dbFunction.CheckAndSetNumericValue(txtServiceStatus.Text)).Equals(clsGlobalVariables.STATUS_ALLOCATED))
-                        chkDispatch.Checked = false;
-                    else
-                        chkDispatch.Checked = true;
+                    txtDispatchBy.Text = txtDispatcher.Text = rServicing.Dispatcher;
+                    txtDispatchDateTime.Text = rServicing.DispatchDateTime;
+                    txtDispatchDate.Text = rServicing.DispatchDate;
+                    txtDispatchTime.Text = rServicing.DispatchTime;
 
-                    txtSearchFSRNo.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 25);
+                    txtEntryRequestID.Text = rServicing.IRNo;
 
-                    dteServiceReqDate.Value = DateTime.Parse(dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 21));
+                    setTicketStatus(rServicing.TicketStatus);
 
-                    txtProbReported.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 27);
+                    txtDispatchID.Text = rServicing.DispatchID.ToString();
 
-                    txtRMInstruction.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 28);
+                    txtAssistNo.Text = rServicing.AssistNo.ToString();
+                    txtProblemNo.Text = rServicing.ProblemNo.ToString();
 
-                    // Dispatch -- sidumili
-                    txtDispatchBy.Text = txtDispatcher.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 29);
-                    txtDispatchDateTime.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 30);
-                    txtDispatchDate.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 31);
-                    txtDispatchTime.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 32);
-
-                    txtEntryRequestID.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 33);
-
-                    setTicketStatus(int.Parse(dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 36)));
-
-                    txtDispatchID.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 41);
-
-                    // Helpdesk
-                    txtAssistNo.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 45);
-                    txtProblemNo.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 46);
-
+                    chkProject.Checked = (rServicing.isProject == 1);
                 }
 
-                // fill additional info
-                ServicingDetailController data = _mServicingDetailController.getInfo(dbFunction.CheckAndSetNumericValue(txtSearchServiceNo.Text) + clsFunction.sPipe + dbFunction.CheckAndSetNumericValue(txtIRIDNo.Text));
-                if (data != null)
+                ServicingController = _mServicingController.GetServicingAdditionalInfo(
+                    int.Parse(dbFunction.CheckAndSetNumericValue(txtSearchServiceNo.Text)),
+                    int.Parse(dbFunction.CheckAndSetNumericValue(txtIRIDNo.Text)));
+
+                if (isServiceLoaded())
                 {
-                    cboBillingType.Text = data.BillingType;
-                    cboSource.Text = data.Source;
-                    cboCategory.Text = data.Category;
-                    cboSubCategory.Text = data.SubCategory;
+                    txtCustomerName.Text = ServicingController.CustomerName;
+                    txtCustomerPosition.Text = ServicingController.CustomerPosition;
+                    txtCustomerContactNo.Text = ServicingController.CustomerContactNo;
+
+                    if (ServicingController.CustomerEmail == "")
+                    {
+                        txtCustomerEmail.Text = clsDefines.gNull;
+                    }
+                    else
+                    {
+                        txtCustomerEmail.Text = ServicingController.CustomerEmail;
+                    }
+                    
+                    return;
                 }
             }
         }
 
         private void FillServicingSNInfo()
         {
-            txtCurTerminalID.Text =
-            txtCurTerminalSN.Text =
-            txtCurSIMID.Text =
-            txtCurSIMSN.Text =
-            txtRepTerminalID.Text =
-            txtRepTerminalSN.Text =
-            txtRepSIMID.Text =
-            txtRepSIMSN.Text = clsFunction.sNull;
+            modelServicingSN rSN = _mServicingController.GetServicingSNDetails(int.Parse(dbFunction.CheckAndSetNumericValue(txtSearchServiceNo.Text)));
 
-            if (dbFunction.isValidID(txtSearchServiceNo.Text))
+            txtCurTerminalID.Text = rSN.CurTerminalID.ToString();
+            txtCurTerminalSN.Text = rSN.CurTerminalSN;
+            txtCurSIMID.Text = rSN.CurSIMID.ToString();
+            txtCurSIMSN.Text = rSN.CurSIMSN;
+            txtRepTerminalID.Text = rSN.RepTerminalID.ToString();
+            txtRepTerminalSN.Text = rSN.RepTerminalSN;
+            txtRepSIMID.Text = rSN.RepSIMID.ToString();
+            txtRepSIMSN.Text = rSN.RepSIMSN;
+
+            // Current terminal
+            txtCurTerminalCode.Text =
+            txtCurTerminalType.Text =
+            txtCurTerminalModel.Text =
+            txtCurTerminalBrand.Text =
+            txtCurTerminalLocation.Text =
+            txtCurTerminalAssetType.Text = clsFunction.sNull;
+
+            if (rSN.CurTerminalID > 0)
             {
-                dbAPI.ExecuteAPI("GET", "Search", "Servicing SN Info", txtSearchServiceNo.Text, "Get Info Detail", "", "GetInfoDetail");
+                txtCurTerminalCode.Text = rSN.CurTerminalCode;
+                txtCurTerminalType.Text = rSN.CurTerminalType;
+                txtCurTerminalModel.Text = rSN.CurTerminalModel;
+                txtCurTerminalBrand.Text = rSN.CurTerminalBrand;
+                txtCurTerminalLocation.Text = rSN.CurTerminalLocation;
+                txtCurTerminalAssetType.Text = rSN.CurTerminalAssetType;
+                txtCurTerminalStatus.Text = rSN.CurTerminalStatus.ToString();
+                txtCurTerminalStatusDesc.Text = rSN.CurTerminalStatusDesc;
+            }
 
-                dbFunction.parseDelimitedString(clsSearch.ClassOutParamValue, clsDefines.gPipe, 0);
-                
-                if (dbAPI.isNoRecordFound() == false)
+            // Current SIM
+            txtCurSIMCarrier.Text =
+            txtCurSIMLocation.Text = clsFunction.sNull;
+
+            if (rSN.CurSIMID > 0)
+            {
+                txtCurSIMCarrier.Text = rSN.CurSIMCarrier;
+                txtCurSIMLocation.Text = rSN.CurSIMLocation;
+                txtCurSIMStatus.Text = rSN.CurSIMStatus.ToString();
+                txtCurSIMStatusDesc.Text = rSN.CurSIMStatusDesc;
+            }
+
+            // Replacement terminal
+            txtRepTerminalCode.Text =
+            txtRepTerminalType.Text =
+            txtRepTerminalModel.Text =
+            txtRepTerminalBrand.Text =
+            txtRepTerminalLocation.Text =
+            txtRepTerminalAssetType.Text = clsFunction.sNull;
+
+            if (rSN.RepTerminalID > 0)
+            {
+                txtRepTerminalCode.Text = rSN.RepTerminalCode;
+                txtRepTerminalType.Text = rSN.RepTerminalType;
+                txtRepTerminalModel.Text = rSN.RepTerminalModel;
+                txtRepTerminalBrand.Text = rSN.RepTerminalBrand;
+                txtRepTerminalLocation.Text = rSN.RepTerminalLocation;
+                txtRepTerminalAssetType.Text = rSN.RepTerminalAssetType;
+                txtRepTerminalStatus.Text = rSN.RepTerminalStatus.ToString();
+                txtRepTerminalStatusDesc.Text = rSN.RepTerminalStatusDesc;
+            }
+
+            // Replacement SIM
+            txtRepSIMCarrier.Text =
+            txtRepSIMLocation.Text = clsFunction.sNull;
+
+            if (rSN.RepSIMID > 0)
+            {
+                txtRepSIMCarrier.Text = rSN.RepSIMCarrier;
+                txtRepSIMLocation.Text = rSN.RepSIMLocation;
+                txtRepSIMStatus.Text = rSN.RepSIMStatus.ToString();
+                txtRepSIMStatusDesc.Text = rSN.RepSIMStatusDesc;
+            }
+
+            // Set old terminal / SIM: current first, replacement overrides
+            if (rSN.CurTerminalID > 0)
+            {
+                txtOldTerminalID.Text = txtCurTerminalID.Text;
+                txtOldTerminalSN.Text = txtCurTerminalSN.Text;
+            }
+
+            if (rSN.CurSIMID > 0)
+            {
+                txtOldSIMID.Text = txtCurSIMID.Text;
+                txtOldSIMSN.Text = txtCurSIMSN.Text;
+            }
+
+            if (rSN.RepTerminalID > 0)
+            {
+                txtOldTerminalID.Text = txtRepTerminalID.Text;
+                txtOldTerminalSN.Text = txtRepTerminalSN.Text;
+            }
+
+            if (rSN.RepSIMID > 0)
+            {
+                txtOldSIMID.Text = txtRepSIMID.Text;
+                txtOldSIMSN.Text = txtRepSIMSN.Text;
+            }
+
+            if (!fEdit)
+            {
+                if (!txtSearchSTJobTypeDescription.Text.Equals(clsGlobalVariables.JOB_TYPE_REPLACEMENT_DESC))
                 {
-                    //txtServiceNo.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 0);
-                    txtCurTerminalID.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 1);
-                    txtCurTerminalSN.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 2);
-                    txtCurSIMID.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 3);
-                    txtCurSIMSN.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 4);
-                    txtRepTerminalID.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 5);
-                    txtRepTerminalSN.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 6);
-                    txtRepSIMID.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 7);
-                    txtRepSIMSN.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 8);
+                    txtRepTerminalID.Text =
+                    txtRepTerminalSN.Text =
+                    txtRepSIMID.Text =
+                    txtRepSIMSN.Text = clsFunction.sNull;
+
+                    txtRepTerminalCode.Text =
+                    txtRepTerminalType.Text =
+                    txtRepTerminalModel.Text =
+                    txtRepTerminalBrand.Text =
+                    txtRepTerminalLocation.Text =
+                    txtRepTerminalAssetType.Text = clsFunction.sNull;
+
+                    txtRepSIMCarrier.Text =
+                    txtRepSIMLocation.Text = clsFunction.sNull;
                 }
-
-                //clsSearch.ClassTerminalID = int.Parse(dbFunction.CheckAndSetNumericValue(txtCurTerminalID.Text));
-                //clsSearch.ClassSIMID = int.Parse(dbFunction.CheckAndSetNumericValue(txtCurSIMID.Text));
-                //clsSearch.ClassRepTerminalID = int.Parse(dbFunction.CheckAndSetNumericValue(txtRepTerminalID.Text));
-                //clsSearch.ClassRepSIMID = int.Parse(dbFunction.CheckAndSetNumericValue(txtRepSIMID.Text));
-
-                // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-                // [CURRENT]
-                // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-                // --------------------------------------------------------------------------------------------------------------------
-                // Get Terminal SN Info (Current)
-                // --------------------------------------------------------------------------------------------------------------------
-                txtCurTerminalCode.Text =
-                txtCurTerminalType.Text =
-                txtCurTerminalModel.Text =
-                txtCurTerminalBrand.Text =
-                txtCurTerminalLocation.Text =
-                txtCurTerminalAssetType.Text = clsFunction.sNull;
-
-                if (dbFunction.isValidID(txtCurTerminalID.Text))
-                {
-                    dbAPI.ExecuteAPI("GET", "Search", "Terminal SN Info", txtCurTerminalID.Text, "Get Info Detail", "", "GetInfoDetail");
-
-                    dbFunction.parseDelimitedString(clsSearch.ClassOutParamValue, clsDefines.gPipe, 0);
-
-                    if (dbAPI.isNoRecordFound() == false)
-                    {
-                        txtCurTerminalCode.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 7);
-                        txtCurTerminalType.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 8);
-                        txtCurTerminalModel.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 9);
-                        txtCurTerminalBrand.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 10);
-                        txtCurTerminalLocation.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 13);
-                        txtCurTerminalAssetType.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 15);
-                        txtCurTerminalStatus.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 29);
-                        txtCurTerminalStatusDesc.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 30);
-                    }                    
-                }
-
-                // --------------------------------------------------------------------------------------------------------------------
-                // Get SIM SN Info (Current)
-                // --------------------------------------------------------------------------------------------------------------------
-                txtCurSIMCarrier.Text =
-                txtCurSIMLocation.Text = clsFunction.sNull;
-
-                if (dbFunction.isValidID(txtCurSIMID.Text))
-                {
-                    dbAPI.ExecuteAPI("GET", "Search", "SIM SN Info", txtCurSIMID.Text, "Get Info Detail", "", "GetInfoDetail");
-
-                    dbFunction.parseDelimitedString(clsSearch.ClassOutParamValue, clsDefines.gPipe, 0);
-
-                    if (dbAPI.isNoRecordFound() == false)
-                    {
-                        txtCurSIMCarrier.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 4);
-                        txtCurSIMLocation.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 7);
-                        txtCurSIMStatus.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 17);
-                        txtCurSIMStatusDesc.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 18);
-                    }
-                }
-                // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-                // [CURRENT]
-                // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-                // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-                // [REPLACE]
-                // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-                // --------------------------------------------------------------------------------------------------------------------
-                // Get Terminaal SN Info (Replace)
-                // --------------------------------------------------------------------------------------------------------------------
-                txtRepTerminalCode.Text =
-                txtRepTerminalType.Text =
-                txtRepTerminalModel.Text =
-                txtRepTerminalBrand.Text =
-                txtRepTerminalLocation.Text =
-                txtRepTerminalAssetType.Text = clsFunction.sNull;
-
-                if (dbFunction.isValidID(txtRepTerminalID.Text))
-                {
-                    dbAPI.ExecuteAPI("GET", "Search", "Terminal SN Info", txtRepTerminalID.Text, "Get Info Detail", "", "GetInfoDetail");
-
-                    dbFunction.parseDelimitedString(clsSearch.ClassOutParamValue, clsDefines.gPipe, 0);
-
-                    if (dbAPI.isNoRecordFound() == false)
-                    {
-                        txtRepTerminalCode.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 7);
-                        txtRepTerminalType.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 8);
-                        txtRepTerminalModel.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 9);
-                        txtRepTerminalBrand.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 10);
-                        txtRepTerminalLocation.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 13);
-                        txtRepTerminalAssetType.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 15);
-                        txtRepTerminalStatus.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 29);
-                        txtRepTerminalStatusDesc.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 30);
-                    }
-                }
-
-
-                // --------------------------------------------------------------------------------------------------------------------
-                // Get SIM SN Info (Replace)    
-                // --------------------------------------------------------------------------------------------------------------------
-                txtRepSIMCarrier.Text =
-                txtRepSIMLocation.Text = clsFunction.sNull;
-
-                if (dbFunction.isValidID(txtRepSIMID.Text))
-                {
-                    dbAPI.ExecuteAPI("GET", "Search", "SIM SN Info", txtRepSIMID.Text, "Get Info Detail", "", "GetInfoDetail");
-
-                    dbFunction.parseDelimitedString(clsSearch.ClassOutParamValue, clsDefines.gPipe, 0);
-
-                    if (dbAPI.isNoRecordFound() == false)
-                    {
-                        txtRepSIMCarrier.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 4);
-                        txtRepSIMLocation.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 7);
-                        txtRepSIMStatus.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 17);
-                        txtRepSIMStatusDesc.Text = dbFunction.getDelimitedString(clsSearch.ClassOutParamValue, clsFunction.cPipe, 18);
-                    }
-                }
-                
-                // ----------------------------------------------------------------------------------------------
-                // Set old Terminal, current
-                // ----------------------------------------------------------------------------------------------
-                if (dbFunction.isValidID(txtCurTerminalID.Text))
-                {
-                    txtOldTerminalID.Text = txtCurTerminalID.Text;
-                    txtOldTerminalSN.Text = txtCurTerminalSN.Text;
-                }
-
-                // ----------------------------------------------------------------------------------------------
-                // Set old SIM, current
-                // ----------------------------------------------------------------------------------------------
-                if (dbFunction.isValidID(txtCurSIMID.Text))
-                {
-                    txtOldSIMID.Text = txtCurSIMID.Text;
-                    txtOldSIMSN.Text = txtCurSIMSN.Text;
-                }
-
-                // ----------------------------------------------------------------------------------------------
-                // Set old Terminal, replace
-                // ----------------------------------------------------------------------------------------------
-                if (dbFunction.isValidID(txtRepTerminalID.Text))
-                {
-                    txtOldTerminalID.Text = txtRepTerminalID.Text;
-                    txtOldTerminalSN.Text = txtRepTerminalSN.Text;
-                }
-
-                // ----------------------------------------------------------------------------------------------
-                // Set old SIM, replace
-                // ----------------------------------------------------------------------------------------------
-                if (dbFunction.isValidID(txtRepSIMID.Text))
-                {
-                    txtOldSIMID.Text = txtRepSIMID.Text;
-                    txtOldSIMSN.Text = txtRepSIMSN.Text;
-                }
-               
-                // Do not display replace SN for non installation/replacement for not update
-                if (!fEdit)
-                {                
-                    if (!txtSearchSTJobTypeDescription.Text.Equals(clsGlobalVariables.JOB_TYPE_REPLACEMENT_DESC))
-                    {
-                        txtRepTerminalID.Text =
-                        txtRepTerminalSN.Text =
-                        txtRepSIMID.Text =
-                        txtRepSIMSN.Text = clsFunction.sNull;
-
-                        txtRepTerminalCode.Text =
-                        txtRepTerminalType.Text =
-                        txtRepTerminalModel.Text =
-                        txtRepTerminalBrand.Text =
-                        txtRepTerminalLocation.Text =
-                        txtRepTerminalAssetType.Text = clsFunction.sNull;
-
-                        txtRepSIMCarrier.Text =
-                        txtRepSIMLocation.Text = clsFunction.sNull;
-                    }
-                }          
-
             }
         }
 
@@ -6433,11 +6148,6 @@ namespace MIS
 
         }
 
-        private void setMainTab()
-        {
-            tabMain.SelectedIndex = 0;
-        }
-
         private void getServiceGeoLocation()
         {
             txtGeoLatitude.Text = txtGeoLongitude.Text = txtGeoCountry.Text = txtGeoLocality.Text = txtGeoAddress.Text = clsFunction.sDash;
@@ -6644,13 +6354,6 @@ namespace MIS
                     }
                     break;
             }
-        }
-
-        private void checkCancelJOButton()
-        {
-            btnCancelJO.Enabled = true;
-            if (txtServiceJobTypeStatusDesc.Text.Equals(clsDefines.SERVICE_STATUS_COMPLETED))
-                btnCancelJO.Enabled = false;
         }
 
         private void saveStockMovementDetail(ListView lvw, bool isCurrent)
@@ -7012,7 +6715,9 @@ namespace MIS
                 chkDispatch.Checked = false;
 
                 if (dbFunction.isValidID(txtSearchFSRNo.Text))
-                    initDispatch(false);
+                {
+                    dbFunction.SetCheckboxesValue(false, chkDispatch);
+                }
 
             }
         }
@@ -7167,7 +6872,6 @@ namespace MIS
                     dbFunction.SetMessageBox("Unable to get merchant last control number." + "\n\n" +
                         clsDefines.CONTACT_ADMIN_MESSAGE, clsDefines.FIELD_CHECK_MSG, clsFunction.IconType.iError);
 
-                    btnSave.Enabled = false;
                     return;
                 }
 
@@ -7254,14 +6958,11 @@ namespace MIS
 
             if (dbFunction.isValidID(txtSearchServiceNo.Text) && dbFunction.isValidID(txtMerchantID.Text) && dbFunction.isValidID(txtIRIDNo.Text))
             {
-                if (!dbFunction.checkDateFromTo(DateTime.Parse(dteReqInstallationDate.Value.ToShortDateString()), DateTime.Parse(dteServiceReqDate.Value.ToShortDateString())))
-                {
-                    dbFunction.SetMessageBox("Request date must not greater than Schedule date", clsDefines.FIELD_CHECK_MSG, clsFunction.IconType.iError);
-                    return;
-                }
 
                 // Admin Login requirement
                 if (!dbAPI.isPromptAdminLogIn()) return;
+
+                if (!validateRequestScheduleDate(dteReqInstallationDate.Value.Date, dteServiceReqDate.Value.Date)) return;
 
                 // Update
                 if (!dbFunction.fPromptConfirmation("Job Order date update information:" +
@@ -7287,7 +6988,9 @@ namespace MIS
                                       $"{pDate}{clsDefines.gPipe}{pTime}{clsDefines.gPipe}{pRequestDate}{clsDefines.gPipe}{pScheduleDate}{clsDefines.gPipe}" +
                                       $"{StrClean(txtProbReported.Text)}{clsDefines.gPipe}" +
                                       $"{StrClean(txtRMInstruction.Text)}{clsDefines.gPipe}" +
-                                      $"{StrClean(txtRemarks.Text)}";
+                                      $"{StrClean(txtRemarks.Text)}{clsDefines.gPipe}" +
+                                      $"{StrClean(txtAssistNo.Text)}{clsDefines.gPipe}" +
+                                      $"{StrClean(txtProblemNo.Text)}";
 
                 dbFunction.parseDelimitedString(pSearchValue, clsDefines.gPipe, 0);
 
@@ -7455,17 +7158,18 @@ namespace MIS
 
         private void getZoningInfo()
         {
-            txtZZone.Text = txtZZone.Text = txtZRegion.Text = txtZArea.Text = txtZCityMunicipal.Text = clsDefines.gNull;
+            txtZZone.Text = txtZZone.Text = txtZRegion.Text = txtZArea.Text = txtZCityMunicipal.Text = txtZZipCode.Text = clsDefines.gNull;
 
             if (dbFunction.isValidID(txtZoneID.Text))
             {
                 string pJSONString = dbAPI.getInfoDetailJSON("Search", "Zoning Detail", $"{txtZoneID.Text}");
                 if (dbFunction.isValidDescription(pJSONString))
                 {
-                    txtZZone.Text = txtSLAZone.Text = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_Zone);                    
+                    txtZZone.Text = txtSLAZone.Text = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_Zone);
                     txtZRegion.Text = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_Region);
                     txtZArea.Text = txtSLAArea.Text = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_Area);
                     txtZCityMunicipal.Text = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_CityMunicipal);
+                    txtZZipCode.Text = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_ZipCode);
                 }
             }
         }
@@ -7539,9 +7243,10 @@ namespace MIS
         {
             int pFunctionID;
 
-            if (fEdit) return true;
-
             if (!fRescheduleTicket) return true;
+
+            string lastAttemptTATStatus = "";
+            string newScheduleTATStatus = "";
 
             string pSearchValue =
                 $"{dbFunction.CheckAndSetNumericValue(txtServiceJobType.Text)}{clsDefines.gPipe}" +
@@ -7595,19 +7300,41 @@ namespace MIS
                 return false;
             }
 
-            gLastAttemptTATStatus = dbAPI.GetValueFromJSONString(pJSONString, "LastAttemptTATStatus");
+            lastAttemptTATStatus = dbAPI.GetValueFromJSONString(pJSONString, "LastAttemptTATStatus");
 
-            if (gLastAttemptTATStatus.Equals(clsDefines.BEYOND_TAT, StringComparison.OrdinalIgnoreCase))
+            string pFSRDate = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_FSRDate);
+            string pLastScheduleDate = dbAPI.GetValueFromJSONString(pJSONString, "LastScheduleDate");
+
+            DateTime lastAttemptDate;
+            DateTime lastScheduleDate;
+
+            if (!DateTime.TryParse(pFSRDate, out lastAttemptDate) || !DateTime.TryParse(pLastScheduleDate, out lastScheduleDate))
             {
-                string pFSRDate = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_FSRDate);
+                dbFunction.SetMessageBox(
+                    "Unable to validate the previous service attempt dates.",
+                    clsDefines.FIELD_CHECK_MSG,
+                    clsFunction.IconType.iError);
 
-                string pLastScheduleDate = dbAPI.GetValueFromJSONString(pJSONString, "LastScheduleDate");
+                return false;
+            }
 
-                DateTime lastAttemptDate;
-                DateTime lastScheduleDate;
+            // checks if new scheduled date is not before last attempt date
+            if (dteServiceReqDate.Value.Date < lastAttemptDate.Date)
+            {
+                dbFunction.SetMessageBox(
+                    "The previous service attempt is already BEYOND TAT.\n\n" +
+                    $"Last Attempt Date: {lastAttemptDate:MM-dd-yyyy}\n" +
+                    $"Previous Schedule Date: {lastScheduleDate:MM-dd-yyyy}\n\n" +
+                    "Please select a new schedule date after the last attempt date.",
+                    clsDefines.FIELD_CHECK_MSG,
+                    clsFunction.IconType.iError);
 
-                if (!DateTime.TryParse(pFSRDate, out lastAttemptDate) ||
-                    !DateTime.TryParse(pLastScheduleDate, out lastScheduleDate))
+                return false;
+            }
+
+            if (lastAttemptTATStatus.Equals(clsDefines.BEYOND_TAT, StringComparison.OrdinalIgnoreCase))
+            {
+                if (!DateTime.TryParse(pFSRDate, out lastAttemptDate) || !DateTime.TryParse(pLastScheduleDate, out lastScheduleDate))
                 {
                     dbFunction.SetMessageBox(
                         "Unable to validate the previous service attempt dates.",
@@ -7616,29 +7343,9 @@ namespace MIS
 
                     return false;
                 }
-
-                DateTime newScheduleDate = dteServiceReqDate.Value.Date;
-
-                bool scheduleWasNotChanged = newScheduleDate == lastScheduleDate.Date;
-
-                bool scheduleIsNotAfterAttempt = newScheduleDate <= lastAttemptDate.Date;
-
-                if (scheduleWasNotChanged || scheduleIsNotAfterAttempt)
-                {
-                    dbFunction.SetMessageBox(
-                        "The previous service attempt is already BEYOND TAT.\n\n" +
-                        $"Last Attempt Date: {lastAttemptDate:MM-dd-yyyy}\n" +
-                        $"Previous Schedule Date: {lastScheduleDate:MM-dd-yyyy}\n\n" +
-                        "Please select a new schedule date after the last attempt date.",
-                        clsDefines.FIELD_CHECK_MSG,
-                        clsFunction.IconType.iError);
-
-                    return false;
-                }
             }
-            else if (!gLastAttemptTATStatus.Equals(
-                         clsDefines.WITHIN_TAT,
-                         StringComparison.OrdinalIgnoreCase))
+
+            else if (!lastAttemptTATStatus.Equals(clsDefines.WITHIN_TAT, StringComparison.OrdinalIgnoreCase))
             {
                 dbFunction.SetMessageBox(
                     "Unable to determine the previous service attempt's TAT status.",
@@ -7648,14 +7355,13 @@ namespace MIS
                 return false;
             }
 
-            gNewScheduleTATStatus = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_TATStatus);
-
-            if (gNewScheduleTATStatus.Equals(clsDefines.WITHIN_TAT, StringComparison.OrdinalIgnoreCase))
+            newScheduleTATStatus = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_TATStatus);
+            if (newScheduleTATStatus.Equals(clsDefines.WITHIN_TAT, StringComparison.OrdinalIgnoreCase))
             {
                 return true;
             }
 
-            if (gNewScheduleTATStatus.Equals(clsDefines.BEYOND_TAT, StringComparison.OrdinalIgnoreCase))
+            if (newScheduleTATStatus.Equals(clsDefines.BEYOND_TAT, StringComparison.OrdinalIgnoreCase))
             {
                 string pRequestDate = dbAPI.GetValueFromJSONString(pJSONString, clsDefines.TAG_RequestDate);
                 string pTATDueDate = dbAPI.GetValueFromJSONString(pJSONString, "TATDueDate");
@@ -7715,9 +7421,10 @@ namespace MIS
             try
             {
                 string pJSONString = dbAPI.getInfoDetailJSON(
-                    "Search",
-                    "Search Zoning Info",
-                    $"{txtMerchantAddress.Text}{clsDefines.gPipe}{txtMerchantCity.Text}");
+                    "Search", 
+                    "Search Zoning Info", 
+                    $"{txtMerchantAddress.Text}{clsDefines.gPipe}{txtMerchantCity.Text}", 
+                    isEncoded: true);
 
                 if (!dbFunction.isValidDescription(pJSONString))
                 {
@@ -7860,19 +7567,6 @@ namespace MIS
             dbFunction.handleForm(frm);
         }
 
-        private void getProcessedByInfo()
-        {
-            if (dbFunction.isValidDescription(txtProcessedBy.Text))
-            {
-                modelID model = _mIDController.getInfo(clsDefines.SearchBy_Particular, txtProcessedBy.Text);
-                if (model != null)
-                {
-                    clsSearch.ClassCurrentParticularID = model.UniqueID;
-                    clsSearch.ClassCurrentParticularName = txtProcessedBy.Text;
-                }
-            }
-        }
-
         private string getLastServiceAttempt()
         {
             gScheduleDate = "";
@@ -7904,6 +7598,52 @@ namespace MIS
 
                 return pJSONString;
             }
+        }
+
+        private bool validateRequestScheduleDate(DateTime requestDate, DateTime scheduledDate)
+        {
+            bool isValid = true;
+
+            // Request date must not be greater than schedule date
+            if (!dbFunction.checkDateFromTo(requestDate, scheduledDate))
+            {
+                dbFunction.SetMessageBox(
+                    "Request date must not greater than Schedule date",
+                    clsDefines.FIELD_CHECK_MSG,
+                    clsFunction.IconType.iError);
+
+                isValid = false;
+            }
+
+            // Request date and scheduled date timeframe must be reasonable | checks if selected timerange has a 6 month gap
+            if (scheduledDate > requestDate.AddMonths(6))
+            {
+                dbFunction.SetMessageBox(
+                    $"Request Date and Scheduled Date are too far apart.",
+                    clsDefines.FIELD_CHECK_MSG,
+                    clsFunction.IconType.iError);
+
+                isValid = false;
+            }
+
+            // RAIDEN: merchant-rescheduled follow-up JO must not be scheduled before today
+            if (fRescheduleTicket)
+            {
+                if (scheduledDate.Date < DateTime.Today)
+                {
+                    dbFunction.SetMessageBox(
+                        "Invalid schedule date for a Rescheduled by Merchant Job Order.\n\n" +
+                        $"Selected Schedule Date: {scheduledDate:MM-dd-yyyy}\n" +
+                        $"Today: {DateTime.Today:MM-dd-yyyy}\n\n" +
+                        "The new schedule date must be today or later.",
+                        clsDefines.FIELD_CHECK_MSG,
+                        clsFunction.IconType.iError);
+
+                    isValid = false;
+                }
+            }
+
+            return isValid;
         }
     }
 }

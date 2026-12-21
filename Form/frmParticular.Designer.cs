@@ -79,6 +79,7 @@ namespace MIS
             this.columnHeader13 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.columnHeader14 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.bunifuCards2 = new Bunifu.Framework.UI.BunifuCards();
+            this.btnSearchZoning = new Bunifu.Framework.UI.BunifuImageButton();
             this.btnAddZoning = new Bunifu.Framework.UI.BunifuImageButton();
             this.txtZone = new System.Windows.Forms.TextBox();
             this.btnZoneSearch = new Bunifu.Framework.UI.BunifuImageButton();
@@ -90,6 +91,8 @@ namespace MIS
             this.tabMerchant = new System.Windows.Forms.TabControl();
             this.tabPage19 = new System.Windows.Forms.TabPage();
             this.panel25 = new System.Windows.Forms.Panel();
+            this.txtZZipCode = new System.Windows.Forms.TextBox();
+            this.label46 = new System.Windows.Forms.Label();
             this.txtZSLA = new System.Windows.Forms.TextBox();
             this.label45 = new System.Windows.Forms.Label();
             this.txtZArea = new System.Windows.Forms.TextBox();
@@ -222,6 +225,7 @@ namespace MIS
             ((System.ComponentModel.ISupportInitialize)(this.btnExit)).BeginInit();
             this.bunifuCards1.SuspendLayout();
             this.bunifuCards2.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.btnSearchZoning)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.btnAddZoning)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.btnZoneSearch)).BeginInit();
             this.tabMerchant.SuspendLayout();
@@ -711,6 +715,7 @@ namespace MIS
             this.bunifuCards2.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.bunifuCards2.BottomSahddow = false;
             this.bunifuCards2.color = System.Drawing.Color.Gray;
+            this.bunifuCards2.Controls.Add(this.btnSearchZoning);
             this.bunifuCards2.Controls.Add(this.btnAddZoning);
             this.bunifuCards2.Controls.Add(this.txtZone);
             this.bunifuCards2.Controls.Add(this.btnZoneSearch);
@@ -750,6 +755,20 @@ namespace MIS
             this.bunifuCards2.TabIndex = 286;
             this.bunifuCards2.Paint += new System.Windows.Forms.PaintEventHandler(this.bunifuCards2_Paint);
             // 
+            // btnSearchZoning
+            // 
+            this.btnSearchZoning.BackColor = System.Drawing.Color.Lavender;
+            this.btnSearchZoning.Image = global::MIS.Properties.Resources.ic_success;
+            this.btnSearchZoning.ImageActive = null;
+            this.btnSearchZoning.Location = new System.Drawing.Point(377, 214);
+            this.btnSearchZoning.Name = "btnSearchZoning";
+            this.btnSearchZoning.Size = new System.Drawing.Size(23, 21);
+            this.btnSearchZoning.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.btnSearchZoning.TabIndex = 511;
+            this.btnSearchZoning.TabStop = false;
+            this.btnSearchZoning.Zoom = 10;
+            this.btnSearchZoning.Click += new System.EventHandler(this.btnSearchZoning_Click);
+            // 
             // btnAddZoning
             // 
             this.btnAddZoning.BackColor = System.Drawing.Color.Lavender;
@@ -773,7 +792,7 @@ namespace MIS
             this.txtZone.Location = new System.Drawing.Point(126, 215);
             this.txtZone.Name = "txtZone";
             this.txtZone.ReadOnly = true;
-            this.txtZone.Size = new System.Drawing.Size(273, 20);
+            this.txtZone.Size = new System.Drawing.Size(249, 20);
             this.txtZone.TabIndex = 509;
             // 
             // btnZoneSearch
@@ -875,6 +894,8 @@ namespace MIS
             // 
             this.panel25.BackColor = System.Drawing.Color.WhiteSmoke;
             this.panel25.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.panel25.Controls.Add(this.txtZZipCode);
+            this.panel25.Controls.Add(this.label46);
             this.panel25.Controls.Add(this.txtZSLA);
             this.panel25.Controls.Add(this.label45);
             this.panel25.Controls.Add(this.txtZArea);
@@ -894,23 +915,45 @@ namespace MIS
             this.panel25.Size = new System.Drawing.Size(700, 92);
             this.panel25.TabIndex = 474;
             // 
+            // txtZZipCode
+            // 
+            this.txtZZipCode.BackColor = System.Drawing.Color.White;
+            this.txtZZipCode.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtZZipCode.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
+            this.txtZZipCode.Font = new System.Drawing.Font("Courier New", 8.25F);
+            this.txtZZipCode.Location = new System.Drawing.Point(413, 60);
+            this.txtZZipCode.MaxLength = 255;
+            this.txtZZipCode.Name = "txtZZipCode";
+            this.txtZZipCode.Size = new System.Drawing.Size(158, 20);
+            this.txtZZipCode.TabIndex = 513;
+            // 
+            // label46
+            // 
+            this.label46.AutoSize = true;
+            this.label46.Font = new System.Drawing.Font("Courier New", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label46.Location = new System.Drawing.Point(350, 65);
+            this.label46.Name = "label46";
+            this.label46.Size = new System.Drawing.Size(63, 14);
+            this.label46.TabIndex = 512;
+            this.label46.Text = "ZIP CODE";
+            // 
             // txtZSLA
             // 
             this.txtZSLA.BackColor = System.Drawing.Color.White;
             this.txtZSLA.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtZSLA.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
             this.txtZSLA.Font = new System.Drawing.Font("Courier New", 8.25F);
-            this.txtZSLA.Location = new System.Drawing.Point(412, 60);
+            this.txtZSLA.Location = new System.Drawing.Point(610, 60);
             this.txtZSLA.MaxLength = 255;
             this.txtZSLA.Name = "txtZSLA";
-            this.txtZSLA.Size = new System.Drawing.Size(283, 20);
+            this.txtZSLA.Size = new System.Drawing.Size(85, 20);
             this.txtZSLA.TabIndex = 511;
             // 
             // label45
             // 
             this.label45.AutoSize = true;
             this.label45.Font = new System.Drawing.Font("Courier New", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label45.Location = new System.Drawing.Point(351, 63);
+            this.label45.Location = new System.Drawing.Point(574, 63);
             this.label45.Name = "label45";
             this.label45.Size = new System.Drawing.Size(28, 14);
             this.label45.TabIndex = 510;
@@ -2516,6 +2559,7 @@ namespace MIS
             this.bunifuCards1.ResumeLayout(false);
             this.bunifuCards2.ResumeLayout(false);
             this.bunifuCards2.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.btnSearchZoning)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.btnAddZoning)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.btnZoneSearch)).EndInit();
             this.tabMerchant.ResumeLayout(false);
@@ -2743,5 +2787,8 @@ namespace MIS
         private BunifuImageButton btnAddZoning;
         private System.Windows.Forms.TextBox txtZSLA;
         private System.Windows.Forms.Label label45;
+        private BunifuImageButton btnSearchZoning;
+        private System.Windows.Forms.TextBox txtZZipCode;
+        private System.Windows.Forms.Label label46;
     }
 }
