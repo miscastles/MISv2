@@ -56,7 +56,6 @@
             this.btnOK = new System.Windows.Forms.Button();
             this.title3 = new System.Windows.Forms.Label();
             this.title4 = new System.Windows.Forms.Label();
-            this.chkShow = new System.Windows.Forms.CheckBox();
             this.bunifuDragControl2 = new Bunifu.Framework.UI.BunifuDragControl(this.components);
             this.btnClose = new System.Windows.Forms.Button();
             this.tmrInternet = new System.Windows.Forms.Timer(this.components);
@@ -68,6 +67,8 @@
             this.cboBank = new System.Windows.Forms.ComboBox();
             this.label2 = new System.Windows.Forms.Label();
             this.lblEnvironment = new System.Windows.Forms.Label();
+            this.chkboxRememberMe = new System.Windows.Forms.CheckBox();
+            this.chkboxShowPassword = new System.Windows.Forms.CheckBox();
             this.pnlDrag.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.btnMinimize)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.btnSetting)).BeginInit();
@@ -355,9 +356,9 @@
             // 
             this.lblComputerDetail.Font = new System.Drawing.Font("Century Gothic", 6.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblComputerDetail.ForeColor = System.Drawing.Color.White;
-            this.lblComputerDetail.Location = new System.Drawing.Point(355, 368);
+            this.lblComputerDetail.Location = new System.Drawing.Point(361, 368);
             this.lblComputerDetail.Name = "lblComputerDetail";
-            this.lblComputerDetail.Size = new System.Drawing.Size(249, 48);
+            this.lblComputerDetail.Size = new System.Drawing.Size(243, 48);
             this.lblComputerDetail.TabIndex = 252;
             this.lblComputerDetail.Text = "PC";
             this.lblComputerDetail.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
@@ -397,20 +398,6 @@
             this.title4.TabIndex = 241;
             this.title4.Text = "Password";
             // 
-            // chkShow
-            // 
-            this.chkShow.AutoSize = true;
-            this.chkShow.BackColor = System.Drawing.Color.Transparent;
-            this.chkShow.Font = new System.Drawing.Font("Century Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.chkShow.ForeColor = System.Drawing.Color.White;
-            this.chkShow.Location = new System.Drawing.Point(254, 250);
-            this.chkShow.Name = "chkShow";
-            this.chkShow.Size = new System.Drawing.Size(59, 21);
-            this.chkShow.TabIndex = 242;
-            this.chkShow.Text = "Show";
-            this.chkShow.UseVisualStyleBackColor = false;
-            this.chkShow.CheckedChanged += new System.EventHandler(this.chkShow_CheckedChanged);
-            // 
             // bunifuDragControl2
             // 
             this.bunifuDragControl2.Fixed = true;
@@ -433,7 +420,7 @@
             // 
             this.lblAPIDetail.Font = new System.Drawing.Font("Century Gothic", 6.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblAPIDetail.ForeColor = System.Drawing.Color.White;
-            this.lblAPIDetail.Location = new System.Drawing.Point(358, 293);
+            this.lblAPIDetail.Location = new System.Drawing.Point(358, 300);
             this.lblAPIDetail.Name = "lblAPIDetail";
             this.lblAPIDetail.Size = new System.Drawing.Size(246, 68);
             this.lblAPIDetail.TabIndex = 249;
@@ -516,12 +503,39 @@
             this.lblEnvironment.Text = "Environment";
             this.lblEnvironment.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
+            // chkboxRememberMe
+            // 
+            this.chkboxRememberMe.AutoSize = true;
+            this.chkboxRememberMe.Font = new System.Drawing.Font("Century Gothic", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.chkboxRememberMe.ForeColor = System.Drawing.Color.White;
+            this.chkboxRememberMe.Location = new System.Drawing.Point(254, 252);
+            this.chkboxRememberMe.Name = "chkboxRememberMe";
+            this.chkboxRememberMe.Size = new System.Drawing.Size(106, 20);
+            this.chkboxRememberMe.TabIndex = 359;
+            this.chkboxRememberMe.Text = "REMEMBER ME";
+            this.chkboxRememberMe.UseVisualStyleBackColor = true;
+            // 
+            // chkboxShowPassword
+            // 
+            this.chkboxShowPassword.AutoSize = true;
+            this.chkboxShowPassword.Font = new System.Drawing.Font("Century Gothic", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.chkboxShowPassword.ForeColor = System.Drawing.Color.White;
+            this.chkboxShowPassword.Location = new System.Drawing.Point(254, 278);
+            this.chkboxShowPassword.Name = "chkboxShowPassword";
+            this.chkboxShowPassword.Size = new System.Drawing.Size(61, 20);
+            this.chkboxShowPassword.TabIndex = 360;
+            this.chkboxShowPassword.Text = "SHOW";
+            this.chkboxShowPassword.UseVisualStyleBackColor = true;
+            this.chkboxShowPassword.CheckedChanged += new System.EventHandler(this.chkboxShowPassword_CheckedChanged);
+            // 
             // frmLogin
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(46)))), ((int)(((byte)(59)))));
             this.ClientSize = new System.Drawing.Size(634, 449);
+            this.Controls.Add(this.chkboxShowPassword);
+            this.Controls.Add(this.chkboxRememberMe);
             this.Controls.Add(this.lblEnvironment);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.cboBank);
@@ -536,7 +550,6 @@
             this.Controls.Add(this.btnOK);
             this.Controls.Add(this.title3);
             this.Controls.Add(this.title4);
-            this.Controls.Add(this.chkShow);
             this.Controls.Add(this.btnClose);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
@@ -576,7 +589,6 @@
         private System.Windows.Forms.Button btnOK;
         private System.Windows.Forms.Label title3;
         private System.Windows.Forms.Label title4;
-        private System.Windows.Forms.CheckBox chkShow;
         private System.Windows.Forms.Button btnClose;
         private Bunifu.Framework.UI.BunifuElipse bunifuElipse2;
         private Bunifu.Framework.UI.BunifuDragControl bunifuDragControl2;
@@ -594,12 +606,14 @@
         private Bunifu.Framework.UI.BunifuElipse bunifuElipse3;
         private ucStatus ucStatus;
         private System.Windows.Forms.Panel panel2;
-        private System.Windows.Forms.Panel panel1;
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.ComboBox cboBank;
         private Bunifu.Framework.UI.BunifuImageButton imgBankLogo;
         private System.Windows.Forms.Label lblEnvironment;
         private System.Windows.Forms.Label label3;
         private Bunifu.Framework.UI.BunifuCards bunifuCards1;
+        private System.Windows.Forms.Panel panel1;
+        private System.Windows.Forms.CheckBox chkboxRememberMe;
+        private System.Windows.Forms.CheckBox chkboxShowPassword;
     }
 }

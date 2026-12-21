@@ -16,6 +16,42 @@ namespace MIS.Controller
     {
         private static readonly clsFile dbFile = new clsFile();
 
+        private static readonly string[] pTransactionAmountKeywords =
+        {
+            "TOTAL AMOUNT DUE", "TOTAL BALANCE DUE", "AMOUNT DUE", "BALANCE DUE",
+            "GRAND TOTAL", "TOTAL PAYABLE", "AMOUNT PAYABLE", "INVOICE TOTAL",
+            "RECEIPT TOTAL", "ORDER TOTAL", "TOTAL SALES", "SALE TOTAL",
+            "TOTAL PURCHASE", "TOTAL CHARGES", "TOTAL BILL", "BILL TOTAL",
+            "TOTAL COST", "TOTAL AMOUNT", "TOTAL AMT", "TOTAL DUE",
+            "NET TOTAL", "NET AMOUNT", "NET PAYABLE", "AMOUNT PAID",
+            "PAID AMOUNT", "TOTAL PAID", "PAYMENT AMOUNT", "CHARGED AMOUNT",
+            "TOTAL FARE", "TRIP FARE",
+            "TOTAL", "AMOUNT", "AMT", "PAYABLE", "FARE"
+        };
+
+                private static readonly string[] pTransactionDateKeywords =
+                {
+            "DATE OF TRANSACTION", "TRANSACTION DATE", "TRANSACTION DATETIME", "TRANSACTION DATE TIME",
+            "TRANS DATE", "TRX DATE", "TXN DATE", "TX DATE",
+            "RECEIPT DATE", "OFFICIAL RECEIPT DATE", "OR DATE", "PURCHASE DATE",
+            "SALE DATE", "SALES DATE", "INVOICE DATE", "BILL DATE",
+            "PAYMENT DATE", "PAID DATE", "ORDER DATE", "BUSINESS DATE",
+            "SERVICE DATE", "ISSUE DATE", "ISSUED DATE", "DOCUMENT DATE",
+            "POSTING DATE", "SETTLEMENT DATE",
+            "DATE TIME", "DATE/TIME", "DATETIME", "DATE"
+        };
+
+                private static readonly string[] pTransactionDateFormats =
+                {
+            "MM/dd/yyyy", "M/d/yyyy", "dd/MM/yyyy", "d/M/yyyy",
+            "MM-dd-yyyy", "M-d-yyyy", "dd-MM-yyyy", "d-M-yyyy",
+            "yyyy-MM-dd", "yyyy/MM/dd", "yyyy.MM.dd",
+            "dd MMM yyyy", "d MMM yyyy", "MMM dd yyyy", "MMM d yyyy",
+            "MMM dd, yyyy", "MMM d, yyyy",
+            "dd MMMM yyyy", "d MMMM yyyy", "MMMM dd yyyy", "MMMM d yyyy",
+            "MMMM dd, yyyy", "MMMM d, yyyy"
+};
+
         public modelOCR GetOCRResult(string pImagePath)
         {
             modelOCR rOCR = new modelOCR();
@@ -124,10 +160,9 @@ namespace MIS.Controller
         {
             if (string.IsNullOrWhiteSpace(pOCRText)) return null;
 
-            string[] pTransactionAmountText = getReceiptOCRText("TransactionAmount");
             string[] pOCRLines = pOCRText.Split(new string[] { "\r\n", "\n", "\r" }, StringSplitOptions.RemoveEmptyEntries);
 
-            foreach (string pAmountText in pTransactionAmountText)
+            foreach (string pAmountText in pTransactionAmountKeywords)
             {
                 if (string.IsNullOrWhiteSpace(pAmountText)) continue;
 
@@ -188,10 +223,9 @@ namespace MIS.Controller
         {
             if (string.IsNullOrWhiteSpace(pOCRText)) return clsDefines.gNull;
 
-            string[] pTransactionDateText = getReceiptOCRText("TransactionDate");
             string[] pOCRLines = pOCRText.Split(new string[] { "\r\n", "\n", "\r" }, StringSplitOptions.RemoveEmptyEntries);
 
-            foreach (string pDateText in pTransactionDateText)
+            foreach (string pDateText in pTransactionDateKeywords)
             {
                 string pNormalizedDateText = normalizeOCRSearchText(pDateText);
 
@@ -217,7 +251,7 @@ namespace MIS.Controller
         {
             try
             {
-                string pConfigPath = Path.Combine(dbFile.sOCRDataPath, "receiptOCR.json");
+                string pConfigPath = Path.Combine(dbFile.sOCRServicePath, "receiptOCR.json");
 
                 if (!File.Exists(pConfigPath))
                 {
@@ -302,13 +336,9 @@ namespace MIS.Controller
                 pReceiptDate = Regex.Replace(pReceiptDate, @"[.,\s]+", " ").Trim();
             }
 
-            string[] pDateFormats = getReceiptOCRText("TransactionDateFormats");
-
-            if (pDateFormats == null || pDateFormats.Length == 0) return "0000-00-00";
-
             DateTime dReceiptDate;
 
-            if (!DateTime.TryParseExact(pReceiptDate.Trim(), pDateFormats, CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces, out dReceiptDate))
+            if (!DateTime.TryParseExact(pReceiptDate.Trim(), pTransactionDateFormats, CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces, out dReceiptDate))
             {
                 Debug.WriteLine("Invalid receipt date: [" + pReceiptDate + "]");
                 return "0000-00-00";

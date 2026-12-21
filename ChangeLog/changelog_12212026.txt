@@ -1,0 +1,55 @@
+﻿CHANGELOG
+Date: December 21, 2026
+Developer: Raiden K. Fernando
+
+========================================================
+CHANGES
+========================================================
+
+1. frmLogin.cs, frmLogin.Designer.cs
+- Added new feature ( Remember Me ) that saves the selected bank and username and fills them in on the next login. Password is not saved
+- Cursor now starts on the password box when a remembered username is loaded
+- Replaced the Show checkbox with a new SHOW password checkbox
+
+2. clsINI.cs
+- Added InitUserSetting to read and write the new UserSetting.ini
+
+3. frmServiceBilling.cs, modelServiceBillingController.cs, modelServiceBilling.cs
+- Added new billing form ( Leasing, Service, TLE, Warehouse ) with billing type selection, billing history list, and included / excluded records lists
+- Added feature to load billing records by coverage from the billing history list
+- Added feature to exclude / include records by double click before generating the invoice
+- Added invoice generation with reference no, billing term, description and discount
+
+4. frmMain.cs
+- Billing menu now opens the new frmServiceBilling instead of frmServicesBilling
+
+5. modelOCRController.cs
+- Receipt amount keywords, date keywords and date formats are now hardcoded instead of being read from receiptOCR.json
+
+6. clsFile.cs
+- Removed sOCRDataPath ( no longer used )
+
+7. clsFunction.cs
+- Added FillComboBox to fill a combobox from a list
+
+8. AppReports.cs
+- Removed unused getReportDetails
+
+9. modelExepenseController.cs
+- Removed duplicate file with misspelled name ( modelExpenseController.cs is the one in use )
+
+========================================================
+FILES / MODULES AFFECTED
+========================================================
+
+UserSetting.ini ( new, C:\CASTLESTECH_MIS\SETTING )
+receiptOCR.json ( no longer needed )
+MIS.csproj
+spViewAdvanceDetail -> Billing-Type
+spViewReport ( bpi further support for others later ) -> Leasing-Invoice, Servicing-Invoice, Warehouse-Invoice
+
+========================================================
+STATUS
+========================================================
+
+Completed / For Testing
