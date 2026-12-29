@@ -2403,8 +2403,10 @@ namespace MIS
                     // check Merchant SN
                     if (int.Parse(txtSearchSTJobType.Text) != clsGlobalVariables.JOB_TYPE_INSTALLATION)
 
-                        if (!isValidMerchantSN()) return;
-
+                    if (!isValidMerchantSN())
+                    {
+                        return;
+                    }
                 }
                 else
                 {
@@ -2438,8 +2440,10 @@ namespace MIS
                             $"THE SCHEDULE DATE HAS NOT BEEN UPDATED.\n\n" +
                             $"Are you sure you want to save this Job Order?";
 
-                        if (!dbFunction.fPromptConfirmation(pMessage)) 
+                        if (!dbFunction.fPromptConfirmation(pMessage))
+                        {
                             return;
+                        }
                     }
                 }
 

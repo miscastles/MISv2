@@ -32,11 +32,9 @@ namespace MIS
         private void frmServiceBilling1_Load(object sender, EventArgs e)
         {
             InitializeForm();
-
+            
             void InitializeForm()
             {
-                lblHeader.Text = $"{clsSearch.ClassBankName.ToUpper()} - SERVICE-BILLING-INVOICE";
-
                 DateTime rLastMonth = DateTime.Today.AddMonths(-1);
                 dtBillingStart.Value = new DateTime(rLastMonth.Year, rLastMonth.Month, 1);
                 dtBillingEnd.Value   = new DateTime(rLastMonth.Year, rLastMonth.Month, DateTime.DaysInMonth(rLastMonth.Year, rLastMonth.Month));
@@ -96,6 +94,12 @@ namespace MIS
                     fValid = dbFunction.fPromptConfirmation($"Generate {cboBillingType.Text} invoice?\n\nIncluded : {lvwIncluded.Items.Count:N0}\nExcluded : {lvwExcluded.Items.Count:N0}");
                 }
 
+                if (fValid && txtBillingDiscount.Text.Trim().Length > 0 && !decimal.TryParse(txtBillingDiscount.Text.Trim(), NumberStyles.Number, CultureInfo.InvariantCulture, out _))
+                {
+                    dbFunction.SetMessageBox("Discount must be a number.", clsDefines.FIELD_CHECK_MSG, clsFunction.IconType.iInformation);
+                    fValid = false;
+                }
+
                 return fValid;
             }
         }
@@ -104,15 +108,23 @@ namespace MIS
         {
             if (!isValid()) return;
 
-            int pBillingTypeID = (int)cboBillingType.SelectedValue;
+            void initialize()
+            {
+                Cursor = Cursors.WaitCursor;
+                setRecordLabels("Loading records...", 0, 0);
+            }
 
-            pSelectedCoverage = "";
+            initialize();
+
+            int pBillingTypeID = (int)cboBillingType.SelectedValue;
             await getBillingRecords(pBillingTypeID, "");
 
             DataTable rHistory = await modelBillingController.GetBillingHistory(pBillingTypeID);
 
+            // init history data
             lvwBillingHistory.BeginUpdate();
             SetListViewData(lvwBillingHistory, rHistory, null, null);
+            dbFunction.ListViewAlternateBackColor(lvwBillingHistory);
             lvwBillingHistory.EndUpdate();
 
             bool isValid()
@@ -136,9 +148,15 @@ namespace MIS
         private async Task getBillingRecords(int pBillingID, string pCoverage)
         {
             Cursor = Cursors.WaitCursor;
+            setRecordLabels("Loading records...", 0, 0);
 
             try
             {
+                Cursor = Cursors.WaitCursor;
+                cboBillingType.Enabled = false;
+                lvwBillingHistory.Enabled = false;
+                btnGenerateBilling.Enabled = false;
+
                 DataTable rSummary = new DataTable();
 
                 switch (pBillingID)
@@ -160,14 +178,51 @@ namespace MIS
                         break;
                 }
 
+                // init lvw data riaden
                 lvwIncluded.BeginUpdate();
                 SetListViewData(lvwIncluded, rSummary, null, null);
+                dbFunction.ListViewAlternateBackColor(lvwIncluded);
                 lvwIncluded.EndUpdate();
+
+                lvwExcluded.Clear();
+                lvwExcluded.View = View.Details;
+
+                foreach (ColumnHeader rHeader in lvwIncluded.Columns)
+                {
+                    lvwExcluded.Columns.Add(rHeader.Text, rHeader.Width);
+                }
+
+                // selected month
+                DateTime rMonth = DateTime.Today.AddMonths(-1);
+
+                if (DateTime.TryParseExact(pCoverage, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime rParsed))
+                {
+                    rMonth = rParsed;
+                }
+
+                lblSubHeader.Text = $"{cboBillingType.Text} - {rMonth:MMMM yyyy}".ToUpper();
+
+                pSelectedCoverage = pCoverage;
+
+                setRecordLabels("Records loaded", lvwIncluded.Items.Count, lvwExcluded.Items.Count);
             }
             finally
             {
                 Cursor = Cursors.Default;
+                cboBillingType.Enabled = true;
+                lvwBillingHistory.Enabled = true;
+                btnGenerateBilling.Enabled = true;
+
+                Cursor = Cursors.Default;
             }
+        }
+
+        private void setRecordLabels(string pStatus, int pIncluded, int pExcluded)
+        {
+            lblStatus.Text = pStatus;
+            lblIncludedRecords.Text = pIncluded.ToString("N0");
+            lblExcludedRecords.Text = pExcluded.ToString("N0");
+            lblTotalRecords.Text = (pIncluded + pExcluded).ToString("N0");
         }
 
         private async void dgvBillingHistory_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
@@ -241,7 +296,6 @@ namespace MIS
 
             int pBillingTypeID = (int)cboBillingType.SelectedValue;
 
-            pSelectedCoverage = rCoverage.ToString("yyyy-MM-dd");
             await getBillingRecords(pBillingTypeID, rCoverage.ToString("yyyy-MM-dd"));
 
             dbNotification.Show("Billing records loaded", $"{cboBillingType.Text} - {pCoverageText}: {lvwIncluded.Items.Count} record(s).", this);
@@ -304,9 +358,10 @@ namespace MIS
             if (!isValid()) return;
 
             ListViewItem rItem = lvwIncluded.SelectedItems[0];
-
             lvwIncluded.Items.Remove(rItem);
             lvwExcluded.Items.Add(rItem);
+
+            setRecordLabels("Record included", lvwIncluded.Items.Count, lvwExcluded.Items.Count);
 
             bool isValid()
             {
@@ -339,6 +394,8 @@ namespace MIS
 
             lvwExcluded.Items.Remove(rItem);
             lvwIncluded.Items.Add(rItem);
+
+            setRecordLabels("Record included", lvwIncluded.Items.Count, lvwExcluded.Items.Count);
 
             bool isValid()
             {
